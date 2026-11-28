@@ -22,9 +22,10 @@ const text = teaching && teaching !== reading ? fill(ui.langNote, { language: ui
     <span class="langnote">
       <button class="langnote__mark" type="button" aria-label={text}>
         <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">
-          <circle cx="8" cy="8" r="6.6" />
-          <path d="M8 4.6v4.3" />
-          <circle class="langnote__dot" cx="8" cy="11.4" r="0.95" />
+          <path
+            fill-rule="evenodd"
+            d="M8 1.2a6.8 6.8 0 1 0 0 13.6A6.8 6.8 0 1 0 8 1.2ZM7.2 4.8a.8.8 0 0 1 1.6 0v3.9a.8.8 0 0 1-1.6 0ZM8 10.3a1.05 1.05 0 1 0 0 2.1a1.05 1.05 0 1 0 0-2.1Z"
+          />
         </svg>
       </button>
       <span class="langnote__tip" aria-hidden="true">{text}</span>
@@ -36,10 +37,10 @@ const text = teaching && teaching !== reading ? fill(ui.langNote, { language: ui
   .langnote {
     position: relative;
     display: inline-block;
-    vertical-align: 0.05em;
+    vertical-align: -0.135em;
     margin-left: 0.35em;
   }
-  /* a small ring with an exclamation, in the gold of the site's marks: noticed, not shouted */
+  /* a small filled disc with the exclamation cut out of it, in the gold of the site's marks (Maria, 28 November 2026) */
   .langnote__mark {
     display: grid;
     place-items: center;
@@ -56,14 +57,7 @@ const text = teaching && teaching !== reading ? fill(ui.langNote, { language: ui
   .langnote__mark svg {
     width: 0.95em;
     height: 0.95em;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.5;
-    stroke-linecap: round;
-  }
-  .langnote__dot {
     fill: currentColor;
-    stroke: none;
   }
   .langnote__mark:focus-visible {
     outline: 2px solid currentColor;
