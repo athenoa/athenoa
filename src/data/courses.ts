@@ -152,11 +152,13 @@ const allCourses: Course[] = [
     // The course banner, from the Academy (Maria, 22 November 2026); Athena's photo in both banners replaced (27 November
     // 2026) by an event photo of hers (the other person removed with Nano Banana Pro, her face kept as photographed), then cut
     // out with her shadow onto the banner's cream (Maria, 27 November 2026)
-    image: 'course-odusseia',
+    // English pages show English versions of the banner: only the lettering translated, every other pixel the
+    // Greek banner's own, Athena's photo included (Maria, 28 November 2026)
+    image: 'course-odusseia-en',
     // taller than the poster and cropped from the right, so its left side (Athena, Odysseus on his ship, the
     // foreground at the lower left) shows larger (Athena, 23 November 2026)
     // on phones the portrait version, full screen (Maria, 24 November 2026)
-    bannerPortrait: 'course-odusseia-portrait',
+    bannerPortrait: 'course-odusseia-portrait-en',
     banner: { ratio: '1.56', focus: '0% 100%' },
     imageAlt:
       'Course banner: Odyssey, The Journey of the Soul to Awakening. Odysseus at the prow of his ship looks across a deep blue sea to a sunlit island with a temple, Athena watching from the starry sky',
@@ -251,20 +253,22 @@ const allCourses: Course[] = [
   },
   {
     slug: 'eu-zen',
-    title: 'Eu Zen',
+    title: 'Eu Zēn',
     status: 'open',
     // The course banner, from the Academy (Maria, 22 November 2026); Athena's photo in both banners replaced (27 November
     // 2026) by an event photo of hers (the other person removed with Nano Banana Pro, her face kept as photographed), then cut
     // out with her shadow onto the banner's cream (Maria, 27 November 2026)
-    image: 'course-eu-zen',
+    // English pages show English versions of the banner: only the lettering translated, every other pixel the
+    // Greek banner's own, Athena's photo included (Maria, 28 November 2026)
+    image: 'course-eu-zen-en',
     // phones: a portrait version, recomposed from the banner with Higgsfield (Nano Banana Pro): Athena's bust on
     // top, the text in the middle, an olive-grove scene with a temple and the sea at the foot (Maria, 24 November 2026)
     // both banners given crème room above and below the writing, so the header and the date's chip no longer
     // cover it (Maria, 28 November 2026: wide 1920×1390, was 1920×1080; phone 768×1506, was 768×1376)
-    bannerPortrait: 'course-eu-zen-portrait',
+    bannerPortrait: 'course-eu-zen-portrait-en',
     bannerPortraitLight: true,
     imageAlt:
-      'Course banner: Eu Zen, The Ancient Art of Eudaimonia. Dr. Athena Potari, her shadow falling on the cream page, between an Ionic column with olive leaves and a marble bust of Athena with her owl; 16 experiential lessons of Greek Philosophy in practice, from Self-knowledge to Eudaimonia',
+      'Course banner: Eu Zēn, The Ancient Art of Eudaimonia. Dr. Athena Potari, her shadow falling on the cream page, between an Ionic column with olive leaves and a marble bust of Athena with her owl; 16 experiential lessons of Greek Philosophy in practice, from Self-knowledge to Eudaimonia',
     subtitle: 'The Ancient Art of Eudaimonia',
     summary: 'Philosophy as the Art of Living: an experiential path to becoming, each day, who we truly are.',
     schedule: 'From 1 December 2026',
@@ -319,8 +323,8 @@ const allCourses: Course[] = [
       {
         id: 'description',
         label: 'Course Description',
-        html: `<blockquote><p>“A path of Self-knowledge, Truth, Virtue, Eros and Freedom, whose aim is to return Philosophy to its primordial mission: Awakening, Freedom &amp; the Art of <em>Eu Zen</em>.”</p></blockquote>
-<p>At its core lies the ancient Greek ideal of <em>Eu Zen</em>, living well. The Cycle of Studies «<em>Eu Zen</em>: Philosophy as the Art of Living» is an experiential path of 16 lessons, dedicated to the practical application of Ancient Greek Wisdom in our everyday life, as a living path of Self-knowledge, of the cultivation of Virtue, of reconnection with our Authenticity and of the Awakening of the Soul. We will explore how the timeless Wisdom of the Greeks can illuminate the deepest questions of human existence, guide us through the challenges of everyday life, and transform Philosophy from an object of knowledge into lived experience and a way of life.</p>
+        html: `<blockquote><p>“A path of Self-knowledge, Truth, Virtue, Eros and Freedom, whose aim is to return Philosophy to its primordial mission: Awakening, Freedom &amp; the Art of <em>Eu Zēn</em>.”</p></blockquote>
+<p>At its core lies the ancient Greek ideal of <em>Eu Zēn</em>, living well. The Cycle of Studies «<em>Eu Zēn</em>: Philosophy as the Art of Living» is an experiential path of 16 lessons, dedicated to the practical application of Ancient Greek Wisdom in our everyday life, as a living path of Self-knowledge, of the cultivation of Virtue, of reconnection with our Authenticity and of the Awakening of the Soul. We will explore how the timeless Wisdom of the Greeks can illuminate the deepest questions of human existence, guide us through the challenges of everyday life, and transform Philosophy from an object of knowledge into lived experience and a way of life.</p>
 <p>Unlike the Cycles that focus on the systematic study of one particular ancient work, here we will travel through selected passages of the Greek Philosophical Tradition and the study of the ancient Greek Language and its etymology, approaching by theme some of the most fundamental and timeless questions of human life.</p>
 <p>Through the meeting of philosophical study with personal reflection, dialectic and experiential practice, we will seek to rediscover Philosophy in its original mission:</p>
 <p><strong>Not simply how to learn more, but how to become, every day, That which we truly Are.</strong></p>`,
@@ -443,7 +447,7 @@ const allCourses: Course[] = [
         id: 'orientation',
         label: 'Orientation of the Course',
         html: `<p>Our journey together at the roots of the West, is a calling of the Heart. It is not an attempt to superimpose foreign metaphysical categories upon Greece, but to re-member the Wisdom that shaped our history, our consciousness, our education ~ and which still remains active, alive, shining the way Home – to our true being.</p>
-<p>Greek Philosophy will be approached according to its original meaning; not merely an intellectual endeavor, but a path of Love and Wisdom with the ultimate goal of realizing one’s true nature and living a life of wholeness, inspiration, creativity aligned with this realization. What the Ancients called, “EF ZEN”~ the Good life. (<em>Eu Zen</em>)</p>`,
+<p>Greek Philosophy will be approached according to its original meaning; not merely an intellectual endeavor, but a path of Love and Wisdom with the ultimate goal of realizing one’s true nature and living a life of wholeness, inspiration, creativity aligned with this realization. What the Ancients called, “EF ZEN”~ the Good life. (<em>Eu Zēn</em>)</p>`,
       },
     ],
   },

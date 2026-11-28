@@ -27,6 +27,23 @@
   unicode-range:
     U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212, U+2215;
 }
+/* the same hand's accented Latin letters, for transliterations such as Eu zēn (Maria, 28 November 2026) */
+@font-face {
+  font-family: 'ATH Hand';
+  src: url('../../node_modules/@fontsource/la-belle-aurore/files/la-belle-aurore-latin-ext-400-normal.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0100-0130, U+0132-0151, U+0154-024F;
+}
+@font-face {
+  font-family: 'ATH Hand';
+  src: url('../../node_modules/@fontsource/la-belle-aurore/files/la-belle-aurore-latin-ext-400-normal.woff2') format('woff2');
+  font-style: italic;
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0100-0130, U+0132-0151, U+0154-024F;
+}
 @font-face {
   font-family: 'ATH Hand';
   src: local('BradleyHandITCTT-Bold'), local('Bradley Hand Bold'), local('Bradley Hand');
