@@ -101,7 +101,10 @@ Deno.serve(async (req) => {
     await release();
     return new Response('template missing', { status: 502 });
   }
-  const name = (row.first_name ?? '').trim();
+  // a sign-up known only from Stripe has its email in first_name until the team types the name in: greet it
+  // without a name, «Αγαπητή/έ φίλη/ε,» / "Dear friend," (Maria, 29 November 2026)
+  const given = (row.first_name ?? '').trim();
+  const name = /[@＠]/.test(given) ? '' : given;
   // the subject is the email's own title
   const title = text.match(/<title>([^<]+)<\/title>/)?.[1] ?? (lang === 'en' ? 'Your place is secured' : 'Η θέση σας εξασφαλίστηκε');
   const place = PLACE[row.course] ?? { el: '', en: '' };
