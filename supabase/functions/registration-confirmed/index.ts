@@ -13,7 +13,7 @@ const FROM = Deno.env.get('EMAIL_FROM') ?? 'ATHENOA <philathenea@athenoa.academy
 // What they paid for, as the shared email's sentence needs it ("η θέση σας … εξασφαλίστηκε")
 const PLACE: Record<string, { el: string; en: string }> = {
   odusseia: { el: 'στον Κύκλο Σπουδών «Οδύσσεια»', en: 'in the Cycle of Studies “Odyssey”' },
-  'eu-zen': { el: 'στον Κύκλο Σπουδών «Εὖ Ζῆν»', en: 'in the Cycle of Studies “Eu Zen”' },
+  'eu-zen': { el: 'στον Κύκλο Σπουδών «Εὖ Ζῆν»', en: 'in the Cycle of Studies “Eu Zēn”' },
   membership: { el: 'ως Μέλος της Ακαδημίας', en: 'as a Member of the Academy' },
 };
 
