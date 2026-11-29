@@ -18,6 +18,11 @@ const PLACE: Record<string, { el: string; en: string }> = {
   membership: { el: 'ως Μέλος της Ακαδημίας', en: 'as a Member of the Academy' },
 };
 
+// The landscape at the foot of the email: each course its own scene from the student portal, so every email
+// about a course ends the same way (Maria, 29 November 2026); membership and anything else keep Delphi.
+// The pictures are public/email/<name>-full.png and <name>-mobile.png on the site.
+const FOOTER: Record<string, string> = { odusseia: 'odusseia', 'eu-zen': 'eu-zen' };
+
 // "Αγαπητή Μαρία," / "Αγαπητέ Γιώργο,": Greek men's names end in ς and take the vocative (-ος → -ο or -ε,
 // -ας → -α, -ης → -η); other Greek names are taken as women's. Not in Greek letters, or none: "Αγαπητή/έ".
 const vowels = (w: string) => (w.normalize('NFD').replace(/[̀-ͯ]/g, '').match(/[αεηιουω]+/gi) ?? []).length;
@@ -113,7 +118,8 @@ Deno.serve(async (req) => {
     .replaceAll('{{SITE}}', SITE)
     .replaceAll('{{ASSETS}}', ASSETS)
     .replaceAll('{{GREETING}}', lang === 'en' ? `Dear ${name.split(/\s+/)[0] || 'friend'},` : greekGreeting(name))
-    .replaceAll('{{COURSE}}', place[lang]);
+    .replaceAll('{{COURSE}}', place[lang])
+    .replaceAll('{{FOOTER}}', FOOTER[row.course] ?? 'delphi');
   const sent = await resend({
     from: FROM,
     to: [row.email],
