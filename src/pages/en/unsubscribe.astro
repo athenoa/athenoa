@@ -1,0 +1,10 @@
+---
+// Where the newsletter's "Unsubscribe" leads (Maria, 29 November 2026): ?id=<the sign-up's id>
+import Base from '../../layouts/Base.astro';
+import PaymentStatus from '../../components/payment/PaymentStatus.astro';
+import { site } from '../../data/site';
+---
+
+<Base title={`You are unsubscribed | ${site.name}`} description={site.name} noindex footer={false}>
+  <PaymentStatus kind="unsubscribed" />
+</Base>

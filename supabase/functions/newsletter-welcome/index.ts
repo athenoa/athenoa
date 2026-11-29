@@ -79,7 +79,9 @@ Deno.serve(async (req) => {
   const html = text
     .replaceAll('{{SITE}}', SITE)
     .replaceAll('{{ASSETS}}', ASSETS)
-    .replaceAll('{{UNSUBSCRIBE_URL}}', `${FUNCTIONS}/newsletter-unsubscribe?id=${row.id}`);
+    // the link in the email opens our own page (spam filters distrust the long Supabase address in a message's
+    // text); the mail app's one-click header below goes straight to the function (Maria, 29 November 2026)
+    .replaceAll('{{UNSUBSCRIBE_URL}}', `${SITE}${lang === 'en' ? '/en' : ''}/unsubscribe/?id=${row.id}`);
 
   const sent = await resend({
     from: FROM,

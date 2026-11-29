@@ -1,0 +1,10 @@
+---
+// Where the newsletter's "Διαγραφή από την λίστα" leads (Maria, 29 November 2026): ?id=<the sign-up's id>
+import Base from '../layouts/Base.astro';
+import PaymentStatus from '../components/payment/PaymentStatus.astro';
+import { site } from '../data/el/site';
+---
+
+<Base title={`Διαγραφήκατε από την λίστα | ${site.name}`} description={site.name} noindex footer={false}>
+  <PaymentStatus kind="unsubscribed" />
+</Base>

@@ -4,6 +4,8 @@
 // links that cannot complete, and for us to point people to. Not for search engines.
 // Membership has its own thank-you page, /payment/membership/ (Maria, 28 November 2026): the membership links can
 // send people there, and anyone who paid from the membership page is moved there from /payment/success/ anyway.
+// The newsletter's unsubscribe page wears the same card (kind 'unsubscribed', Maria, 29 November 2026): its
+// link in the emails stays on athenoa.academy, since filters distrust the Supabase address.
 // Wording PROPOSED, for Athena to approve (logged in tasks/text-changes.md).
 import Illustration from '../Illustration.astro';
 import Signature from '../Signature.astro';
@@ -12,7 +14,7 @@ import { getLocale } from '../../lib/locale';
 import { paymentWords } from '../../data/payment';
 
 interface Props {
-  kind: 'success' | 'membership' | 'failed';
+  kind: 'success' | 'membership' | 'failed' | 'unsubscribed';
 }
 const { kind } = Astro.props;
 const locale = getLocale(Astro.url);
@@ -429,6 +431,18 @@ const w = words[kind];
   document.addEventListener('astro:page-load', () => {
     // (this listener outlives the page when the visitor moves on within the site: act on the payment pages only)
     if (!document.querySelector('.pay-stage')) return;
+    // the unsubscribe page: the address in its link leaves the newsletter, the same way the mail app's own
+    // one-click unsubscribe does (newsletter-unsubscribe accepts a plain form post from anywhere)
+    if (/\/unsubscribe\/?$/.test(location.pathname)) {
+      const id = new URLSearchParams(location.search).get('id') ?? '';
+      if (/^[0-9a-f-]{36}$/i.test(id))
+        void fetch(`https://czfcjxzngedjjskybvos.supabase.co/functions/v1/newsletter-unsubscribe?id=${id}`, {
+          method: 'POST',
+          mode: 'no-cors',
+          body: new URLSearchParams({ 'List-Unsubscribe': 'One-Click' }),
+        });
+      return;
+    }
     let lang = '';
     try {
       lang = localStorage.getItem('ath-pay-lang') ?? '';

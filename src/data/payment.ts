@@ -1,4 +1,5 @@
-// The words of the pages after Stripe (PaymentStatus.astro), in each language. Also published at /screens.json
+// The words of the pages after Stripe (PaymentStatus.astro), in each language, and of the newsletter's
+// unsubscribe page, which shares their card (Maria, 29 November 2026). Also published at /screens.json
 // as the originals the dashboard's Screens tab shows; the team's edits there replace them on the page
 // (src/scripts/screen-texts.ts). Wording PROPOSED, for Athena to approve (logged in tasks/text-changes.md).
 import type { Locale } from '../lib/locale';
@@ -19,6 +20,11 @@ export const paymentWords = {
       kicker: 'Κάτι δεν πήγε καλά',
       title: 'Η πληρωμή δεν ολοκληρώθηκε',
       text: ['Η πληρωμή σας δεν ολοκληρώθηκε, οπότε δεν έγινε καμία χρέωση.', 'Μπορείτε να δοκιμάσετε ξανά, να επιλέξετε κατάθεση σε τραπεζικό λογαριασμό, ή να μας γράψετε και θα σας βοηθήσουμε.'],
+    },
+    unsubscribed: {
+      kicker: 'Σας ευχαριστούμε',
+      title: 'Διαγραφήκατε από την λίστα',
+      text: ['Δεν θα λαμβάνετε πλέον το ενημερωτικό μας δελτίο.', 'Σας ευχαριστούμε που ήσασταν μαζί μας.'],
     },
     ask: 'Για οτιδήποτε, γράψτε μας στο',
     home: 'Αρχική σελίδα',
@@ -41,6 +47,11 @@ export const paymentWords = {
       title: 'The payment did not go through',
       text: ['Your payment was not completed, so nothing was charged.', 'You can try again, choose a bank transfer, or write to us and we will help.'],
     },
+    unsubscribed: {
+      kicker: 'Thank you',
+      title: 'You are unsubscribed',
+      text: ['You will no longer receive our newsletter.', 'Thank you for having been with us.'],
+    },
     ask: 'For anything at all, write to us at',
     home: 'Home page',
     retry: 'Try again',
@@ -61,6 +72,11 @@ export const paymentWords = {
       kicker: 'Οὐ κατὰ γνώμην ἐχώρησεν',
       title: 'Ἡ καταβολὴ οὐκ ἐτελέσθη',
       text: ['Ἡ καταβολὴ ὑμῶν οὐκ ἐτελέσθη, ὥστε οὐδὲν ἀργύριον ἐλήφθη.', 'Ἔξεστιν ὑμῖν αὖθις πειρᾶσθαι, ἢ διὰ τραπέζης καταβαλεῖν, ἢ ἐπιστεῖλαι ἡμῖν, καὶ βοηθήσομεν.'],
+    },
+    unsubscribed: {
+      kicker: 'Χάριν ἴσμεν',
+      title: 'Ἀπεγράφητε ἐκ τοῦ καταλόγου',
+      text: ['Οὐκέτι πεμφθήσεται ὑμῖν ἡ ἐπιστολὴ ἡμῶν.', 'Χάριν ἴσμεν ὅτι μεθ’ ἡμῶν ἦτε.'],
     },
     ask: 'Περὶ παντὸς ἐπιστείλατε ἡμῖν πρὸς',
     home: 'Οἴκαδε',
