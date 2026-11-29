@@ -4,6 +4,7 @@
 // to send mail to anyone else. Secrets: RESEND_API_KEY (set in the dashboard); optional EMAIL_FROM,
 // SITE_URL, ASSETS_URL.
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2.45.4';
+import { plainText } from '../_shared/plain-text.ts';
 
 const SITE = Deno.env.get('SITE_URL') ?? 'https://www.athenoa.academy';
 // the email's template and pictures, on the site itself
@@ -86,7 +87,12 @@ Deno.serve(async (req) => {
     reply_to: 'philathenea@athenoa.academy',
     subject,
     html,
-    headers: { 'List-Unsubscribe': `<${FUNCTIONS}/newsletter-unsubscribe?id=${row.id}>` },
+    text: plainText(html),
+    // one click in Gmail's or Yahoo's own "Unsubscribe" ends it, with no page to visit (RFC 8058)
+    headers: {
+      'List-Unsubscribe': `<${FUNCTIONS}/newsletter-unsubscribe?id=${row.id}>`,
+      'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
+    },
   });
   const result = await sent.text();
   if (!sent.ok) {

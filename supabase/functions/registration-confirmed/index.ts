@@ -5,6 +5,7 @@
 // The email: payment-confirmed.<course>.<lang> if the course has its own, else payment-confirmed.<lang>; the
 // version edited in the dashboard's Email tab (public.email_templates) wins over the file on the site.
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2.45.4';
+import { plainText } from '../_shared/plain-text.ts';
 
 const SITE = Deno.env.get('SITE_URL') ?? 'https://www.athenoa.academy';
 const ASSETS = Deno.env.get('ASSETS_URL') ?? `${SITE}/email`;
@@ -119,6 +120,7 @@ Deno.serve(async (req) => {
     reply_to: 'philathenea@athenoa.academy',
     subject: `${title} · ${lang === 'en' ? 'ATHENOA' : 'ΑΘΕΝΟΑ'}`,
     html,
+    text: plainText(html),
   });
   if (!sent.ok) {
     console.error('resend', sent.status, await sent.text());
