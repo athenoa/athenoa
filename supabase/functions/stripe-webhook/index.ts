@@ -1,9 +1,11 @@
 // Stripe tells us how each payment went (Maria, 23 November 2026). Every registration is saved before the
 // visitor goes to Stripe (payment_status 'pending'); its id travels to Stripe as client_reference_id and comes
 // back here, so the row is marked paid, failed or abandoned. Only events signed with STRIPE_WEBHOOK_SECRET
-// (set in the Supabase dashboard; never in the code) are believed. No Stripe API key is used. Marking a
-// registration paid sets off its confirmation email (trigger registrations_confirm_paid).
+// (set in the Supabase dashboard; never in the code) are believed. Marking a registration paid sets off its
+// confirmation email (trigger registrations_confirm_paid). After each paid monthly instalment the plan is checked
+// against its number of payments and ended after the last one (_shared/installments.ts, STRIPE_SECRET_KEY).
 import { createClient } from 'npm:@supabase/supabase-js@2.45.4';
+import { checkInstallments } from '../_shared/installments.ts';
 
 const SECRET = Deno.env.get('STRIPE_WEBHOOK_SECRET') ?? '';
 const TOLERANCE = 5 * 60; // seconds: older signed messages are refused (replays)
@@ -117,6 +119,23 @@ Deno.serve(async (req) => {
   if (thin) {
     await log('thin event, ignored');
     return new Response('thin event, ignored', { status: 200 });
+  }
+
+  // a paid monthly instalment: end the plan once it has had all its payments (Maria, 30 November 2026). A failure
+  // here never stops the webhook; the payment is logged either way.
+  if (event.type === 'invoice.paid') {
+    const sub = s.subscription ?? s.parent?.subscription_details?.subscription;
+    if (typeof sub === 'string') {
+      try {
+        const verdict = await checkInstallments(sub, true);
+        if (verdict.action === 'ends after this month') {
+          await log(`last instalment (${verdict.paid} of ${verdict.installments}): plan ends`);
+          return new Response('plan ends', { status: 200 });
+        }
+      } catch (e) {
+        console.error('installments', String(e));
+      }
+    }
   }
 
   const decide = STATUS[event.type];
