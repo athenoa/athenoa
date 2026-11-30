@@ -3,7 +3,86 @@
 // apply false nothing changes and the answer only says what would happen. Only the policy itself can be
 // applied (end a plan that has had all its payments), so the address needs no secret of its own. The answer
 // names subscriptions by the last characters of their id: no names, emails or amounts.
+// POST { task: 'thin', apply }: the 15 checkouts of 24 to 26 November that reached us only as "thin" events (no
+// payer, amount or registration). Stripe cannot send them again (the thin destination is deleted), so each is
+// read from Stripe here: logged in stripe_events with what it holds, and its registration marked paid if it
+// still waits, exactly as the webhook would have done (its confirmation email then follows by itself).
+import { createClient } from 'npm:@supabase/supabase-js@2.45.4';
 import { checkInstallments, stripe, type Verdict } from '../_shared/installments.ts';
+
+async function recoverThin(apply: boolean): Promise<Response> {
+  try {
+    const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
+    const { data: thin, error } = await db
+      .from('stripe_events')
+      .select('session_id')
+      .eq('outcome', 'thin event, ignored')
+      .eq('type', 'v1.checkout.session.completed');
+    if (error) throw new Error(error.message);
+    const ids = [...new Set((thin ?? []).map((r) => r.session_id).filter((v): v is string => typeof v === 'string'))];
+    const report = [];
+    for (const sid of ids) {
+      const s = await stripe(`/checkout/sessions/${sid}`);
+      const ref = String(s.client_reference_id ?? '');
+      const isRegistration = /^[0-9a-f-]{36}$/i.test(ref);
+      const paid = s.payment_status === 'paid' || s.payment_status === 'no_payment_required';
+      const { data: reg } = isRegistration
+        ? await db.from('registrations').select('payment_status').eq('id', ref).maybeSingle()
+        : { data: null };
+      const action = !paid ? 'not paid'
+        : !isRegistration ? 'no registration'
+        : !reg ? 'registration not found'
+        : reg.payment_status === 'paid' ? 'already paid'
+        : 'mark paid';
+      if (apply) {
+        const who = (s.customer_details ?? {}) as Record<string, unknown>;
+        const created = typeof s.created === 'number' ? new Date(s.created * 1000).toISOString() : null;
+        if (action === 'mark paid') {
+          await db
+            .from('registrations')
+            .update({
+              payment_status: 'paid',
+              stripe_session_id: s.id,
+              stripe_customer_email: who.email ?? null,
+              payment_updated_at: new Date().toISOString(),
+              paid_at: created ?? new Date().toISOString(),
+              amount_paid: typeof s.amount_total === 'number' ? s.amount_total / 100 : null,
+              currency: s.currency ?? null,
+            })
+            .eq('id', ref)
+            .neq('payment_status', 'paid');
+        }
+        await db.from('stripe_events').upsert(
+          {
+            id: `recovered_${s.id}`,
+            type: 'checkout.session.completed',
+            stripe_created: created,
+            session_id: s.id,
+            client_reference_id: s.client_reference_id ?? null,
+            payment_link: s.payment_link ?? null,
+            mode: s.mode ?? null,
+            payment_status: s.payment_status ?? null,
+            amount: typeof s.amount_total === 'number' ? s.amount_total / 100 : null,
+            currency: s.currency ?? null,
+            email: who.email ?? null,
+            name: who.name ?? null,
+            phone: who.phone ?? null,
+            matched_registration: action === 'mark paid' || action === 'already paid' ? ref : null,
+            subscription_id: typeof s.subscription === 'string' ? s.subscription : null,
+            outcome: action === 'mark paid' ? 'paid' : action === 'already paid' ? 'paid (recovered, already marked)' : action,
+          },
+          { onConflict: 'id', ignoreDuplicates: true },
+        );
+      }
+      report.push({ session: `…${sid.slice(-6)}`, mode: s.mode, action });
+    }
+    const counts: Record<string, number> = {};
+    for (const r of report) counts[r.action] = (counts[r.action] ?? 0) + 1;
+    return Response.json({ applied: apply, counts, sessions: report });
+  } catch (e) {
+    return Response.json({ error: String(e) }, { status: 502 });
+  }
+}
 
 Deno.serve(async (req) => {
   if (req.method !== 'POST') return new Response('method not allowed', { status: 405 });
@@ -13,8 +92,9 @@ Deno.serve(async (req) => {
   } catch {
     return new Response('bad request', { status: 400 });
   }
-  if (body.task !== 'installments') return new Response('unknown task', { status: 400 });
   const apply = body.apply === true;
+  if (body.task === 'thin') return await recoverThin(apply);
+  if (body.task !== 'installments') return new Response('unknown task', { status: 400 });
   try {
     const results: Verdict[] = [];
     let after = '';
