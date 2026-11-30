@@ -74,6 +74,12 @@ Deno.serve(async (req) => {
         : isInvoice && typeof s.total === 'number' ? s.total
         : typeof s.amount === 'number' ? s.amount
         : null;
+      // a monthly instalment's invoice and its subscription, so the dashboard can remind whoever's card failed
+      // before Stripe gives up and cancels (Maria, 30 November 2026); newer API versions keep the subscription
+      // under parent.subscription_details
+      const isSubscription = s.object === 'subscription';
+      const parent = (s.parent ?? {}) as { subscription_details?: { subscription?: unknown } };
+      const subscription = isSubscription ? s.id : isInvoice ? (s.subscription ?? parent.subscription_details?.subscription) : null;
       const { error: logError } = await db.from('stripe_events').upsert(
         {
           id: String(event.id ?? crypto.randomUUID()),
@@ -91,6 +97,11 @@ Deno.serve(async (req) => {
           phone: who.phone ?? null,
           matched_registration: ['paid', 'failed', 'abandoned'].includes(outcome) ? id : null,
           outcome,
+          invoice_id: isInvoice ? (s.id ?? null) : null,
+          subscription_id: typeof subscription === 'string' ? subscription : null,
+          hosted_invoice_url: isInvoice ? (s.hosted_invoice_url ?? null) : null,
+          attempt_count: isInvoice && typeof s.attempt_count === 'number' ? s.attempt_count : null,
+          next_payment_attempt: isInvoice ? when(s.next_payment_attempt) : null,
         },
         { onConflict: 'id', ignoreDuplicates: true },
       );
