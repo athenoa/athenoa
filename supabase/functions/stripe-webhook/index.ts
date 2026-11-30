@@ -66,11 +66,13 @@ Deno.serve(async (req) => {
       const who = (s.customer_details ?? {}) as Record<string, unknown>;
       const isSession = s.object === 'checkout.session';
       // an invoice (a monthly instalment) has no amount_total: what was paid is amount_paid, else total; its payer
-      // is customer_email / customer_name (Maria's sales view counts invoice.paid, 26 November 2026)
+      // is customer_email / customer_name (Maria's sales view counts invoice.paid, 26 November 2026). A failed
+      // instalment has paid nothing: its amount is what was due, so the reminder names the right sum (30 November 2026)
       const isInvoice = s.object === 'invoice';
       const cents =
         typeof s.amount_total === 'number' ? s.amount_total
-        : isInvoice && typeof s.amount_paid === 'number' ? s.amount_paid
+        : isInvoice && typeof s.amount_paid === 'number' && s.amount_paid > 0 ? s.amount_paid
+        : isInvoice && typeof s.amount_due === 'number' ? s.amount_due
         : isInvoice && typeof s.total === 'number' ? s.total
         : typeof s.amount === 'number' ? s.amount
         : null;
