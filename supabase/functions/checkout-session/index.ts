@@ -88,6 +88,12 @@ Deno.serve(async (req) => {
       billing_address_collection: 'auto',
       // which link it stands for, so the team's records still tell the course and tier (stripe-webhook, dashboard)
       'metadata[payment_link]': link.id,
+      // in the popup's own colours (Maria, 1 December 2026): the crème paper, ATHENOA's blue button, rounded
+      // corners, and the serif among Stripe's fonts that has Greek letters
+      'branding_settings[background_color]': '#f7edd4',
+      'branding_settings[button_color]': '#0b1c8c',
+      'branding_settings[border_style]': 'rounded',
+      'branding_settings[font_family]': 'noto_serif',
     };
     if (reg.email) form.customer_email = reg.email;
     if (link.promo) form.allow_promotion_codes = 'true';

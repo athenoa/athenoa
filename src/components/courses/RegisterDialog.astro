@@ -350,6 +350,9 @@ const monthly = (tier: (typeof tiers)[number]) =>
             </ul>
             {/* (no address at the foot: the notes above already give it, Maria 24 November 2026) */}
           </div>
+
+          {/* Paying by card without leaving the site: Stripe's own checkout, in place of the form */}
+          <div class="rg__pay" data-pay hidden></div>
         </div>
       </div>
     </dialog>
@@ -384,6 +387,39 @@ const monthly = (tier: (typeof tiers)[number]) =>
     return lang === 'en' || lang === 'grc' ? lang : 'el';
   };
 
+  // Paying inside this popup, with Stripe's embedded checkout (Maria, 1 December 2026), instead of leaving for
+  // the Payment Link page. The checkout is made for the registration just kept (supabase/functions/
+  // checkout-session) and sells exactly what the tier's link sells; once paid, Stripe brings the visitor to the
+  // same thank-you page. Any failure falls back to the Payment Link page, as before. On trial until tested:
+  // only for a visit that opened a page with ?checkout=popup.
+  const STRIPE_PK = 'pk_live_51T4LXVK3LvruIRhYyUgQMFIL9pngNgNsB09wP6OWx1MMgjSZlNoDqWeCMDYqjQgvLJeFM35e6ghAw0ep2MyzeDPX00R5eKPgnK';
+  const CHECKOUT = 'https://czfcjxzngedjjskybvos.supabase.co/functions/v1/checkout-session';
+  const popupOn = () => {
+    try {
+      if (new URLSearchParams(location.search).get('checkout') === 'popup') sessionStorage.setItem('ath-checkout', 'popup');
+      return !!STRIPE_PK && sessionStorage.getItem('ath-checkout') === 'popup';
+    } catch {
+      return false;
+    }
+  };
+  type EmbeddedCheckout = { mount(el: HTMLElement): void; destroy(): void };
+  type StripeJs = { initEmbeddedCheckout(o: { fetchClientSecret: () => Promise<string> }): Promise<EmbeddedCheckout> };
+  let stripeJs: Promise<StripeJs> | null = null;
+  // Stripe asks that its script always come from js.stripe.com, never bundled
+  const loadStripe = () =>
+    (stripeJs ??= new Promise<StripeJs>((resolve, reject) => {
+      const make = () => (window as unknown as { Stripe: (key: string) => StripeJs }).Stripe(STRIPE_PK);
+      if ('Stripe' in window) return resolve(make());
+      const script = document.createElement('script');
+      script.src = 'https://js.stripe.com/v3/';
+      script.onload = () => resolve(make());
+      script.onerror = () => {
+        stripeJs = null;
+        reject(new Error('stripe.js'));
+      };
+      document.head.append(script);
+    }));
+
   // The form's own words for each field, given to the site's field messages (scripts/fields.ts)
   function check(control: Control) {
     control.setCustomValidity('');
@@ -409,6 +445,29 @@ const monthly = (tier: (typeof tiers)[number]) =>
     const tierInput = () => form.querySelector<HTMLInputElement>('input[name="tier"]:checked')!;
     const payment = () => (form.querySelector<HTMLInputElement>('input[name="payment"]:checked')!.value as Pay);
     const off = dialog.dataset.off ?? '';
+    const payBox = dialog.querySelector<HTMLElement>('[data-pay]')!;
+    let checkout: EmbeddedCheckout | null = null;
+    // the checkout for this registration, in place of the form; false when it cannot be had (then: the link)
+    const openCheckout = async (link: string, reference: string) => {
+      try {
+        const res = await fetch(CHECKOUT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ link, reference }),
+        });
+        const { clientSecret } = (await res.json()) as { clientSecret?: string };
+        if (!res.ok || !clientSecret) return false;
+        const stripe = await loadStripe();
+        checkout = await stripe.initEmbeddedCheckout({ fetchClientSecret: async () => clientSecret });
+        form.hidden = true;
+        payBox.hidden = false;
+        checkout.mount(payBox);
+        scroll.scrollTo(0, 0);
+        return true;
+      } catch {
+        return false;
+      }
+    };
 
     // The amounts follow the tuition chosen; the button names what comes next
     const update = () => {
@@ -540,8 +599,10 @@ const monthly = (tier: (typeof tiers)[number]) =>
         // and the page they registered on, for the failure page's "try again"
         localStorage.setItem('ath-pay-back', location.pathname);
       } catch {}
-      if (link) window.location.assign(withReference(link, reference));
-      else {
+      if (link) {
+        if (popupOn() && (await openCheckout(link, reference))) return busy(false);
+        window.location.assign(withReference(link, reference));
+      } else {
         const fields = texts ? await texts : {};
         setText(done.querySelector<HTMLElement>('[data-done-title]'), fields.title);
         if (fields.text) done.querySelector<HTMLElement>('[data-done-text]')!.dataset.ok = fields.text;
@@ -558,6 +619,13 @@ const monthly = (tier: (typeof tiers)[number]) =>
       if (event.target === dialog && pressedBackdrop) dialog.close();
     });
     dialog.addEventListener('close', () => {
+      // closed during the payment: the checkout goes, the form comes back (the registration stays, unpaid)
+      if (checkout) {
+        checkout.destroy();
+        checkout = null;
+        payBox.hidden = true;
+        form.hidden = false;
+      }
       // after a finished registration, the next opening starts afresh
       if (!done.hidden) {
         form.reset();
@@ -985,6 +1053,14 @@ const monthly = (tier: (typeof tiers)[number]) =>
     font-weight: 560;
   }
 
+  /* Stripe's checkout draws itself; it only needs room while it loads */
+  .rg__pay {
+    min-height: 28rem;
+    margin-top: 0.5rem;
+    /* Stripe's area in the paper's crème (checkout-session sets its colours), with the site's round corners */
+    border-radius: 1.6rem;
+    overflow: hidden;
+  }
   .rg__done {
     display: grid;
     gap: var(--space-s);
