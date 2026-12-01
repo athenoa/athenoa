@@ -1,0 +1,106 @@
+// Payment inside the site (Maria, 1 December 2026): Stripe's embedded checkout in the registration popup,
+// instead of leaving for a Payment Link page. POST { link, reference }: `link` is one of the site's Payment Link
+// addresses (the tier and way of paying chosen in the form), `reference` the registration just saved. The
+// checkout sells exactly what that link sells, with its settings (tax, promotion codes, invoice), for that
+// registration (client_reference_id, so stripe-webhook marks it paid as before) and its email. Answers
+// { clientSecret } for Stripe.js, or an error, on which the site falls back to the Payment Link page itself.
+// «How did you find us?» is not asked again: the form has asked it. Needs STRIPE_SECRET_KEY (Checkout
+// Sessions: Write, Payment Links: Read, Prices: Read, Customers: Write).
+import { createClient } from 'npm:@supabase/supabase-js@2.45.4';
+import { stripe } from '../_shared/installments.ts';
+
+const SITE = Deno.env.get('SITE_URL') ?? 'https://www.athenoa.academy';
+const ALLOWED = [/^https:\/\/www\.athenoa\.academy$/, /^http:\/\/localhost:\d+$/];
+const cors = (origin: string | null) => ({
+  'Access-Control-Allow-Origin': origin && ALLOWED.some((r) => r.test(origin)) ? origin : SITE,
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+  'Access-Control-Allow-Headers': 'content-type, apikey, authorization, x-client-info',
+  Vary: 'Origin',
+});
+
+// The site's Payment Links, read from Stripe once per warm instance (they change only when a price does)
+type Link = { id: string; price: string; quantity: number; recurring: boolean; promo: boolean; invoice: boolean };
+let links: Map<string, Link> | null = null;
+async function linkFor(url: string): Promise<Link | undefined> {
+  if (!links || !links.has(url)) {
+    const map = new Map<string, Link>();
+    let after = '';
+    for (;;) {
+      const page = await stripe(`/payment_links?active=true&limit=100${after ? `&starting_after=${after}` : ''}`);
+      for (const l of page.data) {
+        const items = await stripe(`/payment_links/${l.id}/line_items?limit=1&expand[]=data.price`);
+        const item = items.data[0];
+        if (!item?.price?.id) continue;
+        map.set(l.url, {
+          id: l.id,
+          price: item.price.id,
+          quantity: item.quantity ?? 1,
+          recurring: !!item.price.recurring,
+          promo: !!l.allow_promotion_codes,
+          invoice: !!l.invoice_creation?.enabled,
+        });
+      }
+      if (!page.has_more) break;
+      after = page.data[page.data.length - 1].id;
+    }
+    links = map;
+  }
+  return links.get(url);
+}
+
+Deno.serve(async (req) => {
+  const headers = cors(req.headers.get('origin'));
+  if (req.method === 'OPTIONS') return new Response(null, { headers });
+  if (req.method !== 'POST') return new Response('method not allowed', { status: 405, headers });
+  const fail = (status: number, error: string) => Response.json({ error }, { status, headers });
+  let body: { link?: string; reference?: string } = {};
+  try {
+    body = await req.json();
+  } catch {
+    return fail(400, 'bad request');
+  }
+  const reference = String(body.reference ?? '');
+  if (!/^[0-9a-f-]{36}$/i.test(reference) || typeof body.link !== 'string') return fail(400, 'bad request');
+
+  try {
+    const link = await linkFor(body.link);
+    if (!link) return fail(404, 'unknown link');
+    // only for a registration made in the last two hours that still waits for its payment
+    const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
+    const { data: reg } = await db
+      .from('registrations')
+      .select('email, locale, payment_status, created_at')
+      .eq('id', reference)
+      .maybeSingle();
+    if (!reg || reg.payment_status === 'paid' || Date.now() - new Date(reg.created_at).getTime() > 2 * 3600 * 1000)
+      return fail(404, 'no such registration');
+
+    const lang = reg.locale === 'en' ? 'en' : 'el';
+    const form: Record<string, string> = {
+      ui_mode: 'embedded',
+      mode: link.recurring ? 'subscription' : 'payment',
+      'line_items[0][price]': link.price,
+      'line_items[0][quantity]': String(link.quantity),
+      client_reference_id: reference,
+      return_url: `${SITE}${lang === 'en' ? '/en' : ''}/payment/success/?session_id={CHECKOUT_SESSION_ID}`,
+      locale: lang,
+      'automatic_tax[enabled]': 'true',
+      billing_address_collection: 'auto',
+      // which link it stands for, so the team's records still tell the course and tier (stripe-webhook, dashboard)
+      'metadata[payment_link]': link.id,
+    };
+    if (reg.email) form.customer_email = reg.email;
+    if (link.promo) form.allow_promotion_codes = 'true';
+    if (link.recurring) form['subscription_data[metadata][payment_link]'] = link.id;
+    else {
+      form.customer_creation = 'if_required';
+      form.submit_type = 'book';
+      if (link.invoice) form['invoice_creation[enabled]'] = 'true';
+    }
+    const session = await stripe('/checkout/sessions', { method: 'POST', form });
+    return Response.json({ clientSecret: session.client_secret }, { headers });
+  } catch (e) {
+    console.error('checkout-session', String(e));
+    return fail(502, 'stripe');
+  }
+});

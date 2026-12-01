@@ -10,6 +10,57 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.45.4';
 import { checkInstallments, stripe, type Verdict } from '../_shared/installments.ts';
 
+// POST { task: 'links' }: what each active Payment Link sells and asks for (read only), so the payment popup on
+// the site can ask the same (Maria, 1 December 2026). Prices and settings only, nothing about any customer.
+async function describeLinks(): Promise<Response> {
+  try {
+    const out = [];
+    let after = '';
+    for (;;) {
+      const page = await stripe(`/payment_links?active=true&limit=100${after ? `&starting_after=${after}` : ''}`);
+      for (const l of page.data) {
+        const items = await stripe(`/payment_links/${l.id}/line_items?limit=10&expand[]=data.price.product`);
+        out.push({
+          url: l.url,
+          id: l.id,
+          items: items.data.map((i: Record<string, any>) => ({
+            price: i.price?.id,
+            product: i.price?.product?.name,
+            amount: i.price?.unit_amount,
+            currency: i.price?.currency,
+            interval: i.price?.recurring?.interval ?? null,
+            installments: i.price?.metadata?.installments ?? null,
+            quantity: i.quantity,
+            adjustable: !!i.adjustable_quantity?.enabled,
+          })),
+          allow_promotion_codes: l.allow_promotion_codes,
+          billing_address_collection: l.billing_address_collection,
+          phone: l.phone_number_collection?.enabled,
+          custom_fields: (l.custom_fields ?? []).map((f: Record<string, any>) => ({ key: f.key, type: f.type, label: f.label?.custom, optional: f.optional })),
+          custom_text: l.custom_text,
+          automatic_tax: l.automatic_tax?.enabled,
+          tax_id_collection: l.tax_id_collection?.enabled,
+          consent_collection: l.consent_collection,
+          customer_creation: l.customer_creation,
+          submit_type: l.submit_type,
+          after_completion: l.after_completion,
+          invoice_creation: l.invoice_creation?.enabled,
+          payment_method_types: l.payment_method_types,
+          payment_method_collection: l.payment_method_collection,
+          subscription_data: l.subscription_data,
+          metadata: l.metadata,
+          locale: l.locale ?? null,
+        });
+      }
+      if (!page.has_more) break;
+      after = page.data[page.data.length - 1].id;
+    }
+    return Response.json({ links: out });
+  } catch (e) {
+    return Response.json({ error: String(e) }, { status: 502 });
+  }
+}
+
 async function recoverThin(apply: boolean): Promise<Response> {
   try {
     const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
@@ -94,6 +145,7 @@ Deno.serve(async (req) => {
   }
   const apply = body.apply === true;
   if (body.task === 'thin') return await recoverThin(apply);
+  if (body.task === 'links') return await describeLinks();
   if (body.task !== 'installments') return new Response('unknown task', { status: 400 });
   try {
     const results: Verdict[] = [];
