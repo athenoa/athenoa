@@ -109,7 +109,7 @@ const wrongLink = 'Ο σύνδεσμος δεν ισχύει. Γράψτε μα�
   // For Maria's review in the dev preview only (never in the built site): ?t=demo shows a course,
   // ?t=demo-member a membership, with sample data and no call to details-form
   const demo = import.meta.env.DEV && token.startsWith('demo')
-    ? { course: token === 'demo-member' ? 'Μέλος της Ακαδημίας' : 'Κύκλος Σπουδών «Οδύσσεια»', email: 'ma…@gmail.com', first_name: 'Μαρία', last_name: '', done: false }
+    ? { course: token === 'demo-member' ? 'Μέλος της Ακαδημίας' : 'Κύκλος Σπουδών «Οδύσσεια»', email: 'maria@example.com', first_name: 'Μαρία', last_name: '', done: false }
     : null;
 
   // one message in place of the form: the thank-you, "already done" or the wrong link
