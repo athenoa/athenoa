@@ -1,0 +1,283 @@
+---
+// The missing details of a card payment (Maria, 2 December 2026): people who paid by card but never filled in
+// the registration form get one personal link from the dashboard's daily run (checkout-reminder):
+// /stoixeia/?t=<token>. The page reads and saves through the Supabase function details-form. In the
+// registration popup's paper; not in any menu, the sitemap or search engines. Copy PROPOSED, for Maria to check.
+import Base from '../layouts/Base.astro';
+import { site } from '../data/el/site';
+import { courses, coursesPage } from '../data/el/courses';
+import { memberCourse } from '../data/membership';
+
+const r = coursesPage.ui.register;
+// the terms of each thing one can pay for, shown by the course the link names
+// (each by a word of the name the function gives: «Οδύσσεια», «Εὖ Ζῆν», «Μέλος της Ακαδημίας»)
+const terms = [
+  ...courses.filter((c) => ['odusseia', 'eu-zen'].includes(c.slug)).map((c) => ({ ...c, key: c.title })),
+  { ...memberCourse('el'), key: 'Μέλος' },
+];
+const FUNCTION = 'https://czfcjxzngedjjskybvos.supabase.co/functions/v1/details-form';
+const wrongLink = 'Ο σύνδεσμος δεν ισχύει. Γράψτε μας στο philathenea@athenoa.academy ή καλέστε στο (0030) 690-606-8444.';
+---
+
+<Base title={`Τα στοιχεία της εγγραφής σας | ${site.name}`} description={site.name} noindex footer={false}>
+  {/* the sheet on the popup's deep-blue backdrop, so it reads as the registration popup */}
+  <div class="st-bg">
+  <section class="st wrap" aria-labelledby="st-title">
+    <div class="st__sheet" data-st data-fn={FUNCTION} data-wrong={wrongLink}>
+      <header class="st__head">
+        <h1 class="st__title t-3" id="st-title">Τα στοιχεία της εγγραφής σας</h1>
+      </header>
+
+      <p class="st__note" data-loading>{r.sending}</p>
+
+      <form class="st__form" data-form hidden novalidate>
+        <div class="st__intro">
+          <p>Η πληρωμή σας για <span data-course></span> έχει καταχωρηθεί. Συμπληρώστε τα παρακάτω για να ολοκληρωθεί η εγγραφή σας.</p>
+          <p class="st__small">Email: <span data-email></span></p>
+        </div>
+
+        <div class="st__fields">
+          <div class="field">
+            <label for="st-first">Όνομα <span aria-hidden="true">*</span></label>
+            <input id="st-first" name="first_name" autocomplete="given-name" required maxlength="100" />
+          </div>
+          <div class="field">
+            <label for="st-last">Επώνυμο <span aria-hidden="true">*</span></label>
+            <input id="st-last" name="last_name" autocomplete="family-name" required maxlength="100" />
+          </div>
+          <div class="field">
+            <label for="st-phone">Τηλέφωνο <span aria-hidden="true">*</span></label>
+            <input id="st-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required minlength="5" maxlength="40" pattern="[0-9+\(\)\s.\-\/]{5,40}" />
+          </div>
+          <div class="field">
+            <label for="st-address">Διεύθυνση και πόλη <span aria-hidden="true">*</span></label>
+            <input id="st-address" name="address" autocomplete="street-address" required maxlength="300" />
+          </div>
+          <div class="field st__wide">
+            <label for="st-certificate">Ονοματεπώνυμο για την Βεβαίωση Παρακολούθησης Σπουδών <span aria-hidden="true">*</span></label>
+            <input id="st-certificate" name="certificate_name" autocomplete="off" required maxlength="200" />
+          </div>
+        </div>
+
+        {/* The terms the box accepts: the link in its words opens those of the course the payment was for */}
+        <div class="st__terms" id="st-terms" hidden>
+          {terms.map((course) => (
+            <div class="prose st__terms-body" data-terms={course.key}>
+              {course.registrationNote && <p>{course.registrationNote}</p>}
+              {course.paymentNotes?.map((note) => <p>{note}</p>)}
+              {course.cancellations && <Fragment set:html={course.cancellations} />}
+              <p>{r.newsletterTerm}</p>
+            </div>
+          ))}
+        </div>
+
+        <label class="st__check">
+          <input type="checkbox" name="terms" required />
+          <span>Διάβασα και δέχομαι τους <a href="#st-terms" data-terms-open>όρους συμμετοχής</a> <span aria-hidden="true">*</span></span>
+        </label>
+
+        <div class="st__actions">
+          <button class="btn" type="submit" data-submit data-sending={r.sending}>Ολοκλήρωση εγγραφής</button>
+          <p class="st__error" role="alert" data-error hidden></p>
+        </div>
+      </form>
+
+      <div class="st__done" data-done tabindex="-1" hidden>
+        <p data-done-text></p>
+        <p data-done-sign hidden>Με Αγάπη &amp; Φως,<br />Η Γραμματεία της ΑΘΕΝΟΑ</p>
+      </div>
+    </div>
+  </section>
+  </div>
+</Base>
+
+<script>
+  const box = document.querySelector<HTMLElement>('[data-st]')!;
+  const FN = box.dataset.fn!;
+  const form = box.querySelector<HTMLFormElement>('[data-form]')!;
+  const loading = box.querySelector<HTMLElement>('[data-loading]')!;
+  const done = box.querySelector<HTMLElement>('[data-done]')!;
+  const errorBox = form.querySelector<HTMLElement>('[data-error]')!;
+  const submit = form.querySelector<HTMLButtonElement>('[data-submit]')!;
+  const label = submit.textContent;
+  const token = new URLSearchParams(location.search).get('t') ?? '';
+
+  // one message in place of the form: the thank-you, "already done" or the wrong link
+  function finish(text: string, sign = false) {
+    loading.hidden = true;
+    form.hidden = true;
+    done.querySelector('[data-done-text]')!.textContent = text;
+    done.querySelector<HTMLElement>('[data-done-sign]')!.hidden = !sign;
+    done.hidden = false;
+    done.focus();
+  }
+
+  async function load() {
+    try {
+      if (!/^[0-9a-f-]{36}$/i.test(token)) throw new Error('token');
+      const res = await fetch(`${FN}?t=${encodeURIComponent(token)}`);
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error ?? 'load');
+      if (data.done) return finish('Τα στοιχεία σας έχουν ήδη καταχωρηθεί. Ευχαριστούμε!');
+      box.querySelector('[data-course]')!.textContent = data.course;
+      box.querySelector('[data-email]')!.textContent = data.email;
+      (form.elements.namedItem('first_name') as HTMLInputElement).value = data.first_name ?? '';
+      (form.elements.namedItem('last_name') as HTMLInputElement).value = data.last_name ?? '';
+      // the terms of what was paid for (its name is inside the course line, e.g. «Οδύσσεια»)
+      for (const terms of box.querySelectorAll<HTMLElement>('[data-terms]'))
+        terms.hidden = !String(data.course).includes(terms.dataset.terms!);
+      loading.hidden = true;
+      form.hidden = false;
+    } catch {
+      finish(box.dataset.wrong!);
+    }
+  }
+
+  form.querySelector('[data-terms-open]')!.addEventListener('click', (event) => {
+    event.preventDefault();
+    const terms = form.querySelector<HTMLElement>('#st-terms')!;
+    terms.hidden = !terms.hidden;
+  });
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    errorBox.hidden = true;
+    if (!form.reportValidity()) return;
+    const values = Object.fromEntries(
+      ['first_name', 'last_name', 'phone', 'address', 'certificate_name'].map((name) => [
+        name,
+        (form.elements.namedItem(name) as HTMLInputElement).value.trim(),
+      ]),
+    );
+    submit.disabled = true;
+    submit.textContent = submit.dataset.sending!;
+    try {
+      const res = await fetch(FN, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ t: token, ...values, terms: true }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok) throw new Error(data.error ?? '');
+      finish('Ευχαριστούμε! Η εγγραφή σας ολοκληρώθηκε.', true);
+    } catch (e) {
+      errorBox.textContent = (e as Error).message || box.dataset.wrong!;
+      errorBox.hidden = false;
+      submit.disabled = false;
+      submit.textContent = label;
+    }
+  });
+
+  load();
+</script>
+
+<style>
+  :global(body:has(.st-bg)) {
+    display: flex;
+    flex-direction: column;
+    min-height: 100svh;
+  }
+  :global(body:has(.st-bg) > main) {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+  }
+  .st-bg {
+    flex: 1 1 auto;
+    background: color-mix(in srgb, var(--blue-deep, #071260) 62%, var(--creme));
+  }
+  .st {
+    display: grid;
+    place-items: center;
+    padding-block: var(--space-l);
+  }
+  /* The registration popup's sheet: rough-cut crème paper, its colour and edge on ::before */
+  .st__sheet {
+    position: relative;
+    isolation: isolate;
+    width: min(100%, 44rem);
+    padding: 3rem clamp(1.1rem, 0.4rem + 3.4vw, 2.75rem) clamp(1.5rem, 1rem + 2vw, 2.5rem);
+    border-radius: 2.2rem 2.8rem 2.4rem 3rem / 2.8rem 2.2rem 3rem 2.4rem;
+    color: var(--ink);
+  }
+  .st__sheet::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background-color: var(--creme);
+    background-image: var(--grain);
+    background-size: 400px 400px;
+    filter: url(#rough);
+  }
+  .st__head {
+    margin-bottom: var(--space-m);
+  }
+  .st__title {
+    font-size: calc(clamp(1.9rem, 1.5rem + 1.6vw, 2.8rem) * var(--title-scale));
+  }
+  .st__form,
+  .st__intro,
+  .st__done {
+    display: grid;
+    gap: var(--space-m);
+  }
+  .st__intro {
+    gap: 0.4rem;
+  }
+  .st__small {
+    font-size: var(--step--1);
+    color: var(--ink-soft);
+  }
+  .st__fields {
+    display: grid;
+    gap: 0.9rem 1rem;
+  }
+  @media (min-width: 34rem) {
+    .st__fields {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .st__wide {
+      grid-column: 1 / -1;
+    }
+  }
+  .st__terms {
+    padding-block: 0.75rem;
+    border-top: 1.5px solid var(--line);
+    border-bottom: 1.5px solid var(--line);
+    font-size: var(--step--1);
+  }
+  /* the global field rule sizes inputs for typing, so the box to tick is set back */
+  .st__check {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: baseline;
+    gap: 0.75rem;
+    cursor: pointer;
+  }
+  .st__check input {
+    width: 1.15rem;
+    height: 1.15rem;
+    margin: 0;
+    accent-color: var(--blue);
+    translate: 0 0.15em;
+  }
+  .st__actions {
+    display: grid;
+    justify-items: start;
+    gap: 0.75rem;
+  }
+  .st__error {
+    padding: 1rem 1.2rem;
+    border-radius: 1.3rem 1.6rem 1.4rem 1.7rem / 1.6rem 1.3rem 1.7rem 1.4rem;
+    background: color-mix(in srgb, var(--blue-light) 55%, transparent);
+    font-weight: 560;
+  }
+  .st__done:focus {
+    outline: none;
+  }
+  [hidden] {
+    display: none !important;
+  }
+</style>
