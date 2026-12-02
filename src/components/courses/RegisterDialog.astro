@@ -390,18 +390,12 @@ const monthly = (tier: (typeof tiers)[number]) =>
   // Paying inside this popup, with Stripe's embedded checkout (Maria, 1 December 2026), instead of leaving for
   // the Payment Link page. The checkout is made for the registration just kept (supabase/functions/
   // checkout-session) and sells exactly what the tier's link sells; once paid, Stripe brings the visitor to the
-  // same thank-you page. Any failure falls back to the Payment Link page, as before. On trial until tested:
-  // only for a visit that opened a page with ?checkout=popup.
+  // same thank-you page. Any failure falls back to the Payment Link page, as before.
   const STRIPE_PK = 'pk_live_51T4LXVK3LvruIRhYyUgQMFIL9pngNgNsB09wP6OWx1MMgjSZlNoDqWeCMDYqjQgvLJeFM35e6ghAw0ep2MyzeDPX00R5eKPgnK';
   const CHECKOUT = 'https://czfcjxzngedjjskybvos.supabase.co/functions/v1/checkout-session';
-  const popupOn = () => {
-    try {
-      if (new URLSearchParams(location.search).get('checkout') === 'popup') sessionStorage.setItem('ath-checkout', 'popup');
-      return !!STRIPE_PK && sessionStorage.getItem('ath-checkout') === 'popup';
-    } catch {
-      return false;
-    }
-  };
+  // the payment in the popup for everyone (Maria, 2 December 2026: "i want popup to be the default"); Stripe's
+  // Payment Link page only when the popup cannot be had
+  const popupOn = () => !!STRIPE_PK;
   type EmbeddedCheckout = { mount(el: HTMLElement): void; destroy(): void };
   type StripeJs = { initEmbeddedCheckout(o: { fetchClientSecret: () => Promise<string> }): Promise<EmbeddedCheckout> };
   let stripeJs: Promise<StripeJs> | null = null;

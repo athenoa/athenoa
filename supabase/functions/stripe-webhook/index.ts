@@ -91,7 +91,9 @@ Deno.serve(async (req) => {
           stripe_created: when(event.created),
           session_id: isSession ? (s.id ?? null) : thin && typeof related.id === 'string' ? related.id : null,
           client_reference_id: s.client_reference_id ?? null,
-          payment_link: s.payment_link ?? null,
+          // a payment in the site's popup has no payment link of its own: checkout-session keeps the link it stands for
+          // in the metadata, so the course and tier still read from it
+          payment_link: s.payment_link ?? s.metadata?.payment_link ?? null,
           mode: s.mode ?? null,
           payment_status: s.payment_status ?? s.status ?? null,
           amount: cents === null ? null : cents / 100,
