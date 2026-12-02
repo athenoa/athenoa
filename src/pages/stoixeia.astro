@@ -57,11 +57,7 @@ const wrongLink = 'Ο σύνδεσμος δεν ισχύει. Γράψτε μα�
             <label for="st-address">{r.address} <span class="st__optional">({r.optional})</span></label>
             <input id="st-address" name="address" autocomplete="street-address" maxlength="300" />
           </div>
-          {/* membership has no Βεβαίωση (Maria, 23 November 2026): hidden for members, sent empty */}
-          <div class="field st__wide" data-certificate>
-            <label for="st-certificate">Ονοματεπώνυμο για την Βεβαίωση Παρακολούθησης Σπουδών <span aria-hidden="true">*</span></label>
-            <input id="st-certificate" name="certificate_name" autocomplete="off" required maxlength="200" />
-          </div>
+          {/* no field for the name on the Βεβαίωση (Maria, 2 December 2026: "remove the whole field please") */}
           <div class="field st__wide">
             <label for="st-source">{heardLabel} <span class="st__optional">({r.optional})</span></label>
             <SourceField id="st-source" name="source" label={heardLabel} />
@@ -140,10 +136,6 @@ const wrongLink = 'Ο σύνδεσμος δεν ισχύει. Γράψτε μα�
       box.querySelector('[data-email]')!.textContent = data.email;
       (form.elements.namedItem('first_name') as HTMLInputElement).value = data.first_name ?? '';
       (form.elements.namedItem('last_name') as HTMLInputElement).value = data.last_name ?? '';
-      const member = String(data.course).includes('Μέλος');
-      const certificate = form.elements.namedItem('certificate_name') as HTMLInputElement;
-      certificate.required = !member;
-      box.querySelector<HTMLElement>('[data-certificate]')!.hidden = member;
       // the terms of what was paid for (its name is inside the course line, e.g. «Οδύσσεια»)
       for (const terms of box.querySelectorAll<HTMLElement>('[data-terms]'))
         terms.hidden = !String(data.course).includes(terms.dataset.terms!);
@@ -165,7 +157,7 @@ const wrongLink = 'Ο σύνδεσμος δεν ισχύει. Γράψτε μα�
     errorBox.hidden = true;
     if (!form.reportValidity()) return;
     const values = Object.fromEntries(
-      ['first_name', 'last_name', 'phone', 'address', 'certificate_name'].map((name) => [
+      ['first_name', 'last_name', 'phone', 'address'].map((name) => [
         name,
         (form.elements.namedItem(name) as HTMLInputElement).value.trim(),
       ]),
