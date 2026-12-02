@@ -83,6 +83,7 @@ const contactHref = pathIn(locale, '/about-athena/#contact');
 
 <script>
   import { addRow } from '../lib/forms';
+  import { track } from '../scripts/track';
   import { screenTexts, setText } from '../scripts/screen-texts';
   const motionOn = () => document.documentElement.classList.contains('motion');
   const find = () => document.querySelector<HTMLDialogElement>('dialog#newsletter[data-ready]');
@@ -97,6 +98,7 @@ const contactHref = pathIn(locale, '/about-athena/#contact');
     // the keyboard over the popup at once, so focus stays on the first control instead.
     dialog.querySelector('input')!.autofocus = matchMedia('(hover: hover) and (pointer: fine)').matches;
     dialog.showModal();
+    track('newsletter_shown');
   }
 
   // Plays the closing transition, then closes for real.
@@ -156,7 +158,10 @@ const contactHref = pathIn(locale, '/about-athena/#contact');
       const ok = await addRow('newsletter', row)
         .then(() => true)
         .catch(() => false);
-      if (ok) setText(dialog.querySelector<HTMLElement>('[data-newsletter-msg]'), (await texts).text);
+      if (ok) {
+        track('newsletter_submit');
+        setText(dialog.querySelector<HTMLElement>('[data-newsletter-msg]'), (await texts).text);
+      }
       dialog.querySelector<HTMLElement>('[data-newsletter-msg]')!.hidden = !ok;
       dialog.querySelector<HTMLElement>('[data-newsletter-fail]')!.hidden = ok;
       dialog.querySelector<HTMLElement>('[data-newsletter-help]')!.hidden = ok;
@@ -168,6 +173,8 @@ const contactHref = pathIn(locale, '/about-athena/#contact');
     dialog.querySelector('[data-newsletter-contact]')!.addEventListener('click', () => dialog.close());
 
     dialog.addEventListener('close', () => {
+      // closed without signing up
+      if (!dialog.hasAttribute('data-sent')) track('newsletter_close');
       dialog.classList.remove('is-closing');
       dialog.removeAttribute('data-sent');
       form.reset();

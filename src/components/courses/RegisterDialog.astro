@@ -361,6 +361,7 @@ const monthly = (tier: (typeof tiers)[number]) =>
 
 <script>
   import { addRow } from '../../lib/forms';
+  import { track } from '../../scripts/track';
   import { screenTexts, setText } from '../../scripts/screen-texts';
 
   type Pay = 'full' | 'monthly' | 'bank';
@@ -457,6 +458,7 @@ const monthly = (tier: (typeof tiers)[number]) =>
         payBox.hidden = false;
         checkout.mount(payBox);
         scroll.scrollTo(0, 0);
+        track('checkout_start', { course: dialog.dataset.registerDialog ?? '' });
         return true;
       } catch {
         return false;
@@ -593,8 +595,11 @@ const monthly = (tier: (typeof tiers)[number]) =>
         // and the page they registered on, for the failure page's "try again"
         localStorage.setItem('ath-pay-back', location.pathname);
       } catch {}
+      track('register_submit', { course: dialog.dataset.registerDialog ?? '', tier: tier.value, payment: pay, reference });
       if (link) {
         if (popupOn() && (await openCheckout(link, reference))) return busy(false);
+        // the popup could not be had: Stripe's own page instead (the dashboard watches how often)
+        if (popupOn()) track('checkout_fallback', { course: dialog.dataset.registerDialog ?? '' });
         window.location.assign(withReference(link, reference));
       } else {
         const fields = texts ? await texts : {};
@@ -659,6 +664,7 @@ const monthly = (tier: (typeof tiers)[number]) =>
       // raise the keyboard over the form at once
       field('first_name').autofocus = matchMedia('(hover: hover) and (pointer: fine)').matches && done.hidden;
       dialog.showModal();
+      track('register_open', { course: dialog.dataset.registerDialog ?? '' });
     };
   }
 

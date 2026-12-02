@@ -67,6 +67,7 @@ const t = ui.waitlist;
 
 <script>
   import { addRow } from '../lib/forms';
+  import { track } from '../scripts/track';
   import { screenTexts, setText } from '../scripts/screen-texts';
 
   const motionOn = () => document.documentElement.classList.contains('motion');
@@ -152,6 +153,7 @@ const t = ui.waitlist;
       } finally {
         button.disabled = false;
       }
+      track('waitlist_submit', { course: String(data.get('course') ?? '').slice(0, 60) });
       setText(note.querySelector<HTMLElement>('p'), (await texts).text);
       dialog.setAttribute('data-sent', '');
       note.focus();

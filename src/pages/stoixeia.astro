@@ -97,6 +97,7 @@ const wrongLink = 'Ο σύνδεσμος δεν ισχύει. Γράψτε μα�
 </Base>
 
 <script>
+  import { track } from '../scripts/track';
   const box = document.querySelector<HTMLElement>('[data-st]')!;
   const FN = box.dataset.fn!;
   const form = box.querySelector<HTMLFormElement>('[data-form]')!;
@@ -178,6 +179,7 @@ const wrongLink = 'Ο σύνδεσμος δεν ισχύει. Γράψτε μα�
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.ok) throw new Error(data.error ?? '');
+      track('details_submit');
       finish('Ευχαριστούμε! Η εγγραφή σας ολοκληρώθηκε.', true);
     } catch (e) {
       errorBox.textContent = (e as Error).message || box.dataset.wrong!;
