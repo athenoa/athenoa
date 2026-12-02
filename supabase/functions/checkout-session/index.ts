@@ -18,34 +18,36 @@ const cors = (origin: string | null) => ({
   Vary: 'Origin',
 });
 
-// The site's Payment Links, read from Stripe once per warm instance (they change only when a price does)
+// The site's Payment Links, read from Stripe once per warm instance (they change only when a price does). Only
+// the link being paid for has its price read, so a first checkout after a quiet spell opens quickly (Maria,
+// 2 December 2026: it used to read every link's price, some 20 calls to Stripe, about 5 seconds).
 type Link = { id: string; price: string; quantity: number; recurring: boolean; promo: boolean; invoice: boolean };
-let links: Map<string, Link> | null = null;
+type Listed = { id: string; promo: boolean; invoice: boolean };
+let listed: Map<string, Listed> | null = null;
+const links = new Map<string, Link>();
 async function linkFor(url: string): Promise<Link | undefined> {
-  if (!links || !links.has(url)) {
-    const map = new Map<string, Link>();
+  const known = links.get(url);
+  if (known) return known;
+  if (!listed || !listed.has(url)) {
+    const map = new Map<string, Listed>();
     let after = '';
     for (;;) {
       const page = await stripe(`/payment_links?active=true&limit=100${after ? `&starting_after=${after}` : ''}`);
-      for (const l of page.data) {
-        const items = await stripe(`/payment_links/${l.id}/line_items?limit=1&expand[]=data.price`);
-        const item = items.data[0];
-        if (!item?.price?.id) continue;
-        map.set(l.url, {
-          id: l.id,
-          price: item.price.id,
-          quantity: item.quantity ?? 1,
-          recurring: !!item.price.recurring,
-          promo: !!l.allow_promotion_codes,
-          invoice: !!l.invoice_creation?.enabled,
-        });
-      }
+      for (const l of page.data)
+        map.set(l.url, { id: l.id, promo: !!l.allow_promotion_codes, invoice: !!l.invoice_creation?.enabled });
       if (!page.has_more) break;
       after = page.data[page.data.length - 1].id;
     }
-    links = map;
+    listed = map;
   }
-  return links.get(url);
+  const l = listed.get(url);
+  if (!l) return undefined;
+  const items = await stripe(`/payment_links/${l.id}/line_items?limit=1&expand[]=data.price`);
+  const item = items.data[0];
+  if (!item?.price?.id) return undefined;
+  const link = { ...l, price: item.price.id, quantity: item.quantity ?? 1, recurring: !!item.price.recurring };
+  links.set(url, link);
+  return link;
 }
 
 Deno.serve(async (req) => {
@@ -63,15 +65,14 @@ Deno.serve(async (req) => {
   if (!/^[0-9a-f-]{36}$/i.test(reference) || typeof body.link !== 'string') return fail(400, 'bad request');
 
   try {
-    const link = await linkFor(body.link);
+    // the link from Stripe and the registration from the database at the same time
+    const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
+    const [link, { data: reg }] = await Promise.all([
+      linkFor(body.link),
+      db.from('registrations').select('email, locale, payment_status, created_at').eq('id', reference).maybeSingle(),
+    ]);
     if (!link) return fail(404, 'unknown link');
     // only for a registration made in the last two hours that still waits for its payment
-    const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
-    const { data: reg } = await db
-      .from('registrations')
-      .select('email, locale, payment_status, created_at')
-      .eq('id', reference)
-      .maybeSingle();
     if (!reg || reg.payment_status === 'paid' || Date.now() - new Date(reg.created_at).getTime() > 2 * 3600 * 1000)
       return fail(404, 'no such registration');
 
