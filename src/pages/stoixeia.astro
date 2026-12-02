@@ -7,8 +7,12 @@ import Base from '../layouts/Base.astro';
 import { site } from '../data/el/site';
 import { courses, coursesPage } from '../data/el/courses';
 import { memberCourse } from '../data/membership';
+import SourceField from '../components/SourceField.astro';
+import { newsletter } from '../data/newsletter';
 
 const r = coursesPage.ui.register;
+// as the registration form asks it (Maria, 2 December 2026: "Yes, match it")
+const heardLabel = newsletter.el.source;
 // the terms of each thing one can pay for, shown by the course the link names
 // (each by a word of the name the function gives: «Οδύσσεια», «Εὖ Ζῆν», «Μέλος της Ακαδημίας»)
 const terms = [
@@ -50,13 +54,17 @@ const wrongLink = 'Ο σύνδεσμος δεν ισχύει. Γράψτε μα�
             <input id="st-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required minlength="5" maxlength="40" pattern="[0-9+\(\)\s.\-\/]{5,40}" />
           </div>
           <div class="field">
-            <label for="st-address">Διεύθυνση και πόλη <span aria-hidden="true">*</span></label>
-            <input id="st-address" name="address" autocomplete="street-address" required maxlength="300" />
+            <label for="st-address">{r.address} <span class="st__optional">({r.optional})</span></label>
+            <input id="st-address" name="address" autocomplete="street-address" maxlength="300" />
           </div>
           {/* membership has no Βεβαίωση (Maria, 23 November 2026): hidden for members, sent empty */}
           <div class="field st__wide" data-certificate>
             <label for="st-certificate">Ονοματεπώνυμο για την Βεβαίωση Παρακολούθησης Σπουδών <span aria-hidden="true">*</span></label>
             <input id="st-certificate" name="certificate_name" autocomplete="off" required maxlength="200" />
+          </div>
+          <div class="field st__wide">
+            <label for="st-source">{heardLabel} <span class="st__optional">({r.optional})</span></label>
+            <SourceField id="st-source" name="source" label={heardLabel} />
           </div>
         </div>
 
@@ -162,6 +170,11 @@ const wrongLink = 'Ο σύνδεσμος δεν ισχύει. Γράψτε μα�
         (form.elements.namedItem(name) as HTMLInputElement).value.trim(),
       ]),
     );
+    // the answer to «Πώς μας βρήκατε», as the registration form reads it: the words under "Other", or the choice
+    const heard = (
+      (form.elements.namedItem('source-other') as HTMLInputElement).value.trim() ||
+      (form.elements.namedItem('source') as HTMLSelectElement).value
+    ).slice(0, 300);
     submit.disabled = true;
     submit.textContent = submit.dataset.sending!;
     try {
@@ -169,7 +182,7 @@ const wrongLink = 'Ο σύνδεσμος δεν ισχύει. Γράψτε μα�
       const res = await fetch(FN, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ t: token, ...values, terms: true }),
+        body: JSON.stringify({ t: token, ...values, heard_from: heard, terms: true }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.ok) throw new Error(data.error ?? '');
@@ -196,9 +209,17 @@ const wrongLink = 'Ο σύνδεσμος δεν ισχύει. Γράψτε μα�
     display: flex;
     flex-direction: column;
   }
+  /* by day ΑΘΕΝΟΑ's deep blue behind the crème sheet (a mix with crème turned grey, Maria, 2 December 2026);
+     by night the page's own night blue, the sheet drawn with a fine line */
   .st-bg {
     flex: 1 1 auto;
-    background: color-mix(in srgb, var(--blue-deep, #071260) 62%, var(--creme));
+    background: #071260;
+  }
+  :global(html[data-theme='dark']) .st-bg {
+    background: none;
+  }
+  :global(html[data-theme='dark']) .st__sheet::before {
+    box-shadow: 0 0 0 1.5px var(--line);
   }
   .st {
     display: grid;
@@ -242,6 +263,10 @@ const wrongLink = 'Ο σύνδεσμος δεν ισχύει. Γράψτε μα�
   }
   .st__small {
     font-size: var(--step--1);
+    color: var(--ink-soft);
+  }
+  .st__optional {
+    font-weight: 400;
     color: var(--ink-soft);
   }
   .st__fields {
