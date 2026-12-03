@@ -59,6 +59,7 @@ document.addEventListener('astro:page-load', () => {
   }
   first = false;
   send(body);
+  startPings();
   // a missing address: which one, so broken old links can be led somewhere
   if (document.querySelector('.nf')) track('not_found', { path: location.pathname });
 
@@ -79,6 +80,25 @@ document.addEventListener('astro:page-load', () => {
   }
   readDepth();
 });
+
+// Still here: while the page is in view, a ping each minute keeps someone reading one long page on the dashboard's
+// live globe (Maria, 3 December 2026). It sends nothing new and writes no visit; it pauses while the page is
+// hidden and stops after half an hour on the same page.
+let pingTimer = 0;
+let pingsLeft = 0;
+function startPings() {
+  pingsLeft = 30;
+  schedulePing();
+}
+function schedulePing() {
+  clearInterval(pingTimer);
+  if (document.visibilityState !== 'visible' || pingsLeft <= 0) return;
+  pingTimer = window.setInterval(() => {
+    if (pingsLeft-- <= 0) return clearInterval(pingTimer);
+    send({ type: 'ping' });
+  }, 60_000);
+}
+document.addEventListener('visibilitychange', schedulePing);
 
 let ticking = false;
 function readDepth() {
