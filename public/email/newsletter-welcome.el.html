@@ -30,6 +30,19 @@
     .pad { padding-left: 26px !important; padding-right: 26px !important; }
     .h1 { font-size: 36px !important; }
   }
+  /* on a phone, as the dashboard's emails (Maria, 3 December 2026): a smaller logo, the title on one line where
+     it fits, slightly smaller text, the card wider with less room around and inside it */
+  @media (max-width: 620px) {
+    .sheet { width: 94% !important; }
+    .foot { background-size: 94% auto !important; }
+    .pad { padding-left: 22px !important; padding-right: 22px !important; }
+    .logo { width: 176px !important; height: 55px !important; }
+    .h1 { font-size: 30px !important; }
+    .h1 br { display: none !important; }
+    .body { font-size: 17px !important; }
+    .top { padding-top: 12px !important; }
+    .logo-row { padding-top: 26px !important; }
+  }
 </style>
 </head>
 <body style="margin:0;padding:0;background-color:#0b1c8c;">
@@ -37,7 +50,7 @@
 <div style="display:none;max-height:0;overflow:hidden;mso-hide:all;">Η εγγραφή σας στο δελτίο ενημερώσεών μας ολοκληρώθηκε με επιτυχία.&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;</div>
 <!-- the whole email lies on the site's grained paper -->
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" background="{{ASSETS}}/paper.jpg" style="background-color:#f2e9d3;background-image:url('{{ASSETS}}/paper.jpg');">
-<tr><td align="center" style="padding:32px 0 0;">
+<tr><td class="top" align="center" style="padding:32px 0 0;">
 
   <!-- 680 wide: the sheet (600) in the middle; the landscape follows across the whole width -->
   <table role="presentation" width="680" cellpadding="0" cellspacing="0" style="width:100%;max-width:680px;">
@@ -46,9 +59,9 @@
   <table role="presentation" class="sheet" width="88.235%" cellpadding="0" cellspacing="0" background="{{ASSETS}}/sheet.jpg" style="width:88.235%;overflow:hidden;background-color:#f9f3e3;background-image:url('{{ASSETS}}/sheet.jpg');border-radius:28px 28px 0 0;border:1px solid #e2d6b8;border-bottom:0;">
 
     <!-- the emblem and name: the site's Greek logo as one picture, so it looks the same in every inbox (Maria, 26 November 2026) -->
-    <tr><td align="center" style="padding:34px 40px 4px;" class="pad">
+    <tr><td align="center" style="padding:34px 40px 4px;" class="pad logo-row">
       <a href="{{SITE}}" style="text-decoration:none;">
-        <img src="{{ASSETS}}/wordmark.png" width="224" height="70" alt="ΑΘΕΝΟΑ" style="display:block;border:0;width:224px;height:70px;margin:0 auto;">
+        <img class="logo" src="{{ASSETS}}/wordmark.png" width="224" height="70" alt="ΑΘΕΝΟΑ" style="display:block;border:0;width:224px;height:70px;margin:0 auto;">
       </a>
     </td></tr>
 
@@ -59,14 +72,14 @@
     </td></tr>
 
     <!-- Athena's own words (25 November 2026) -->
-    <tr><td style="padding:26px 56px 0;font-family:'EB Garamond',Garamond,Georgia,serif;font-size:19px;line-height:1.62;color:#071260;" class="pad">
+    <tr><td style="padding:26px 56px 0;font-family:'EB Garamond',Garamond,Georgia,serif;font-size:19px;line-height:1.62;color:#071260;" class="pad body">
       <p style="margin:0 0 14px;">Η εγγραφή σας στο δελτίο ενημερώσεών μας <strong style="font-weight:600;color:#0b1c8c;">ολοκληρώθηκε με επιτυχία</strong>.</p>
       <p style="margin:0 0 14px;">Με μεγάλη χαρά σας καλωσορίζουμε στην <strong style="font-weight:600;color:#0b1c8c;">φιλοσοφική μας κοινότητα</strong>! Μια κοινότητα ανθρώπων που συμπορεύονται στο φωτεινό μονοπάτι της Ελληνικής Φιλοσοφίας με μία κοινή αναζήτηση: <em>πώς μπορεί η Αρχαία Σοφία να φωτίσει την ζωή μας στο Τώρα;</em></p>
       <p style="margin:0 0 10px;">Στην ΑΘΕΝΟΑ, όραμά μας είναι να αναδείξουμε <strong style="font-weight:600;color:#0b1c8c;">τον θησαυρό της Αρχαίας Ελληνικής Παιδείας</strong> στην ολιστική της διάσταση:</p>
       <!-- the three ways of seeing it, set in from the text with a thin blue rule -->
-      <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 14px;"><tr><td style="border-left:2px solid #0b1c8c;padding:2px 0 2px 16px;font-family:'EB Garamond',Garamond,Georgia,serif;font-size:19px;line-height:1.62;color:#071260;">
+      <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 14px;"><tr><td class="body" style="border-left:2px solid #0b1c8c;padding:2px 0 2px 16px;font-family:'EB Garamond',Garamond,Georgia,serif;font-size:19px;line-height:1.62;color:#071260;">
         <p style="margin:0 0 6px;">Ως ένα ζωντανό, βιωματικό <strong style="font-weight:600;color:#0b1c8c;">Μονοπάτι Αυτογνωσίας, Αφύπνισης και Ευδαιμονίας</strong>.</p>
-        <p style="margin:0 0 6px;">Ως μία Παιδεία με ορίζοντα το <strong style="font-weight:600;color:#0b1c8c;">Γνῶθι Σαυτόν</strong> και το <strong style="font-weight:600;color:#0b1c8c;">Εὖ Ζῆν</strong>.</p>
+        <p style="margin:0 0 6px;">Ως μία Παιδεία με ορίζοντα το <strong style="font-weight:600;color:#0b1c8c;">Γνῶθι Σαυτόν</strong> και το <strong style="font-weight:600;color:#0b1c8c;">Εὖ&nbsp;Ζῆν</strong>.</p>
         <p style="margin:0;">Ως έναν <strong style="font-weight:600;color:#0b1c8c;">τρόπο ζωής</strong>, που μπορεί να οδηγήσει τον άνθρωπο στην Αρετή, την Συνειδητότητα και την Ελευθερία.</p>
       </td></tr></table>
       <p style="margin:0 0 14px;">Ως μέλη της διαδικτυακής μας κοινότητας, <strong style="font-weight:600;color:#0b1c8c;">θα ενημερώνεστε πρώτοι</strong> για τα νέα της Ακαδημίας μας: νέους Κύκλους Σπουδών, σεμινάρια, άρθρα, φιλοσοφικές συναντήσεις και βιωματικές δράσεις.</p>
