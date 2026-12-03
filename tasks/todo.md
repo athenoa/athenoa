@@ -290,6 +290,13 @@ State when work stopped: all background agents were stopped. Hero candidates A/B
 
 - [ ] Newsletter (Maria, 22 November 2026): the sign-up slip on the home page is hidden (showNewsletter in src/components/home/Announcement.astro) because sign-up is not connected. Bring it back once there is somewhere to keep the list: a 'newsletter' table in the athenoa Supabase project (as the waitlist) or the newsletter tool the Academy chooses; then wire NewsletterDialog.astro and set showNewsletter to true.
 
+- [ ] Sign-in code email in the student's language (Maria, 3 December 2026: "it is important for this one time code to arrive at the correct language"). Today Supabase sends one fixed Greek template (Auth → Emails → Templates, Magic Link and Confirm signup). Plan agreed in principle, not started:
+  - A Supabase "Send Email" auth hook → our own edge function that picks the language from the person's latest registration (registrations.locale), else the newsletter (newsletter.locale), else Greek, and sends the Greek or English email through Resend (ΑΘΕΝΟΑ look, plain-text part).
+  - Keep «Ο κωδικός σας / Your code:» right above the code and the code first in the subject (`{{ .Token }} · Ο κωδικός σας για την Ακαδημία`), so Safari still offers it (tested 3 December 2026). No English in the Greek subject.
+  - Build the confirmation link ourselves from the hook's token_hash, type and redirect_to; test with our own address before switching the hook on.
+  - Before starting: tell the portal session (sign-in is its territory, and its supabase/README.md shows the template), and decide whether the team's dashboard sign-in emails go through the same hook.
+  - Note: the Academy (learning.athenoa.academy) is Greek only, so an English student still lands on Greek pages.
+
 ## Open questions
 
 See the chat message of 2026-10-10.
