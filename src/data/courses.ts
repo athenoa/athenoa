@@ -176,7 +176,7 @@ const allCourses: Course[] = [
     // without 24 and 31 December, 25 March, Holy Thursday (29 April) and Bright Thursday (6 May 2027).
     months: 8,
     // lastLesson: no end date shown for now (Maria, 22 November 2026); set { when, short } to show one
-    duration: '24 weekly lessons',
+    duration: '24 lessons',
     format: 'Live on Zoom, with recordings',
     teaching: 'el',
     available: true,
@@ -475,7 +475,7 @@ export const coursesPage = {
     viewCourse: 'See course',
     facts: { dates: 'Dates', duration: 'Length', format: 'Format', language: 'Language', fee: 'Fee' },
     // With Course.lastLesson and Course.months, once they are known
-    when: { last: 'Last lesson', until: 'until {date}', months: '{n} months', hours: '{n} hours of live lessons' },
+    when: { last: 'Last lesson', until: 'until {date}', months: '{n} months', hours: '{n} hours' },
     // The languages a course is taught in (Course.teaching)
     languages: { el: 'Greek', en: 'English' },
     // Beside a language other than the one the site is read in (LangNote.astro, Maria, 27 November 2026)

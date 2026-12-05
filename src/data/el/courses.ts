@@ -70,7 +70,7 @@ const allCourses: Course[] = [
     // calculated (Maria, 22 November 2026): to confirm with the Academy (see the English file)
     months: 8,
     // lastLesson: no end date shown for now (Maria, 22 November 2026); set { when, short } to show one
-    duration: '24 Εβδομαδιαία Μαθήματα',
+    duration: '24 Μαθήματα',
     format: 'Ζωντανά μέσω Zoom, με Recordings',
     teaching: 'el',
     available: true,
@@ -354,7 +354,7 @@ export const coursesPage = {
   ui: {
     viewCourse: 'Δείτε το μάθημα',
     facts: { dates: 'Ημερομηνίες', duration: 'Διάρκεια', format: 'Τρόπος', language: 'Γλώσσα', fee: 'Κόστος' },
-    when: { last: 'Τελευταίο Μάθημα', until: 'έως {date}', months: '{n} Μήνες', hours: '{n} Ώρες Ζωντανών Μαθημάτων' },
+    when: { last: 'Τελευταίο Μάθημα', until: 'έως {date}', months: '{n} Μήνες', hours: '{n} Ώρες' },
     languages: { el: 'Ελληνικά', en: 'Αγγλικά' },
     missedNote: 'Αν εγγραφείτε, θα σας στείλουμε τις βιντεοσκοπήσεις όλων των μαθημάτων που χάσατε.',
     langNote: 'Αυτό το μάθημα διδάσκεται στα {language}, σε άλλη γλώσσα από αυτή που διαβάζετε την σελίδα. Απλώς ελέγξτε ότι σας ταιριάζει.',
