@@ -105,6 +105,8 @@ export const membershipEn: Membership = {
     notes: [
       'Paying in 12 monthly instalments is offered solely to make things easier for you.',
       'Registration is for the whole educational Cycle and requires payment of the full amount, whichever way of paying you choose.',
+      // the members' cancellations, the same as the Cycles' (Athena, 5 December 2026)
+      'Cancellations: within 14 days of registering you can withdraw and be refunded, without giving a reason. After that, a member who stops within the first four months owes only those four months; after them, the whole amount.',
     ],
   },
 };

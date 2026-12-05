@@ -4,7 +4,7 @@
 // spelling «την/στην»; the first four months named for ΟΔΥΣΣΕΙΑ only, since Εὖ Ζῆν starts in December; the
 // lists set as lists; «ανά τετράμηνο» taken out of section 6 (not offered); the 14-day right of withdrawal added to
 // section 6 and section 8 written out in full (Maria, 5 December 2026: "please include it", "write comprehensive
-// to fill in the gaps"). Still open with Athena: membership cancellations after the 14 days.
+// to fill in the gaps"); the same cancellation terms for members (Athena, 5 December 2026).
 // The English is a translation; the Greek prevails.
 // The FAQ answers with what the site and the registration form say, and Maria's answers (5 December 2026: late
 // joining, no prior knowledge needed).
@@ -83,6 +83,7 @@ export const terms: Record<MainLocale, { title: string; description: string; kic
 <li><strong>Μετά την έναρξη των μαθημάτων:</strong> Δεν προβλέπεται επιστροφή προκαταβολής ή άλλου ποσού που έχει ήδη καταβληθεί. Σε περίπτωση αποχώρησης εντός του πρώτου τετραμήνου, ο σπουδαστής αναλαμβάνει την υποχρέωση εξόφλησης του πρώτου τετραμήνου σπουδών (Νοέμβριος 2026 – Φεβρουάριος 2027).</li>
 <li><strong>Μετά την ολοκλήρωση του πρώτου τετραμήνου:</strong> Ο σπουδαστής αναλαμβάνει την υποχρέωση εξόφλησης όλων των επιλεγμένων διδάκτρων.</li>
 </ul>
+<p>Οι ίδιοι όροι ισχύουν και για την ετήσια συνδρομή Μέλους, με πρώτο τετράμηνο τους τέσσερις πρώτους μήνες της συνδρομής.</p>
 <p>Σε έκτακτες περιπτώσεις, ο σπουδαστής οφείλει να επικοινωνήσει εγγράφως με την Σχολή (${mail}) για οποιοδήποτε αίτημα αλλαγής ή ακύρωσης της συμμετοχής του.</p>
 <p>Οι παραπάνω οικονομικοί όροι εφαρμόζονται με την επιφύλαξη των υποχρεωτικών διατάξεων της ισχύουσας νομοθεσίας περί προστασίας του καταναλωτή.</p>`,
       },
@@ -191,6 +192,7 @@ export const terms: Record<MainLocale, { title: string; description: string; kic
 <li><strong>After the lessons have begun:</strong> no deposit or other amount already paid is refunded. A student who leaves within the first four months undertakes to pay for the first four months of study (November 2026 to February 2027).</li>
 <li><strong>After the first four months:</strong> the student undertakes to pay the whole of the chosen tuition.</li>
 </ul>
+<p>The same terms apply to the yearly membership, the first four months being the first four months of the membership.</p>
 <p>In exceptional cases, the student must write to the School (${mail}) with any request to change or cancel their participation.</p>
 <p>The financial terms above apply without prejudice to the mandatory provisions of consumer protection law in force.</p>`,
       },
@@ -300,7 +302,12 @@ export const faq: Record<MainLocale, { title: string; description: string; kicke
       {
         q: 'Μπορώ να ακυρώσω την εγγραφή μου;',
         on: ['course', 'membership'],
-        a: `<p>Μέσα σε 14 ημέρες από την εγγραφή σας μπορείτε να υπαναχωρήσετε χωρίς να αναφέρετε λόγο, με ένα email στο ${mail}. Σας επιστρέφουμε ό,τι έχετε πληρώσει· αν έχουν ήδη γίνει μαθήματα, κρατείται μόνο το ποσό που τους αναλογεί.</p><p>Μετά τις 14 ημέρες, για τους Κύκλους Σπουδών: δεν επιστρέφεται ποσό που έχει ήδη καταβληθεί, και όποιος αποχωρήσει μέσα στο πρώτο τετράμηνο οφείλει μόνο το πρώτο τετράμηνο· μετά από αυτό, ολόκληρα τα δίδακτρα. Όλοι οι όροι είναι στην <a href="/terms/#akyroseis">ενότητα 6 των Όρων</a>. Για έκτακτες περιπτώσεις, γράψτε μας.</p>`,
+        a: `<p>Μέσα σε 14 ημέρες από την εγγραφή σας μπορείτε να υπαναχωρήσετε χωρίς να αναφέρετε λόγο, με ένα email στο ${mail}. Σας επιστρέφουμε ό,τι έχετε πληρώσει· αν έχουν ήδη γίνει μαθήματα, κρατείται μόνο το ποσό που τους αναλογεί.</p><p>Μετά τις 14 ημέρες, το ίδιο ισχύει για τους Κύκλους Σπουδών και για τα Μέλη: δεν επιστρέφεται ποσό που έχει ήδη καταβληθεί, και όποιος αποχωρήσει μέσα στο πρώτο τετράμηνο οφείλει μόνο το πρώτο τετράμηνο (για τα Μέλη, τους τέσσερις πρώτους μήνες της συνδρομής)· μετά από αυτό, ολόκληρο το ποσό. Όλοι οι όροι είναι στην <a href="/terms/#akyroseis">ενότητα 6 των Όρων</a>. Για έκτακτες περιπτώσεις, γράψτε μας.</p>`,
+      },
+      {
+        q: 'Παρακολουθώ έναν Κύκλο και θέλω να γίνω Μέλος. Υπολογίζεται ό,τι έχω πληρώσει;',
+        on: ['course', 'membership'],
+        a: `<p>Ναι. Αν αλλάξετε από έναν Κύκλο σε συνδρομή Μέλους, υπολογίζεται ό,τι έχετε ήδη πληρώσει για τον Κύκλο. Γράψτε μας στο ${mail} για να κάνουμε την αλλαγή.</p>`,
       },
       {
         q: 'Υπάρχουν υποτροφίες;',
@@ -373,7 +380,12 @@ export const faq: Record<MainLocale, { title: string; description: string; kicke
       {
         q: 'Can I cancel my registration?',
         on: ['course', 'membership'],
-        a: `<p>Within 14 days of registering you can withdraw without giving a reason, with an email to ${mail}. We refund what you have paid; if lessons have already been held, only the amount for them is kept.</p><p>After the 14 days, for the Cycles of Studies: amounts already paid are not refunded, and a student who leaves within the first four months owes only the first four months; after that, the whole tuition. All the terms are in <a href="/en/terms/#akyroseis">section 6 of the Terms</a>. For exceptional cases, write to us.</p>`,
+        a: `<p>Within 14 days of registering you can withdraw without giving a reason, with an email to ${mail}. We refund what you have paid; if lessons have already been held, only the amount for them is kept.</p><p>After the 14 days, the same applies to the Cycles of Studies and to members: amounts already paid are not refunded, and anyone who leaves within the first four months owes only the first four months (for members, the first four months of the membership); after that, the whole amount. All the terms are in <a href="/en/terms/#akyroseis">section 6 of the Terms</a>. For exceptional cases, write to us.</p>`,
+      },
+      {
+        q: "I'm in a Cycle and want to become a member. Does what I've paid count?",
+        on: ['course', 'membership'],
+        a: `<p>Yes. If you move from a Cycle to membership, what you have already paid for the Cycle counts towards it. Write to us at ${mail} and we will make the change.</p>`,
       },
       {
         q: 'Are there scholarships?',
