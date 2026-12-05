@@ -53,9 +53,11 @@ const fee = course.tuition?.[0] ? feeOf(course.tuition[0], course.upfrontDiscoun
 // "€550 για ολόκληρο τον Κύκλο 24 Μαθημάτων" (Athena, 23 November 2026): the count is the number the course's length starts with
 const lessons = course.duration?.match(/^\d+/)?.[0];
 const perCycle = lessons ? fill(ui.tuition.wholeCycleOf, { n: lessons }) : ui.tuition.feeUpfront;
+// Under the length, the live hours in all: every lesson lasts two hours (Maria, 5 December 2026)
+const hours = lessons ? fill(ui.when.hours, { n: String(Number(lessons) * 2) }) : undefined;
 const facts = [
   { label: ui.facts.dates, value: dates ? undefined : course.schedule, dates },
-  { label: ui.facts.duration, value: length },
+  { label: ui.facts.duration, value: length, note: hours },
   { label: ui.facts.format, value: format, note: formatNote },
   { label: ui.facts.language, value: course.teaching && ui.languages[course.teaching], lang: true },
   { label: ui.facts.fee, value: course.price?.display, fee: true },

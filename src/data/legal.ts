@@ -257,7 +257,7 @@ export const faq: Record<MainLocale, { title: string; description: string; kicke
       {
         q: 'Πώς γίνονται τα μαθήματα;',
         on: ['course', 'membership'],
-        a: '<p>Ζωντανά, διαδικτυακά μέσω Zoom, στα Ελληνικά και σε ώρα Ελλάδος. Η ημέρα και η ώρα κάθε Κύκλου γράφονται στην <a href="/courses/">σελίδα του</a>.</p>',
+        a: '<p>Ζωντανά, διαδικτυακά μέσω Zoom, στα Ελληνικά και σε ώρα Ελλάδος. Κάθε μάθημα διαρκεί 2 ώρες. Η ημέρα και η ώρα κάθε Κύκλου γράφονται στην <a href="/courses/">σελίδα του</a>.</p>',
       },
       {
         q: 'Τι γίνεται αν δεν μπορώ να παρακολουθήσω ζωντανά;',
@@ -335,7 +335,7 @@ export const faq: Record<MainLocale, { title: string; description: string; kicke
       {
         q: 'How do the lessons work?',
         on: ['course', 'membership'],
-        a: '<p>Live and online on Zoom, in Greek, on Greek time. Each Cycle\'s day and time are on <a href="/en/courses/">its page</a>.</p>',
+        a: '<p>Live and online on Zoom, in Greek, on Greek time. Each lesson lasts 2 hours. Each Cycle\'s day and time are on <a href="/en/courses/">its page</a>.</p>',
       },
       {
         q: "What if I can't join live?",

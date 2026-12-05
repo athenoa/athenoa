@@ -475,7 +475,7 @@ export const coursesPage = {
     viewCourse: 'See course',
     facts: { dates: 'Dates', duration: 'Length', format: 'Format', language: 'Language', fee: 'Fee' },
     // With Course.lastLesson and Course.months, once they are known
-    when: { last: 'Last lesson', until: 'until {date}', months: '{n} months' },
+    when: { last: 'Last lesson', until: 'until {date}', months: '{n} months', hours: '{n} hours of live lessons' },
     // The languages a course is taught in (Course.teaching)
     languages: { el: 'Greek', en: 'English' },
     // Beside a language other than the one the site is read in (LangNote.astro, Maria, 27 November 2026)
