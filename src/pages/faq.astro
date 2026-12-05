@@ -1,0 +1,37 @@
+---
+// Frequently Asked Questions (Maria, 5 December 2026): answers only with what the site and the registration
+// form already say. The same file renders /faq/ and /en/faq/. Words in src/data/legal.ts.
+import Base from '../layouts/Base.astro';
+import TextPage from '../components/TextPage.astro';
+import FaqList from '../components/FaqList.astro';
+import { faq } from '../data/legal';
+import { getLocale, mainLocale } from '../lib/locale';
+import { content } from '../data';
+
+const f = faq[mainLocale(getLocale(Astro.url))];
+const { site } = content(getLocale(Astro.url));
+const strip = (html: string) => html.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: f.items.map((item) => ({
+    '@type': 'Question',
+    name: item.q,
+    acceptedAnswer: { '@type': 'Answer', text: strip(item.a) },
+  })),
+};
+---
+
+<Base title={`${f.title} | ${site.name}`} description={f.description} schema={schema}>
+  <TextPage kicker={f.kicker} title={f.title}>
+    <FaqList items={f.items} />
+    <p class="faq__more" set:html={f.more} />
+  </TextPage>
+</Base>
+
+<style>
+  .faq__more {
+    max-width: var(--measure);
+    margin-top: var(--space-m);
+  }
+</style>

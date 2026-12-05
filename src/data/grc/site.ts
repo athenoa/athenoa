@@ -45,6 +45,11 @@ export const site = {
     ],
     connectTitle: 'Διαλέγεσθε ἡμῖν',
     contactFormLabel: 'Γράψατε ἡμῖν ἐνταῦθα',
+    // the FAQ and the Terms in Modern Greek: they have no Ancient Greek page (Maria, 5 December 2026)
+    help: [
+      { label: 'Συχνές Ερωτήσεις', href: '/faq/' },
+      { label: 'Όροι Συμμετοχής', href: '/terms/' },
+    ],
     followTitle: 'Ἕπεσθε ἡμῖν',
   },
   routes: {

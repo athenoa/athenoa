@@ -44,6 +44,11 @@ export const site = {
     ],
     connectTitle: 'Επικοινωνήστε μαζί μας',
     contactFormLabel: 'Φόρμα επικοινωνίας',
+    // the FAQ and the Terms of Participation, under the contact details (Maria, 5 December 2026)
+    help: [
+      { label: 'Συχνές Ερωτήσεις', href: '/faq/' },
+      { label: 'Όροι Συμμετοχής', href: '/terms/' },
+    ],
     followTitle: 'Ακολουθήστε μας',
   },
   routes: {

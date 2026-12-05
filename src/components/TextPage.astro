@@ -1,0 +1,49 @@
+---
+// A page of plain reading on the crème paper: the Terms of Participation and the FAQ (Maria, 5 December 2026).
+// A small line above the title, the title, an optional opening paragraph, then the page's own text.
+interface Props {
+  kicker: string;
+  title: string;
+  intro?: string;
+  note?: string;
+}
+const { kicker, title, intro, note } = Astro.props;
+---
+
+<section class="section textpage">
+  <div class="wrap wrap--narrow">
+    <header class="textpage__head">
+      <p class="textpage__kicker">{kicker}</p>
+      <h1 class="t-1">{title}</h1>
+      {note && <p class="textpage__note">{note}</p>}
+    </header>
+    {intro && <p class="textpage__intro">{intro}</p>}
+    <slot />
+  </div>
+</section>
+
+<style>
+  .textpage {
+    padding-block: var(--space-l) var(--space-xl);
+  }
+  .textpage__head {
+    margin-bottom: var(--space-m);
+  }
+  .textpage__kicker {
+    font-size: var(--step--1);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--sub-ink);
+    margin-bottom: 0.6em;
+  }
+  .textpage__note {
+    margin-top: 0.8em;
+    font-style: italic;
+    color: var(--sub-ink);
+  }
+  .textpage__intro {
+    max-width: var(--measure);
+    font-size: var(--step-1);
+    margin-bottom: var(--space-m);
+  }
+</style>

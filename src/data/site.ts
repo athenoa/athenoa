@@ -43,6 +43,11 @@ export const site = {
     ],
     connectTitle: 'Connect with us',
     contactFormLabel: 'Contact form',
+    // the FAQ and the Terms of Participation, under the contact details (Maria, 5 December 2026)
+    help: [
+      { label: 'FAQ', href: '/en/faq/' },
+      { label: 'Terms of Participation', href: '/en/terms/' },
+    ],
     followTitle: 'Follow us',
   },
   routes: {

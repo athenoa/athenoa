@@ -1,0 +1,60 @@
+---
+// The Terms of Participation (Maria, 5 December 2026): the Academy's own document, linked from every
+// registration form and the footer. The same file renders /terms/ and /en/terms/. Words in src/data/legal.ts.
+import Base from '../layouts/Base.astro';
+import TextPage from '../components/TextPage.astro';
+import { terms } from '../data/legal';
+import { getLocale, mainLocale } from '../lib/locale';
+import { content } from '../data';
+
+const t = terms[mainLocale(getLocale(Astro.url))];
+const { site } = content(getLocale(Astro.url));
+---
+
+<Base title={`${t.title} | ${site.name}`} description={t.description}>
+  <TextPage kicker={t.kicker} title={t.title} intro={t.intro} note={t.note}>
+    <nav class="terms__toc" aria-label={t.title}>
+      <ol>
+        {t.sections.map((s) => <li><a href={`#${s.id}`}>{s.title}</a></li>)}
+      </ol>
+    </nav>
+    {
+      t.sections.map((s) => (
+        <section class="terms__part" id={s.id}>
+          <h2 class="t-3">{s.title}</h2>
+          <div class="prose" set:html={s.html} />
+        </section>
+      ))
+    }
+  </TextPage>
+</Base>
+
+<style>
+  .terms__toc {
+    margin-bottom: var(--space-l);
+  }
+  .terms__toc ol {
+    list-style: none;
+    padding: 0;
+    columns: 2 18rem;
+    column-gap: var(--space-m);
+  }
+  .terms__toc li {
+    break-inside: avoid;
+    padding-block: 0.2em;
+  }
+  .terms__part {
+    max-width: var(--measure);
+  }
+  .terms__part + .terms__part {
+    margin-top: var(--space-l);
+  }
+  .terms__part h2 {
+    margin-bottom: 0.6em;
+  }
+  .terms__part :global(h3) {
+    margin-top: 1.5em;
+    font-weight: 620;
+    color: var(--ink-strong);
+  }
+</style>

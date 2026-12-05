@@ -5,6 +5,7 @@ import Base from '../../layouts/Base.astro';
 import Illustration from '../../components/Illustration.astro';
 import CourseBody from '../../components/courses/CourseBody.astro';
 import RegistrationInfo from '../../components/courses/RegistrationInfo.astro';
+import FaqSection from '../../components/FaqSection.astro';
 import RegisterDialog from '../../components/courses/RegisterDialog.astro';
 import { courseImage } from '../../components/courses/media';
 import { trail } from '../../components/courses/trail';
@@ -64,6 +65,8 @@ const canEnrol = course.available && Boolean(course.tuition?.length);
       }
       {/* The registration form the tier buttons open */}
       {canEnrol && <RegisterDialog course={course} />}
+      {/* Frequently asked questions, under the registration (Maria, 5 December 2026) */}
+      {canEnrol && <FaqSection on="course" />}
       {/* A last line in Athena's voice (the live ΟΔΥΣΣΕΙΑ page ends on Cavafy's Ithaca) */}
       {
         course.closing && (

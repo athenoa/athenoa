@@ -72,6 +72,7 @@ const wrongLink = 'Ο σύνδεσμος δεν ισχύει. Γράψτε μα�
               {course.paymentNotes?.map((note) => <p>{note}</p>)}
               {course.cancellations && <Fragment set:html={course.cancellations} />}
               <p>{r.newsletterTerm}</p>
+              <p><a href={r.termsPage.href} target="_blank" rel="noopener">{r.termsPage.label}</a></p>
             </div>
           ))}
         </div>

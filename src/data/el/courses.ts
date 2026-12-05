@@ -408,6 +408,8 @@ export const coursesPage = {
       termsBefore: 'Διάβασα και Δέχομαι τους ',
       termsLink: 'Όρους συμμετοχής και τις Προϋποθέσεις',
       termsTitle: 'Όροι συμμετοχής',
+      // the whole document, on its own page, under the summary in the box (Maria, 5 December 2026)
+      termsPage: { label: 'Διαβάστε όλους τους Όρους και τις Προϋποθέσεις Συμμετοχής', href: '/terms/' },
       total: 'Ποσό',
       submitCard: 'Συνέχεια στην πληρωμή',
       submitBank: 'Ολοκλήρωση εγγραφής',

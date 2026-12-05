@@ -540,6 +540,8 @@ export const coursesPage = {
       termsBefore: 'I have read and accept the ',
       termsLink: 'Terms of participation and the Conditions',
       termsTitle: 'Terms of participation',
+      // the whole document, on its own page, under the summary in the box (Maria, 5 December 2026)
+      termsPage: { label: 'Read all the Terms and Conditions of Participation', href: '/en/terms/' },
       total: 'To pay',
       submitCard: 'Continue to payment',
       submitBank: 'Complete registration',

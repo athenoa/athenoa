@@ -1,0 +1,33 @@
+---
+// The questions that belong to a course page or the membership page, under its registration, with a link to
+// all of them (Maria, 5 December 2026: "we should also have a faq as part of course pages and membership page").
+import FaqList from './FaqList.astro';
+import { faq } from '../data/legal';
+import { getLocale, mainLocale } from '../lib/locale';
+
+interface Props {
+  on: 'course' | 'membership';
+}
+const f = faq[mainLocale(getLocale(Astro.url))];
+const items = f.items.filter((item) => item.on?.includes(Astro.props.on));
+---
+
+<section class="faqs" id="faq" aria-labelledby="faq-title" data-reveal>
+  <h2 class="t-2 faqs__title" id="faq-title">{f.title}</h2>
+  <FaqList items={items} />
+  <p class="faqs__all"><a href={f.all.href}>{f.all.label}</a></p>
+</section>
+
+<style>
+  .faqs {
+    max-width: var(--measure);
+    margin: var(--space-xl) auto 0;
+  }
+  .faqs__title {
+    margin-bottom: var(--space-s);
+    text-align: center;
+  }
+  .faqs__all {
+    margin-top: var(--space-s);
+  }
+</style>

@@ -12,6 +12,7 @@ import Media from '../components/Media.astro';
 import portrait from '../assets/media/portrait-sea.jpg';
 import bannerDay from '../assets/media/membership-banner-day.jpg';
 import TuitionTiers from '../components/courses/TuitionTiers.astro';
+import FaqSection from '../components/FaqSection.astro';
 import RegisterDialog from '../components/courses/RegisterDialog.astro';
 import { memberCourse } from '../data/membership';
 import { content } from '../data';
@@ -128,6 +129,8 @@ const bannerAlt = {
           </div>
         </div>
       </section>
+      {/* Frequently asked questions, under the registration (Maria, 5 December 2026) */}
+      <FaqSection on="membership" />
     </div>
   </section>
   {/* the membership registration, like a course's but with no certificate (Maria, 23 November 2026) */}

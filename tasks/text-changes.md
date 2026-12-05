@@ -470,3 +470,11 @@ The four earlier courses (The Hidden Non-Duality, and the three placeholders) ar
 - Home: 'Ζωντανή Μετάδοση της Αρχαίας Σκέψης για ένα Βιώσιμο Μέλλον' → 'Αρχαία Σκέψη για ένα Βιώσιμο Μέλλον' (Maria, 23 November 2026); EN 'Ancient Thought for a Sustainable Future'.
 - Payment failure page: one button 'Δοκιμάστε ξανά' / 'Try again', back to the page they registered on.
 - Payment pages, contact line: 'Για οτιδήποτε, γράψτε μας στο' → 'Για οτιδήποτε, γράψτε στην Ολυμπία στο'; EN 'For anything at all, write to Olymbia at' (Maria, 24 November 2026).
+
+## Terms of Participation and FAQ (5 December 2026)
+
+- **New pages** /terms/ (/en/terms/) and /faq/ (/en/faq/), linked under the contact details in the footer and, as «Διαβάστε όλους τους Όρους και τις Προϋποθέσεις Συμμετοχής», at the foot of the terms box of every registration form (courses, membership, /stoixeia/).
+- **Terms:** the Academy's own document «Όροι και Προϋποθέσεις Συμμετοχής» (linked from the old Google registration form), in its words. Changes: the spelling «την/στην»; «(για την ΟΔΥΣΣΕΙΑ: Νοέμβριος 2026 – Φεβρουάριος 2027)» in place of the months alone; the Academy's email after «με την Σχολή»; a full stop at the end of section 8's first point. The English is a translation, marked "The Greek text prevails".
+- **FAQ:** 11 questions, answered only with what the site and the form already say. New wording, proposed.
+- **Maria's answers (5 December 2026):** the 14-day right of withdrawal added to section 6 (refund within 14 days; if studies began within them at the student's request, the lessons held are paid for pro rata); the months (Νοέμβριος 2026 – Φεβρουάριος 2027) kept as in the document; «ανά τετράμηνο» removed; section 8 written out in full (controller, data, legal basis, providers, transfers, retention, rights, the Hellenic DPA, changes). New wording, proposed. FAQ: late joining yes (everything is recorded); no prior knowledge needed. The FAQ also under the registration on the course pages and the membership page.
+- **Still open with Athena:** membership cancellations after the 14 days; course-to-membership credit; the certificate's conditions. A lawyer's read of section 6 and 8 is still wise.
