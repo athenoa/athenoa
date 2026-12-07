@@ -34,8 +34,10 @@
   /* on a phone, as the dashboard's emails (Maria, 3 December 2026): a smaller logo, the title on one line where
      it fits, slightly smaller text, the card wider with less room around and inside it */
   @media (max-width: 620px) {
-    .sign, .sign-icons { display: block !important; width: 100% !important; text-align: left !important; }
-    .sign-icons { padding-top: 16px !important; }
+    /* on a phone the icons stand in a column beside the sign-off, not in a row under it, so the scene still comes up
+       (Maria, 7 December 2026: the Course Live Ops previews still showed them in a row of their own) */
+    .sign-icons { padding-left: 12px !important; }
+    .sign-icons img { display: block !important; margin: 10px 0 0 auto !important; }
     .sheet { width: 94% !important; }
     .foot { background-size: 94% auto !important; }
     .pad { padding-left: 22px !important; padding-right: 22px !important; }
