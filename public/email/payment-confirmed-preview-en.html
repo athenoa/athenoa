@@ -28,6 +28,8 @@
   /* on a phone, as the dashboard's emails (Maria, 3 December 2026): a smaller logo, the title on one line where
      it fits, slightly smaller text, the card wider with less room around and inside it */
   @media (max-width: 620px) {
+    .sign, .sign-icons { display: block !important; width: 100% !important; text-align: left !important; }
+    .sign-icons { padding-top: 16px !important; }
     .sheet { width: 94% !important; }
     .foot { background-size: 94% auto !important; }
     .pad { padding-left: 22px !important; padding-right: 22px !important; }
@@ -72,28 +74,29 @@
     </td></tr>
 
 
-    <!-- signed by Athena: her photograph beside her name -->
-    <tr><td style="padding:38px 56px 0;" class="pad">
-      <table role="presentation" cellpadding="0" cellspacing="0">
-        <tr>
-          <!-- one row, top-aligned: the photograph runs from the top of the greeting to the foot of the signature -->
-          <td valign="top" style="padding-right:18px;">
-            <img src="./athena.png" width="90" height="90" alt="Dr. Athena D. Potari" style="display:block;border:0;width:90px;height:90px;">
-          </td>
-          <td valign="top" style="font-family:'EB Garamond',Garamond,Georgia,serif;color:#071260;">
-            <p style="margin:0;font-style:italic;font-size:18px;line-height:26px;color:#2c3a8f;">With joy and enthusiasm,</p>
-            <!-- her own hand: a GIF that writes the signature once, letters then the star (Maria, 23 November 2026) -->
-            <img src="./signature.gif" width="128" height="55" alt="Athena" style="display:block;border:0;width:128px;height:55px;margin:9px 0 6px -3px;">
-            <p style="margin:0;font-size:16px;line-height:1.3;color:#0b1c8c;">Dr. Athena D. Potari</p>
-          </td>
-        </tr>
-      </table>
-    </td></tr>
-
-    <!-- foot: the icons; the landscape follows, over the card's foot -->
-    <tr><td align="center" style="padding:38px 48px 10px;font-family:'EB Garamond',Garamond,Georgia,serif;font-size:14px;line-height:1.6;color:#4a5288;" class="pad">
-      <!-- the Academy elsewhere, as icons; the logo at the top links to the site -->
-      <p style="margin:0;line-height:24px;"><a href="https://www.instagram.com/athena_potari/" style="text-decoration:none;"><img src="./icon-instagram.png" width="24" height="24" alt="Instagram" style="display:inline-block;border:0;width:24px;height:24px;margin:0 9px;vertical-align:middle;"></a><a href="https://www.youtube.com/@athenoa" style="text-decoration:none;"><img src="./icon-youtube.png" width="24" height="24" alt="YouTube" style="display:inline-block;border:0;width:24px;height:24px;margin:0 9px;vertical-align:middle;"></a><a href="https://www.facebook.com/athenapotari/" style="text-decoration:none;"><img src="./icon-facebook.png" width="24" height="24" alt="Facebook" style="display:inline-block;border:0;width:24px;height:24px;margin:0 9px;vertical-align:middle;"></a></p>
+    <!-- signed by Athena: her photograph beside her name; the Academy's icons beside it, on the right (under it, on the
+         left, on a phone), and the landscape follows at once (Maria, 7 December 2026: "bringing the social media icons
+         either on the left align or on the right align to give more space for the scenery to come up") -->
+    <tr><td style="padding:30px 56px 18px;" class="pad">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+        <td class="sign" valign="bottom">
+          <table role="presentation" cellpadding="0" cellspacing="0">
+            <tr>
+              <!-- one row, top-aligned: the photograph runs from the top of the greeting to the foot of the signature -->
+              <td valign="top" style="padding-right:18px;">
+                <img src="./athena.png" width="90" height="90" alt="Dr. Athena D. Potari" style="display:block;border:0;width:90px;height:90px;">
+              </td>
+              <td valign="top" style="font-family:'EB Garamond',Garamond,Georgia,serif;color:#071260;">
+                <p style="margin:0;font-style:italic;font-size:18px;line-height:26px;color:#2c3a8f;">With joy and enthusiasm,</p>
+                <!-- her own hand: a GIF that writes the signature once, letters then the star (Maria, 23 November 2026) -->
+                <img src="./signature.gif" width="128" height="55" alt="Athena" style="display:block;border:0;width:128px;height:55px;margin:9px 0 6px -3px;">
+                <p style="margin:0;font-size:16px;line-height:1.3;color:#0b1c8c;">Dr. Athena D. Potari</p>
+              </td>
+            </tr>
+          </table>
+        </td>
+        <td class="sign-icons" align="right" valign="bottom" style="white-space:nowrap;line-height:24px;padding-bottom:2px;"><a href="https://www.instagram.com/athena_potari/" style="text-decoration:none;"><img src="./icon-instagram.png" width="24" height="24" alt="Instagram" style="display:inline-block;border:0;width:24px;height:24px;margin:0 9px;vertical-align:middle;"></a><a href="https://www.youtube.com/@athenoa" style="text-decoration:none;"><img src="./icon-youtube.png" width="24" height="24" alt="YouTube" style="display:inline-block;border:0;width:24px;height:24px;margin:0 9px;vertical-align:middle;"></a><a href="https://www.facebook.com/athenapotari/" style="text-decoration:none;"><img src="./icon-facebook.png" width="24" height="24" alt="Facebook" style="display:inline-block;border:0;width:24px;height:24px;margin:0 9px;vertical-align:middle;"></a></td>
+      </tr></table>
     </td></tr>
 
   </table>
