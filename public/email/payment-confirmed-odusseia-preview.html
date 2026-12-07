@@ -29,10 +29,11 @@
   /* on a phone, as the dashboard's emails (Maria, 3 December 2026): a smaller logo, the title on one line where
      it fits, slightly smaller text, the card wider with less room around and inside it */
   @media (max-width: 620px) {
-    /* on a phone the icons stand in a column beside the sign-off, not in a row under it, so the scene still comes up
-       (Maria, 7 December 2026: the Course Live Ops previews still showed them in a row of their own) */
-    .sign-icons { padding-left: 12px !important; }
-    .sign-icons img { display: block !important; margin: 10px 0 0 auto !important; }
+    /* on a phone the icons stay in one line beside the sign-off, a little smaller, and so does the Γραμματεία's name
+       (Maria, 7 December 2026: "they should be in a line not one under the other") */
+    .sign-icons { padding-left: 6px !important; }
+    .sign-icons img { width: 18px !important; height: 18px !important; margin: 0 3px !important; }
+    .sign-name { font-size: 20px !important; }
     .sheet { width: 94% !important; }
     .foot { background-size: 94% auto !important; }
     .pad { padding-left: 22px !important; padding-right: 22px !important; }
@@ -84,7 +85,7 @@
     <!-- signed by Athena: her photograph beside her name; the Academy's icons beside it, on the right (under it, on the
          left, on a phone), and the landscape follows at once (Maria, 7 December 2026: "bringing the social media icons
          either on the left align or on the right align to give more space for the scenery to come up") -->
-    <tr><td style="padding:30px 56px 18px;" class="pad">
+    <tr><td style="padding:22px 56px 4px;" class="pad">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
         <td class="sign" valign="bottom">
           <table role="presentation" cellpadding="0" cellspacing="0">
