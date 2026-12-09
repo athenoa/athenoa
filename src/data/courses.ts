@@ -549,7 +549,7 @@ export const coursesPage = {
       // Registrations and waitlist sign-ups also join the newsletter (Maria, 25 November 2026): said here,
       // by the button, and in the terms (newsletterTerm)
       privacy:
-        'Your details are used for your registration and your certificate, and are never shared. You will also receive our newsletter; you can unsubscribe at any time with the link in every email.',
+        'Your details are used for your registration and your Certificate of Attendance, and are never shared. You will also receive our newsletter; you can unsubscribe at any time with the link in every email.',
       newsletterTerm:
         'Registering for a Cycle of Studies or for membership of the Academy, or joining a waitlist, adds you to the ATHENOA newsletter. You can unsubscribe at any time with the link in every email.',
       errors: {
@@ -559,7 +559,7 @@ export const coursesPage = {
         emailInvalid: 'Please enter a valid email address.',
         phone: 'Please enter a phone number we can reach you on.',
         phoneInvalid: 'Please check the phone number.',
-        certificate: 'Please enter the name for your certificate.',
+        certificate: 'Please enter the name for your Certificate of Attendance.',
         terms: 'Please read and accept the terms to continue.',
       },
       failed:

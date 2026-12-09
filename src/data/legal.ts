@@ -111,7 +111,7 @@ export const terms: Record<MainLocale, { title: string; description: string; kic
 </ul>
 <h3>Νομική βάση</h3>
 <ul>
-<li><strong>Εκτέλεση της σύμβασης</strong> (άρθρο 6 παρ. 1 β΄ GDPR): η εγγραφή, τα μαθήματα, η Βεβαίωση και οι πληρωμές.</li>
+<li><strong>Εκτέλεση της σύμβασης</strong> (άρθρο 6 παρ. 1 β΄ GDPR): η εγγραφή, τα μαθήματα, η Βεβαίωση Παρακολούθησης Σπουδών και οι πληρωμές.</li>
 <li><strong>Νόμιμη υποχρέωση</strong> (άρθρο 6 παρ. 1 γ΄): τα φορολογικά και λογιστικά αρχεία.</li>
 <li><strong>Συγκατάθεση</strong> (άρθρο 6 παρ. 1 α΄): η καταγραφή της εικόνας και της φωνής σας όταν ανοίγετε κάμερα ή μικρόφωνο, και το ενημερωτικό δελτίο όταν εγγράφεστε μόνο σε αυτό ή σε λίστα αναμονής. Μπορείτε να ανακαλέσετε την συγκατάθεσή σας όποτε θέλετε.</li>
 <li><strong>Έννομο συμφέρον</strong> (άρθρο 6 παρ. 1 στ΄): τα στατιστικά επισκέψεων χωρίς αναγνώριση, η ασφάλεια του ιστοτόπου, και η ενημέρωση των σπουδαστών μας για τα μαθήματα της Ακαδημίας, με σύνδεσμο διαγραφής σε κάθε email.</li>
@@ -220,7 +220,7 @@ export const terms: Record<MainLocale, { title: string; description: string; kic
 </ul>
 <h3>Legal basis</h3>
 <ul>
-<li><strong>Performance of the contract</strong> (Article 6(1)(b) GDPR): registration, lessons, the certificate and payments.</li>
+<li><strong>Performance of the contract</strong> (Article 6(1)(b) GDPR): registration, lessons, the Certificate of Attendance and payments.</li>
 <li><strong>Legal obligation</strong> (Article 6(1)(c)): tax and accounting records.</li>
 <li><strong>Consent</strong> (Article 6(1)(a)): recording your image and voice when you turn on your camera or microphone, and the newsletter when you sign up only to it or to a waiting list. You can withdraw your consent at any time.</li>
 <li><strong>Legitimate interest</strong> (Article 6(1)(f)): visit statistics without identification, the security of the website, and keeping our students informed about the Academy's lessons, with an unsubscribe link in every email.</li>
@@ -315,7 +315,7 @@ export const faq: Record<MainLocale, { title: string; description: string; kicke
         a: `<p>Ναι. Αρχή της Ακαδημίας είναι κανείς να μην αποκλείεται για οικονομικούς λόγους, γι' αυτό κάθε χρόνο δίνουμε έναν αριθμό υποτροφιών. Για αίτηση, γράψτε μας στο ${mail} ή καλέστε στο ${tel}.</p>`,
       },
       {
-        q: 'Θα πάρω βεβαίωση;',
+        q: 'Θα λάβω Βεβαίωση Παρακολούθησης Σπουδών;',
         on: ['course'],
         a: '<p>Ναι, Βεβαίωση Παρακολούθησης Κύκλου Σπουδών, με το ονοματεπώνυμο που μας δίνετε στην εγγραφή.</p>',
       },
@@ -393,7 +393,7 @@ export const faq: Record<MainLocale, { title: string; description: string; kicke
         a: `<p>Yes. It is a principle of the Academy that no one is turned away for financial reasons, so every year we give a number of scholarships. To apply, write to ${mail} or call ${tel}.</p>`,
       },
       {
-        q: 'Will I receive a certificate?',
+        q: 'Will I receive a Certificate of Attendance?',
         on: ['course'],
         a: '<p>Yes, a Certificate of Attendance for the Cycle of Studies, with the full name you give us when you register.</p>',
       },
