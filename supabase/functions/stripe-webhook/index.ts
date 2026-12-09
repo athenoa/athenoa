@@ -104,11 +104,15 @@ Deno.serve(async (req) => {
           payment_status: s.payment_status ?? s.status ?? null,
           amount: cents === null ? null : cents / 100,
           currency: s.currency ?? null,
-          email: who.email ?? s.receipt_email ?? s.customer_email ?? null,
+          // a charge (a refund) has its payer under billing_details
+          email: who.email ?? s.receipt_email ?? s.customer_email ?? s.billing_details?.email ?? null,
           name: who.name ?? s.customer_name ?? null,
           phone: who.phone ?? null,
           matched_registration: ['paid', 'failed', 'abandoned'].includes(outcome) ? id : null,
           payment_intent: idOf(payment),
+          // a refund, whole or in part: what the charge has given back so far, so the dashboard takes it off the sales
+          // (Maria, 9 December 2026: "adjust the total yes please subtract")
+          amount_refunded: s.object === 'charge' && typeof s.amount_refunded === 'number' ? s.amount_refunded / 100 : null,
           customer: idOf(s.customer),
           outcome,
           invoice_id: isInvoice ? (s.id ?? null) : null,
