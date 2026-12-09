@@ -84,6 +84,12 @@ Deno.serve(async (req) => {
       const isSubscription = s.object === 'subscription';
       const parent = (s.parent ?? {}) as { subscription_details?: { subscription?: unknown } };
       const subscription = isSubscription ? s.id : isInvoice ? (s.subscription ?? parent.subscription_details?.subscription) : null;
+      // Stripe's own ids, to trace a message from Stripe or from a payer to the person (Maria, 9 December 2026: "should
+      // we be storing stripe payment and customer ids to be able to troubleshoot?"): the payment (pi_…) where the object
+      // carries it (a one-off checkout, a charge; an invoice in older API versions, or with its payments), and the
+      // customer (cus_…). Either may come as an id or as an expanded object.
+      const idOf = (v: unknown) => (typeof v === 'string' ? v : typeof (v as { id?: unknown })?.id === 'string' ? (v as { id: string }).id : null);
+      const payment = s.object === 'payment_intent' ? s.id : (s.payment_intent ?? s.payments?.data?.[0]?.payment?.payment_intent);
       const { error: logError } = await db.from('stripe_events').upsert(
         {
           id: String(event.id ?? crypto.randomUUID()),
@@ -102,6 +108,8 @@ Deno.serve(async (req) => {
           name: who.name ?? s.customer_name ?? null,
           phone: who.phone ?? null,
           matched_registration: ['paid', 'failed', 'abandoned'].includes(outcome) ? id : null,
+          payment_intent: idOf(payment),
+          customer: idOf(s.customer),
           outcome,
           invoice_id: isInvoice ? (s.id ?? null) : null,
           subscription_id: typeof subscription === 'string' ? subscription : null,
