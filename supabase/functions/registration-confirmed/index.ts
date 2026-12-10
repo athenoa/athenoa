@@ -6,6 +6,7 @@
 // version edited in the dashboard's Email tab (public.email_templates) wins over the file on the site.
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2.45.4';
 import { plainText } from '../_shared/plain-text.ts';
+import { greekGreeting } from '../_shared/greeting.js';
 
 const SITE = Deno.env.get('SITE_URL') ?? 'https://www.athenoa.academy';
 const ASSETS = Deno.env.get('ASSETS_URL') ?? `${SITE}/email`;
@@ -23,23 +24,8 @@ const PLACE: Record<string, { el: string; en: string }> = {
 // The pictures are public/email/<name>-full.png and <name>-mobile.png on the site.
 const FOOTER: Record<string, string> = { odusseia: 'odusseia', 'eu-zen': 'eu-zen' };
 
-// "Αγαπητή Μαρία," / "Αγαπητέ Γιώργο,": Greek men's names end in ς and take the vocative (-ος → -ο or -ε,
-// -ας → -α, -ης → -η); other Greek names are taken as women's. Not in Greek letters, or none: "Αγαπητή/έ".
-const vowels = (w: string) => (w.normalize('NFD').replace(/[̀-ͯ]/g, '').match(/[αεηιουω]+/gi) ?? []).length;
-function greekGreeting(raw: string) {
-  const name = raw.trim().split(/\s+/)[0] ?? '';
-  if (!name) return 'Αγαπητή/έ φίλη/ε,';
-  if (!/^[Ͱ-Ͽἀ-῿]+$/.test(name)) return `Αγαπητή/έ ${name},`;
-  const cap = name[0].toUpperCase() + name.slice(1);
-  if (/ς$/.test(cap)) {
-    let voc = cap;
-    if (/ος$/.test(cap)) voc = vowels(cap) <= 2 ? cap.slice(0, -1) : cap.slice(0, -2) + 'ε';
-    else voc = cap.slice(0, -1);
-    return `Αγαπητέ ${voc},`;
-  }
-  return `Αγαπητή ${cap},`;
-}
-
+// "Αγαπητή Μαρία," / "Αγαπητέ Γιώργο,", "Αγαπητέ Niko,": the same rule as the dashboard's emails, a copy of its
+// greeting.js (names in Latin letters too, Maria, 10 December 2026)
 // An email's HTML: the dashboard's edited version if there is one, else the file on the site. A failed read
 // falls back to the file: it never stops the email.
 async function template(db: SupabaseClient, key: string): Promise<string | null> {
