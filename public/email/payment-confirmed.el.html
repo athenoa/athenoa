@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
   ATHENOA: sent when Stripe confirms a payment (stripe-webhook function, Maria 23 November 2026).
-  Wording PROPOSED, for Athena to approve. Placeholders: {{ASSETS}}, {{SITE}}, {{GREETING}}, {{COURSE}}, 
+  Wording PROPOSED, for Athena to approve. Placeholders: {{ASSETS}}, {{SITE}}, {{GREETING}}, {{MONTHLY_NOTE}} (the automatic monthly charge, card payers only), {{COURSE}}, 
   Same look as the welcome email (newsletter-welcome.el.html).
 -->
 <html lang="el">
@@ -72,6 +72,7 @@
     <tr><td style="padding:26px 56px 0;font-family:'EB Garamond',Garamond,Georgia,serif;font-size:19px;line-height:1.62;color:#071260;" class="pad body">
       <p style="margin:0 0 14px;">{{GREETING}}</p>
       <p style="margin:0 0 14px;">Η πληρωμή σας ολοκληρώθηκε και η θέση σας <strong>{{COURSE}}</strong> εξασφαλίστηκε.</p>
+      {{MONTHLY_NOTE}}
       <p style="margin:0;">Θα σας στείλουμε σύντομα email με όλες τις λεπτομέρειες για την έναρξη. Για οτιδήποτε στο μεταξύ, απαντήστε απλώς σε αυτό το μήνυμα.</p>
     </td></tr>
 

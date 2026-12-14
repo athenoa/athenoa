@@ -19,6 +19,15 @@ const PLACE: Record<string, { el: string; en: string }> = {
   membership: { el: 'ως Μέλος της Ακαδημίας', en: 'as a Member of the Academy' },
 };
 
+// Whoever pays monthly by card is told it is charged by itself (Maria, 14 December 2026, after a student went through
+// the monthly checkout a second time 13 days after the first, and two others did the same: "maybe he thinks that he has
+// to go in and pay every month instead of us automatically getting payment?", "Yes, add it"). {{MONTHLY_NOTE}}, only for
+// payment 'monthly' (a Stripe subscription; monthly by bank transfer is 'bank'), else nothing.
+const MONTHLY_NOTE = {
+  el: 'Η μηνιαία δόση χρεώνεται αυτόματα στην κάρτα σας κάθε μήνα, την ίδια ημέρα του μήνα με την πρώτη πληρωμή. Δεν χρειάζεται να πληρώσετε ξανά από τον σύνδεσμο.',
+  en: 'Your monthly instalment is charged to your card automatically every month, on the same day of the month as your first payment. There is no need to pay again through the link.',
+};
+
 // The landscape at the foot of the email: each course its own scene from the student portal, so every email
 // about a course ends the same way (Maria, 29 November 2026); membership and anything else keep Delphi.
 // The pictures are public/email/<name>-full.png and <name>-mobile.png on the site.
@@ -70,7 +79,7 @@ Deno.serve(async (req) => {
   const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
   const { data: row } = await db
     .from('registrations')
-    .select('id, email, first_name, course, locale, payment_status, confirmation_sent_at')
+    .select('id, email, first_name, course, locale, payment, payment_status, confirmation_sent_at')
     .eq('id', id)
     .maybeSingle();
   if (!row || row.payment_status !== 'paid' || row.confirmation_sent_at || !row.email) {
@@ -105,6 +114,7 @@ Deno.serve(async (req) => {
     .replaceAll('{{ASSETS}}', ASSETS)
     .replaceAll('{{GREETING}}', lang === 'en' ? `Dear ${name.split(/\s+/)[0] || 'friend'},` : greekGreeting(name))
     .replaceAll('{{COURSE}}', place[lang])
+    .replaceAll('{{MONTHLY_NOTE}}', row.payment === 'monthly' ? `<p style="margin:0 0 14px;"><strong style="font-weight:600;color:#0b1c8c;">${MONTHLY_NOTE[lang]}</strong></p>` : '')
     .replaceAll('{{FOOTER}}', FOOTER[row.course] ?? 'delphi');
   const sent = await resend({
     from: FROM,
