@@ -47,6 +47,15 @@
     .top { padding-top: 12px !important; }
     .logo-row { padding-top: 26px !important; }
   }
+  /* on a phone, smaller titles and text, so more of the letter fits on the screen (Maria, 16 December 2026: "usually
+     it is too big ... make sure that titles and all are not large"); iPhone Mail must not enlarge it by itself */
+  body { -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; }
+  @media (max-width: 620px) {
+    .h1 { font-size: 24px !important; line-height: 1.15 !important; }
+    .body { font-size: 15px !important; line-height: 1.55 !important; }
+    h2 { font-size: 20px !important; }
+    .pad { padding-left: 16px !important; padding-right: 16px !important; }
+  }
 </style>
 </head>
 <body style="margin:0;padding:0;background-color:#0b1c8c;">
@@ -76,12 +85,12 @@
     </td></tr>
 
     <!-- Athena's own words (25 November 2026) -->
-    <tr><td style="padding:26px 56px 0;font-family:'EB Garamond',Garamond,Georgia,serif;font-size:19px;line-height:1.62;color:#071260;" class="pad body">
+    <tr><td style="padding:26px 56px 0;font-family:'EB Garamond',Garamond,Georgia,serif;font-size:19px;line-height:1.62;color:#071260;text-align:justify;" class="pad body">
       <p style="margin:0 0 14px;">Η εγγραφή σας στο δελτίο ενημερώσεών μας <strong style="font-weight:600;color:#0b1c8c;">ολοκληρώθηκε με επιτυχία</strong>.</p>
       <p style="margin:0 0 14px;">Με μεγάλη χαρά σας καλωσορίζουμε στην <strong style="font-weight:600;color:#0b1c8c;">φιλοσοφική μας κοινότητα</strong>! Μια κοινότητα ανθρώπων που συμπορεύονται στο φωτεινό μονοπάτι της Ελληνικής Φιλοσοφίας με μία κοινή αναζήτηση: <em>πώς μπορεί η Αρχαία Σοφία να φωτίσει την ζωή μας στο Τώρα;</em></p>
       <p style="margin:0 0 10px;">Στην ΑΘΕΝΟΑ, όραμά μας είναι να αναδείξουμε <strong style="font-weight:600;color:#0b1c8c;">τον θησαυρό της Αρχαίας Ελληνικής Παιδείας</strong> στην ολιστική της διάσταση:</p>
       <!-- the three ways of seeing it, set in from the text with a thin blue rule -->
-      <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 14px;"><tr><td class="body" style="border-left:2px solid #0b1c8c;padding:2px 0 2px 16px;font-family:'EB Garamond',Garamond,Georgia,serif;font-size:19px;line-height:1.62;color:#071260;">
+      <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 14px;"><tr><td class="body" style="border-left:2px solid #0b1c8c;padding:2px 0 2px 16px;font-family:'EB Garamond',Garamond,Georgia,serif;font-size:19px;line-height:1.62;color:#071260;text-align:justify;">
         <p style="margin:0 0 6px;">Ως ένα ζωντανό, βιωματικό <strong style="font-weight:600;color:#0b1c8c;">Μονοπάτι Αυτογνωσίας, Αφύπνισης και Ευδαιμονίας</strong>.</p>
         <p style="margin:0 0 6px;">Ως μία Παιδεία με ορίζοντα το <strong style="font-weight:600;color:#0b1c8c;">Γνῶθι Σαυτόν</strong> και το <strong style="font-weight:600;color:#0b1c8c;">Εὖ&nbsp;Ζῆν</strong>.</p>
         <p style="margin:0;">Ως έναν <strong style="font-weight:600;color:#0b1c8c;">τρόπο ζωής</strong>, που μπορεί να οδηγήσει τον άνθρωπο στην Αρετή, την Συνειδητότητα και την Ελευθερία.</p>
@@ -96,7 +105,7 @@
     </td></tr>
 
     <!-- a reply tells Gmail and the others that this mail is wanted (Maria, 29 November 2026) -->
-    <tr><td style="padding:22px 56px 0;font-family:'EB Garamond',Garamond,Georgia,serif;font-style:italic;font-size:17px;line-height:1.5;color:#2c3a8f;" class="pad">
+    <tr><td style="padding:22px 56px 0;font-family:'EB Garamond',Garamond,Georgia,serif;font-style:italic;font-size:17px;line-height:1.5;color:#2c3a8f;text-align:justify;" class="pad">
       <p style="margin:0;">Μια μικρή παράκληση: απαντήστε σε αυτό το email με μία λέξη. Έτσι ξέρουμε ότι σας έφτασε, και τα επόμενα γράμματά μας δεν θα χάνονται στα ανεπιθύμητα.</p>
     </td></tr>
 

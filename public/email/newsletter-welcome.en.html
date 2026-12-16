@@ -48,6 +48,15 @@
     .top { padding-top: 12px !important; }
     .logo-row { padding-top: 26px !important; }
   }
+  /* on a phone, smaller titles and text, so more of the letter fits on the screen (Maria, 16 December 2026: "usually
+     it is too big ... make sure that titles and all are not large"); iPhone Mail must not enlarge it by itself */
+  body { -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; }
+  @media (max-width: 620px) {
+    .h1 { font-size: 24px !important; line-height: 1.15 !important; }
+    .body { font-size: 15px !important; line-height: 1.55 !important; }
+    h2 { font-size: 20px !important; }
+    .pad { padding-left: 16px !important; padding-right: 16px !important; }
+  }
 </style>
 </head>
 <body style="margin:0;padding:0;background-color:#0b1c8c;">
@@ -76,7 +85,7 @@
       <h1 class="h1" style="margin:0;font-family:'EB Garamond',Garamond,Georgia,serif;font-weight:400;font-size:42px;line-height:1.08;color:#0b1c8c;">Welcome to the Academy</h1>
     </td></tr>
 
-    <tr><td style="padding:26px 56px 0;font-family:'EB Garamond',Garamond,Georgia,serif;font-size:19px;line-height:1.62;color:#071260;" class="pad body">
+    <tr><td style="padding:26px 56px 0;font-family:'EB Garamond',Garamond,Georgia,serif;font-size:19px;line-height:1.62;color:#071260;text-align:justify;" class="pad body">
       <p style="margin:0 0 14px;">Thank you warmly for becoming part of our community.</p>
       <p style="margin:0 0 14px;">From now on you will be the first to hear the Academy’s news: new Cycles of Studies, seminars, articles and gatherings, on the path of Greek Philosophy and of Light.</p>
       <p style="margin:0;">Until then, I invite you to discover the Cycles of Studies running this season.</p>
@@ -88,7 +97,7 @@
     </td></tr>
 
     <!-- a reply tells Gmail and the others that this mail is wanted (Maria, 29 November 2026) -->
-    <tr><td style="padding:22px 56px 0;font-family:'EB Garamond',Garamond,Georgia,serif;font-style:italic;font-size:17px;line-height:1.5;color:#2c3a8f;" class="pad">
+    <tr><td style="padding:22px 56px 0;font-family:'EB Garamond',Garamond,Georgia,serif;font-style:italic;font-size:17px;line-height:1.5;color:#2c3a8f;text-align:justify;" class="pad">
       <p style="margin:0;">One small request: reply to this email with a single word. That way we know it reached you, and our next letters won’t get lost in spam.</p>
     </td></tr>
 

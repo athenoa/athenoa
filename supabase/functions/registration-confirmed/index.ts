@@ -1,7 +1,11 @@
 // "Η εγγραφή ολοκληρώθηκε": the email a student gets once their registration is paid, by card through Stripe
 // or by bank transfer marked paid in the dashboard (Maria, 26 November 2026). Called by the database trigger
-// registrations_confirm_paid with { id } whenever a registration's payment_status becomes 'paid'. It sends
-// only to the registrant's own address, only for a paid registration, and only once (confirmation_sent_at).
+// registrations_confirm_paid with { id } whenever a registration's payment_status becomes 'paid'. Also the answer to
+// an event's statement of interest, which pays nothing (payment 'none', the Winter Solstice in person; trigger
+// registrations_confirm_interest on insert; Maria, 16 December 2026: "for in person we should say thank you and we
+// will be in touch within two days"): only for an event offer that costs nothing (public.event_offers, amount 0). It sends
+// only to the registrant's own address, only for a paid registration (or that statement of interest), and only once
+// (confirmation_sent_at).
 // The email: payment-confirmed.<course>.<lang> if the course has its own, else payment-confirmed.<lang>; the
 // version edited in the dashboard's Email tab (public.email_templates) wins over the file on the site.
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2.45.4';
@@ -84,11 +88,15 @@ Deno.serve(async (req) => {
   const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
   const { data: row } = await db
     .from('registrations')
-    .select('id, email, first_name, course, locale, payment, payment_status, confirmation_sent_at')
+    .select('id, email, first_name, course, tier, locale, payment, payment_status, confirmation_sent_at')
     .eq('id', id)
     .maybeSingle();
-  if (!row || row.payment_status !== 'paid' || row.confirmation_sent_at || !row.email) {
-    return new Response('nothing to send', { status: 200 });
+  if (!row || row.confirmation_sent_at || !row.email) return new Response('nothing to send', { status: 200 });
+  if (row.payment_status !== 'paid') {
+    const { data: free } = row.payment === 'none'
+      ? await db.from('event_offers').select('amount').eq('course', row.course).eq('tier', row.tier).eq('amount', 0).maybeSingle()
+      : { data: null };
+    if (!free) return new Response('nothing to send', { status: 200 });
   }
   // claim it first, so two calls can never send it twice
   const { data: claimed } = await db
