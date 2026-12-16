@@ -58,8 +58,7 @@ const chooseCourse = 'Επιλέξτε πώς θα συμμετέχετε.';
               {/* a SAMPLE price, for Maria to confirm ("add sample price for the in person one"); nothing is paid here */}
               <span class="opt__price">€35</span>
               <span class="opt__note">
-                Οι θέσεις είναι περιορισμένες. Συμπληρώνετε δήλωση ενδιαφέροντος και θα επικοινωνήσουμε μαζί σας μέσα σε
-                δύο ημέρες.
+                Οι θέσεις είναι περιορισμένες. Συμπληρώνετε δήλωση ενδιαφέροντος και θα επικοινωνήσουμε μαζί σας σύντομα.
               </span>
             </label>
             <label class="opt">
@@ -103,9 +102,14 @@ const chooseCourse = 'Επιλέξτε πώς θα συμμετέχετε.';
               </div>
               {/* the Members' price is Zoom's only: in person this goes */}
               <div class="il__members" data-members>
-                <p class="il__small">Αν το email σας ανήκει σε Μέλος της Ακαδημίας, η έκπτωση Μελών εφαρμόζεται αυτόματα.</p>
+                {/* once a Member's email is in, this gives way to the line below, with the amount saved (Maria, 16 December
+                    2026: "add the amount of discount to make it feel rewarding. and of course as applied remove the line at
+                    the top") */}
+                <p class="il__small" data-member-hint>Αν το email σας ανήκει σε Μέλος της Ακαδημίας, η έκπτωση Μελών εφαρμόζεται αυτόματα.</p>
                 <div aria-live="polite">
-                  <p class="il__member" data-member hidden>Είστε Μέλος της Ακαδημίας: η έκπτωση Μελών εφαρμόστηκε.</p>
+                  <p class="il__member" data-member hidden>
+                    <span>Είστε Μέλος της Ακαδημίας: κερδίζετε <strong data-saved></strong> έκπτωση Μελών.</span>
+                  </p>
                 </div>
               </div>
             </div>
@@ -324,7 +328,13 @@ const chooseCourse = 'Επιλέξτε πώς θα συμμετέχετε.';
       const regular = amountOf(tierOf('standard'));
       const love = amountOf(tierOf('love'));
       form.querySelector('[data-plus]')!.textContent = regular === undefined || love === undefined ? '' : `+${eur(love - regular)}`;
-      memberLine.hidden = !member();
+      // what the Member saves on the price chosen, «€7»
+      const full = amountOf(base());
+      const own = amountOf(tierOf(base()));
+      const saved = member() && full !== undefined && own !== undefined && full > own ? full - own : 0;
+      memberLine.querySelector('[data-saved]')!.textContent = saved ? eur(saved) : '';
+      memberLine.hidden = !saved;
+      form.querySelector<HTMLElement>('[data-member-hint]')!.hidden = !!saved;
       const amount = amountOf(tierOf(base()));
       // «opening soon» only once Zoom is chosen and has no link yet: before a choice the button stays free (it then asks
       // for one), so whoever comes for in person never reads the form as closed
