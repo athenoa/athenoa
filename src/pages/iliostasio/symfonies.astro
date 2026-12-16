@@ -3,46 +3,24 @@
 // 2026: "these should live in a page that we will take them from the email where they can check a box at the bottom to
 // agree and then submit and once that is done we send them a final email that their place is secured"). The team's
 // invitation (dashboard, event-terms) links here with a personal token, /iliostasio/symfonies/?t=<token>; agreeing
-// sends the email «Η θέση σας εξασφαλίστηκε» at once. Athena's words as she wrote them (the PDF she sent); only the
-// page's few own lines are ours. Not in any menu, the sitemap or search engines; the night look of the booking form.
+// sends the email «Η θέση σας εξασφαλίστηκε» at once. The Συμφωνίες are Athena's PDF itself, as she designed it (Maria,
+// the same day: "instead of rewriting it please it is better to have the pdf there embedded"): its five pages as
+// pictures, since a PDF in a frame shows on few phones (Android offers a download, the iPhone often only the first
+// page), and the PDF one tap away. Not in any menu, the sitemap or search engines; the night look of the booking form.
 import Base from '../../layouts/Base.astro';
 import { site } from '../../data/el/site';
 
 const FUNCTION = 'https://czfcjxzngedjjskybvos.supabase.co/functions/v1/event-terms';
 const wrongLink = 'Ο σύνδεσμος δεν ισχύει. Γράψτε μας στο philathenea@athenoa.academy ή καλέστε στο 6906068444.';
-const banner = '/email/xeimerino-iliostasio.jpg';
-
-type Rule = { mark: string; paras: string[]; subs?: { label: string; text: string }[] };
-const rules: Rule[] = [
-  { mark: 'α', paras: ['Προσελχόμαστε στο πεδίο της Διδασκαλίας με Ιερότητα, Σεπτότητα και Παρουσία. Με αγαθή πρόθεση και εστίαση σε αυτό που έχουμε έρθει να συν-δημιουργήσουμε, βιώσουμε και Συν~εορτάσουμε, συντονιζόμενοι στο πλαίσιο της Αγάπης, της Αρετής, της Αδελφοσύνης, της ΕΥθυμίας.'] },
-  { mark: 'β', paras: ['Τα κινητά απενεργοποιούνται και αφήνονται στην είσοδο του Οίκου ή στα δωμάτιά μας προ της έλευσής μας στον χώρο της διδασκαλίας. Εάν κάποιος χρειάζεται να χρησιμοποιήσει το κινητό του, μπορεί με ησυχία να αποχωρήσει από το πεδίο και να χρησιμοποιήσει την συσκευή του στο δωμάτιό του ή εκτός του χώρου διδασκαλίας.'] },
-  { mark: 'γ', paras: ['Προσελχόμαστε στον χώρο διδασκαλίας χωρίς τα παπούτσια μας, μπορούμε να φορέσουμε παντοφλάκια/σανδάλια/ μόνο για την τάξη.'] },
-  { mark: 'δ', paras: ['Απαγορεύεται το κάπνισμα, άτμισμα, πάσης φύσεως ναρκωτικές ουσίες και η χρήση οποιασδήποτε άλλης εξαρτητικής ουσίας καθ’ όλη την διάρκεια του Retreat, σε οποιονδήποτε χώρο, εντός ΚΑΙ εκτός του Οίκου.'] },
-  { mark: 'ε', paras: ['Συστήνεται αγνή καθαρή διατροφή (όχι βαριά φαγητά) και αποχή από το κρέας/αλλαντικά και το αλκοόλ.'] },
-  { mark: 'στ', paras: ['Ο χρόνος έναρξης και λήξης της διδασκαλίας καθορίζεται από την Ροή του πεδίου. Όπως αναφέρει μια θιβετάνικη ρήση “Η Μύηση αρχίζει όταν αρχίζει και τελειώνει όταν τελειώνει”. Σεβόμαστε την ροή και δεν διακόπτουμε την διαδικασία της μύησης. Εάν για οποιονδήποτε λόγο κάποιος νιώσει κουρασμένος ή θελήσει να φάει ή να ξεκουραστεί, μπορεί ανά πάσα στιγμή να αποχωρήσει διακριτικά από τον χώρο διδασκαλίας με ησυχία και να επιστρέψει ξανά μόλις κάνει αυτό που χρειάζεται.'] },
-  {
-    mark: 'ζ',
-    paras: [
-      'Να γνωρίζουμε πως ό,τι αναδύεται πριν, κατά την διάρκεια ή στον απόηχο αυτής της συνάντησης, είτε κατά την ώρα διδασκαλίας είτε τις ώρες των παύσεων, είναι αναπόσπαστο μέρος της Μύησης.',
-      'Καθώς λειτουργούμε με την δυναμική πεδίου, λαμβάνουμε υπ’ όψιν μας την λειτουργία του “κατόπτρου”: καθαρός καθρέφτης, το πεδίο μας φέρει φως προς κάθαρση, συνειδητοποίηση, μετουσίωση ό,τι χρειάζεται να ιδωθεί και να μετουσιωθεί. Κάποιες φορές ο καθρέφτης είναι ενδεχομένως μεγεθυντικός, άλλες σμικρυντικός: σε κάθε περίπτωση αξιοποιούμε κάθε γεγονός, φαινόμενο ή συνθήκη ως ευκαιρία να μεταστραφούμε εσωτερικά, να παρατηρήσουμε τον Νου μας και να ανα-γνωρίσουμε όψεις προς κάθαρση, μύηση, απελευθέρωση.',
-    ],
-  },
-  { mark: 'η', paras: ['Κατά τη διάρκεια των διαλειμμάτων ή της ώρας αναμονής έναρξης των μαθημάτων-μυήσεων, κρατάμε το πεδίο μας ενεργό και καθαρό τηρώντας ησυχία στον χώρο της διδασκαλίας. Εάν προκύπτουν συζητήσεις προτείνεται να γίνονται σε χαμηλό τόνο και τα θέματα ει δυνατόν να διακατέχονται από το πνεύμα της συνάντησής μας και των εμπνεύσεων που προκύπτουν.'] },
-  {
-    mark: 'θ',
-    paras: ['Σπουδαίο τμήμα της μυητικής μας συνάντησης είναι η διαλεκτική η οποία συνίσταται όχι σε απλό διάλογο αλλά σε μια βαθιά διαλογική διεργασία που όροι εκδήλωσής της είναι:'],
-    subs: [
-      { label: 'Σεβασμός:', text: 'δεν διακόπτουμε τον εκάστοτε ομιλητή. Σεβόμαστε την ροή του και περιμένουμε να ολοκληρώσει τον λόγο του.' },
-      { label: 'Απόηχος:', text: 'μόλις ολοκληρώσει τον λόγο του κάποιος Αδελφός/ή αφήνουμε λίγο χρόνο απόηχου. Φροντίζουμε όσο το δυνατόν να μην μιλάμε ο ένας πάνω στον άλλο για την καλύτερη ακρόαση και επεξεργασία της τοποθέτησης που έχει λεχθεί και της ενέργειάς της.' },
-      { label: 'Ευπρέπεια Λόγου:', text: 'εκφραζόμαστε με ευγένεια προς όλους τους συνομιλητές μας, και φροντίζουμε ο λόγος μας να εκπέμπεται με αγάπη, ειρήνη, ενότητα.' },
-    ],
-  },
-  { mark: 'ι', paras: ['Ενισχύει σημαντικά το πεδίο και την ομάδα - μονάδα η κοινή μας εμφάνιση με λευκά ενδύματα ει δυνατόν από φυσικό υλικό (λινάρι, βαμβάκι), στον Οίκο της Διδασκαλίας και κατά την διάρκεια των συναντήσεών μας και ειδικά κατά την επίσκεψη μας στους αρχαιολογικούς χώρους.'] },
-  { mark: 'κ', paras: ['Οι φωτογραφίες καθώς και τα βίντεο κατά την διάρκεια του Retreat, είτε σε εσωτερικούς είτε σε εξωτερικούς χώρους, δεν κοινοποιούνται στα μέσα κοινωνικής δικτύωσης διότι το πεδίο μας χρειάζεται προστασία ακόμα και μετά το πέρας αυτής αλλά και για λόγους εμπιστευτικότητας.'] },
-  { mark: 'λ', paras: ['Διατηρούμε την εχεμύθεια κατά την διάρκεια και μετά το πέρας των μυήσεών μας. Δεν διαχέουμε τα προσωπικά μοιράσματα των αδελφών, το περιεχόμενο της διαλεκτικής καθώς και οτιδήποτε άλλο μπορεί να προκύψει κατά την διάρκεια των συναντήσεων μας.'] },
-];
-const closing =
-  'Σκοπός των παραπάνω κανόνων, αγαπημένοι φίλοι, είναι να δημιουργήσουμε ένα ωραίο, αγνό και αρμονικώς παλλόμενο πεδίο ~ δοχείο ~ έναν Χώρο - Χώρα που διέπεται από το ήθος του Αγαθού ώστε να διευκολύνουμε την Ώρα που θα αναβλύσουν τα υπέροχα Δώρα του Γνώθι, της ήδη υπάρχουσας Εσώτερης ΕΝ δυνάμει Αληθείας, ώστε αυτή να Φανερωθεί, να Γεννηθεί, να Ακουστεί, να Μετουσιωθεί, να Βιωθεί, να Συνεορταστεί με όλα τα ΑΔέλφια στην συνάντησή της Σχολής μας.';
+const PDF = '/docs/iliostasio/symfonies-eurythmias.pdf';
+// the PDF's pages, 1241 × 1755 (150 dpi), and what each holds for those who cannot see them
+const pages = [
+  'Εορτασμός Χειμερινού Ηλιοστασίου, 20 Δεκεμβρίου 2026. Συμφωνίες Ευρυθμίας για Ανάδυση Ψυχικής Αρμονίας.',
+  'Κανόνες Λειτουργίας, Συμφωνίες Ευρυθμίας: α έως ε.',
+  'Συμφωνίες Ευρυθμίας: στ και ζ.',
+  'Συμφωνίες Ευρυθμίας: η και θ.',
+  'Συμφωνίες Ευρυθμίας: ι έως λ, και ο σκοπός τους.',
+].map((alt, i) => ({ src: `/docs/iliostasio/symfonies-${i + 1}.webp`, alt: `Σελίδα ${i + 1}. ${alt}` }));
 ---
 
 <Base title={`Συμφωνίες Ευρυθμίας | ${site.name}`} description={site.name} noindex footer={false} fixedTheme="dark">
@@ -50,31 +28,16 @@ const closing =
   <section class="sy wrap" aria-labelledby="sy-title">
     <div class="sy__sheet" data-sy data-fn={FUNCTION} data-wrong={wrongLink}>
       <header class="sy__head">
-        <img class="sy__banner" src={banner} width="1120" height="746" alt="Χειμερινό Ηλιοστάσιο, 20 Δεκεμβρίου 2026" />
-        <p class="sy__kicker">Εορτασμός Χειμερινού Ηλιοστασίου · 20 Δεκεμβρίου 2026</p>
-        <h1 class="sy__title t-3" id="sy-title">Συμφωνίες Ευρυθμίας</h1>
-        <p class="sy__sub">για Ανάδυση Ψυχικής Αρμονίας</p>
-        <p class="sy__intro">Πριν σας στείλουμε τις λεπτομέρειες της συνάντησής μας, σας παρακαλούμε να διαβάσετε τις Συμφωνίες της Σχολής μας και να τις αποδεχτείτε στο τέλος της σελίδας.</p>
+        <h1 class="visually-hidden" id="sy-title">Συμφωνίες Ευρυθμίας</h1>
+        <p class="sy__intro">Πριν σας στείλουμε τις λεπτομέρειες της συνάντησής μας, σας παρακαλούμε να διαβάσετε τις Συμφωνίες Ευρυθμίας της Σχολής μας και να τις αποδεχτείτε στο τέλος της σελίδας.</p>
       </header>
 
-      <ol class="sy__rules">
-        {rules.map((rule) => (
-          <li class="sy__rule">
-            <span class="sy__mark" aria-hidden="true">{rule.mark})</span>
-            <div class="sy__text">
-              {rule.paras.map((p) => <p>{p}</p>)}
-              {rule.subs && (
-                <ol class="sy__subs">
-                  {rule.subs.map((sub) => (
-                    <li><strong>{sub.label}</strong> {sub.text}</li>
-                  ))}
-                </ol>
-              )}
-            </div>
-          </li>
+      <div class="sy__pages">
+        {pages.map((page, i) => (
+          <img class="sy__page" src={page.src} width="1241" height="1755" alt={page.alt} loading={i ? 'lazy' : 'eager'} decoding="async" />
         ))}
-      </ol>
-      <p class="sy__closing">{closing}</p>
+      </div>
+      <p class="sy__pdf"><a href={PDF} target="_blank" rel="noopener">Άνοιγμα των Συμφωνιών σε PDF</a></p>
 
       <p class="sy__note" data-loading>Ένα λεπτό…</p>
 
@@ -212,77 +175,28 @@ const closing =
     filter: url(#rough);
   }
   .sy__head {
-    display: grid;
-    gap: 0.35rem;
     margin-bottom: var(--space-m);
-    text-align: center;
   }
-  .sy__banner {
-    display: block;
-    width: 100%;
-    height: auto;
-    margin-bottom: 0.9rem;
-    border-radius: 1.6rem 2rem 1.7rem 2.1rem / 2rem 1.6rem 2.1rem 1.7rem;
-  }
-  .sy__kicker {
-    font-size: var(--step--1);
-    letter-spacing: 0.04em;
-    color: var(--ink-soft);
-  }
-  .sy__title {
-    font-size: calc(clamp(1.9rem, 1.5rem + 1.6vw, 2.8rem) * var(--title-scale));
-    text-wrap: balance;
-  }
-  .sy__sub {
-    font-style: italic;
-    color: var(--ink-soft);
-  }
+  /* justified, as all of the school's long text; hyphenated, so a phone's narrow lines keep no wide gaps */
   .sy__intro {
-    margin-top: 0.8rem;
-  }
-  /* justified, as all of the school's long text; words are hyphenated so a phone's narrow lines keep no wide gaps */
-  .sy__intro,
-  .sy__text,
-  .sy__closing {
     text-align: justify;
     hyphens: auto;
   }
-  .sy__rules {
+  /* Athena's pages one under the other, as paper on the sheet */
+  .sy__pages {
     display: grid;
-    gap: 1rem;
-    margin: 0;
-    padding: var(--space-m) 0 0;
-    list-style: none;
-    border-top: 1.5px solid var(--line);
+    gap: 0.9rem;
   }
-  .sy__rule {
-    display: grid;
-    grid-template-columns: 2.1rem minmax(0, 1fr);
-    gap: 0.2rem;
+  .sy__page {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 0.6rem;
+    box-shadow: 0 0.4rem 1.4rem rgb(0 0 0 / 0.28);
   }
-  .sy__mark {
-    font-style: italic;
-    color: var(--gold);
-  }
-  .sy__text {
-    display: grid;
-    gap: 0.6rem;
-  }
-  .sy__subs {
-    display: grid;
-    gap: 0.5rem;
-    margin: 0;
-    padding-left: 1.6rem;
-    list-style: lower-roman;
-  }
-  .sy__subs li::marker {
-    color: var(--gold);
-  }
-  .sy__closing {
-    margin-top: var(--space-m);
-    padding-top: var(--space-m);
-    border-top: 1.5px solid var(--line);
-    font-style: italic;
+  .sy__pdf {
+    margin-top: 0.9rem;
+    text-align: center;
   }
   .sy__note,
   .sy__form,
