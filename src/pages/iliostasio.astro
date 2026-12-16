@@ -1,18 +1,15 @@
 ---
 // The Winter Solstice's registration (Maria, 16 December 2026): «Εορτασμός του Χειμερινού Ηλιοστασίου», Sunday
 // 20 December 2026, in person or on Zoom, in one form that replaces the two Google Forms.
-// In person is a δήλωση ενδιαφέροντος only, with no payment (Maria: "for in person it should be only a dilosi
-// ediaferontos and NO payment. the admin will talk to them to arrange"): the row is kept (tier interest, payment
-// none), the database emails them, and the form gives way to a thank-you.
-// Zoom is paid by card: its prices and Stripe links are read from the database when the page opens (event_offers),
-// so they change without a new build; an email that belongs to a Member gets the Members' price by itself
-// (is_member_email). The row goes to registrations as a course's does, then Stripe's embedded checkout opens in
-// place of the form, as in the course popup (RegisterDialog.astro). In the registration popup's paper, as /stoixeia/;
-// not indexed (it has no English twin). Copy PROPOSED, for Maria to check.
+// Both ways of taking part are a δήλωση ενδιαφέροντος only, with no payment and no prices on the page (Maria,
+// 16 December 2026: "for in person it should be only a dilosi ediaferontos and NO payment. the admin will talk to them
+// to arrange", then "remove all prices and checkout links from the website. we want this to be only an interest form
+// not paying anything"): the row is kept (tier interest, payment none), the database emails them «Λάβαμε τη δήλωσή
+// σας», and the form gives way to a thank-you. In the registration popup's paper, as /stoixeia/; not indexed (it has
+// no English twin). Copy PROPOSED, for Maria to check.
 import Base from '../layouts/Base.astro';
 import { site } from '../data/el/site';
 import { coursesPage } from '../data/el/courses';
-import { heart } from '../components/courses/marks';
 
 const r = coursesPage.ui.register;
 const title = 'Εορτασμός του Χειμερινού Ηλιοστασίου';
@@ -60,8 +57,6 @@ const chooseCourse = 'Επιλέξτε πώς θα συμμετέχετε.';
             <label class="opt">
               <input type="radio" name="course" value="iliostasio-2026-live" required data-missing={chooseCourse} />
               <span class="opt__name">Διά ζώσης</span>
-              {/* a SAMPLE price, for Maria to confirm ("add sample price for the in person one"); nothing is paid here */}
-              <span class="opt__price">€35</span>
               <span class="opt__note">
                 Οι θέσεις είναι περιορισμένες. Συμπληρώνετε δήλωση ενδιαφέροντος και θα επικοινωνήσουμε μαζί σας σύντομα.
               </span>
@@ -69,9 +64,6 @@ const chooseCourse = 'Επιλέξτε πώς θα συμμετέχετε.';
             <label class="opt">
               <input type="radio" name="course" value="iliostasio-2026-zoom" required data-missing={chooseCourse} />
               <span class="opt__name">Διαδικτυακά, μέσω Zoom</span>
-              {/* its lowest price, as the database has it (Maria, 16 December 2026: "add prices in small here", then "do not
-                  include the member price here only the actual minimum price") */}
-              <span class="opt__price" data-zoom-price hidden></span>
               {/* Maria, 16 December 2026: "we should include that the zoom link will be sent a few hours before the session" */}
               <span class="opt__note">Ο σύνδεσμος του Zoom σας στέλνεται με email λίγες ώρες πριν ξεκινήσει.</span>
             </label>
@@ -107,18 +99,6 @@ const chooseCourse = 'Επιλέξτε πώς θα συμμετέχετε.';
                   data-mismatch={r.errors.emailInvalid}
                 />
               </div>
-              {/* the Members' price is Zoom's only: in person this goes */}
-              <div class="il__members" data-members>
-                {/* once a Member's email is in, this gives way to the line below, with the amount saved (Maria, 16 December
-                    2026: "add the amount of discount to make it feel rewarding. and of course as applied remove the line at
-                    the top") */}
-                <p class="il__small" data-member-hint>Αν το email σας ανήκει σε Μέλος της Ακαδημίας, η έκπτωση Μελών εφαρμόζεται αυτόματα.</p>
-                <div aria-live="polite">
-                  <p class="il__member" data-member hidden>
-                    <span>Είστε Μέλος της Ακαδημίας: κερδίζετε <strong data-saved></strong> έκπτωση Μελών.</span>
-                  </p>
-                </div>
-              </div>
             </div>
             <div class="field">
               <label for="il-phone">{r.phone} <span aria-hidden="true">*</span></label>
@@ -143,23 +123,6 @@ const chooseCourse = 'Επιλέξτε πώς θα συμμετέχετε.';
           </div>
         </fieldset>
 
-        {/* Zoom's amounts, the Members' price when the email is a Member's; in person there is nothing to pay */}
-        <fieldset class="il__set" data-tuition>
-          <legend class="visually-hidden">Δίδακτρα</legend>
-          <div class="il__opts">
-            {/* optional, on top of the regular price: ticked, the registration is the tier love */}
-            <label class="opt">
-              <input type="checkbox" name="love" />
-              <span class="opt__name">Δίδακτρα Αγάπης<span class="opt__heart" set:html={heart} /> <span class="opt__plus" data-plus></span></span>
-              <span class="opt__note">
-                Τα Δίδακτρα Αγάπης και Γενναιοδωρίας συμπεριλαμβάνουν τα βασικά δίδακτρα και μια χορηγία για τους
-                συμμαθητές μας που το έχουν ανάγκη. Η γενναιοδωρία σας μάς βοηθά να προσφέρουμε μειωμένα δίδακτρα σε
-                όσους τα χρειάζονται και στηρίζει το έργο της Σχολής μας.
-              </span>
-            </label>
-          </div>
-        </fieldset>
-
         <div class="field">
           <label class="il__check">
             <input type="checkbox" name="terms" required data-missing={r.errors.terms} />
@@ -176,21 +139,7 @@ const chooseCourse = 'Επιλέξτε πώς θα συμμετέχετε.';
         </div>
 
         <div class="il__actions">
-          <p class="il__box" data-closed hidden>
-            Οι εγγραφές ανοίγουν σύντομα. Για οτιδήποτε:{' '}
-            <a href="mailto:philathenea@athenoa.academy">philathenea@athenoa.academy</a> ή <a href="tel:+306906068444">6906068444</a>.
-          </p>
-          <button
-            class="btn"
-            type="submit"
-            disabled
-            data-submit
-            data-label={r.submitCard}
-            data-interest="Αποστολή δήλωσης ενδιαφέροντος"
-            data-sending={r.sending}
-          >
-            {r.submitCard}
-          </button>
+          <button class="btn" type="submit" disabled data-submit data-sending={r.sending}>Αποστολή δήλωσης ενδιαφέροντος</button>
           {/* the course popup's line, without the certificate (an event has none) */}
           <p class="il__privacy">
             Τα στοιχεία σας χρησιμοποιούνται για την εγγραφή σας και δεν κοινοποιούνται ποτέ. Θα λαμβάνετε και το
@@ -201,20 +150,23 @@ const chooseCourse = 'Επιλέξτε πώς θα συμμετέχετε.';
             role="alert"
             data-failed
             data-text="Η εγγραφή σας δεν αποθηκεύτηκε αυτή την στιγμή. Δοκιμάστε ξανά, ή γράψτε μας στο philathenea@athenoa.academy ή καλέστε στο 6906068444."
-            data-member="Τα δίδακτρα Μελών ισχύουν μόνο για το email ενός Μέλους."
-            data-pay="Η πληρωμή δεν άνοιξε αυτή την στιγμή. Δοκιμάστε ξανά, ή γράψτε μας στο philathenea@athenoa.academy ή καλέστε στο 6906068444."
             hidden
           >
           </p>
         </div>
       </form>
 
-      {/* in person: the thank-you for the δήλωση ενδιαφέροντος, in place of the form */}
+      {/* the thank-you for the δήλωση ενδιαφέροντος, in place of the form, in the words of the choice made */}
       <div class="il__done" data-thanks tabindex="-1" hidden>
         <h2 class="t-3">Σας ευχαριστούμε</h2>
-        <p>
+        <p data-thanks-for="iliostasio-2026-live">
           Λάβαμε τη δήλωση ενδιαφέροντός σας για τη διά ζώσης συμμετοχή. Θα επικοινωνήσουμε μαζί σας μέσα σε δύο ημέρες
           για να κανονίσουμε τη συμμετοχή σας. Σας στείλαμε και ένα email επιβεβαίωσης.
+        </p>
+        <p data-thanks-for="iliostasio-2026-zoom" hidden>
+          Λάβαμε τη δήλωση ενδιαφέροντός σας για τη διαδικτυακή συμμετοχή, μέσω Zoom. Θα επικοινωνήσουμε μαζί σας σύντομα,
+          και λίγες ώρες πριν ξεκινήσει θα σας στείλουμε με email τον σύνδεσμο του Zoom. Σας στείλαμε και ένα email
+          επιβεβαίωσης.
         </p>
       </div>
 
@@ -223,27 +175,19 @@ const chooseCourse = 'Επιλέξτε πώς θα συμμετέχετε.';
         <p>Ευχαριστούμε!</p>
       </div>
 
-      {/* Paying by card without leaving the site: Stripe's own checkout, in place of the form */}
-      <div class="il__pay" data-pay hidden></div>
     </div>
   </section>
   </div>
 </Base>
 
 <script>
-  import { addRow, getRows, rpc } from '../lib/forms';
+  import { addRow } from '../lib/forms';
   import { track } from '../scripts/track';
   import { clearError } from '../scripts/fields';
-  import { money } from '../components/courses/money';
 
-  type Offer = { course: string; tier: string; label: string; amount: number; members_only: boolean; on_sale: boolean };
   type Control = HTMLInputElement;
-  // in person: a δήλωση ενδιαφέροντος, nothing to pay; Zoom: paid by card
-  const LIVE = 'iliostasio-2026-live';
-  const ZOOM = 'iliostasio-2026-zoom';
 
-  const eur = (value: number) => money(value, 'el');
-  // An id for the registration, made here so the Stripe payment can carry it back (as RegisterDialog.astro)
+  // An id for the registration, made here so the dashboard's analytics can tie the send to it (as RegisterDialog.astro)
   const newId = (): string => {
     if (typeof crypto.randomUUID === 'function') return crypto.randomUUID();
     const b = crypto.getRandomValues(new Uint8Array(16));
@@ -252,29 +196,6 @@ const chooseCourse = 'Επιλέξτε πώς θα συμμετέχετε.';
     const h = [...b].map((x) => x.toString(16).padStart(2, '0')).join('');
     return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
   };
-  // Paying on the page, with Stripe's embedded checkout, as in the course popup (RegisterDialog.astro). The checkout
-  // is made for the registration just kept (supabase/functions/checkout-session), from its tier's price in the
-  // database: no Payment Link (Maria, 16 December 2026). It opens once the prices are confirmed (event_offers.on_sale).
-  const STRIPE_PK = 'pk_live_51T4LXVK3LvruIRhYyUgQMFIL9pngNgNsB09wP6OWx1MMgjSZlNoDqWeCMDYqjQgvLJeFM35e6ghAw0ep2MyzeDPX00R5eKPgnK';
-  const CHECKOUT = 'https://czfcjxzngedjjskybvos.supabase.co/functions/v1/checkout-session';
-  type EmbeddedCheckout = { mount(el: HTMLElement): void; destroy(): void };
-  type StripeJs = { initEmbeddedCheckout(o: { fetchClientSecret: () => Promise<string> }): Promise<EmbeddedCheckout> };
-  let stripeJs: Promise<StripeJs> | null = null;
-  // Stripe asks that its script always come from js.stripe.com, never bundled
-  const loadStripe = () =>
-    (stripeJs ??= new Promise<StripeJs>((resolve, reject) => {
-      const make = () => (window as unknown as { Stripe: (key: string) => StripeJs }).Stripe(STRIPE_PK);
-      if ('Stripe' in window) return resolve(make());
-      const script = document.createElement('script');
-      script.src = 'https://js.stripe.com/v3/';
-      script.onload = () => resolve(make());
-      script.onerror = () => {
-        stripeJs = null;
-        reject(new Error('stripe.js'));
-      };
-      document.head.append(script);
-    }));
-  let checkout: EmbeddedCheckout | null = null;
 
   // The form's own words for each field, given to the site's field messages (scripts/fields.ts)
   function check(control: Control) {
@@ -295,87 +216,17 @@ const chooseCourse = 'Επιλέξτε πώς θα συμμετέχετε.';
     const form = box.querySelector<HTMLFormElement>('[data-form]')!;
     const done = box.querySelector<HTMLElement>('[data-done]')!;
     const thanks = box.querySelector<HTMLElement>('[data-thanks]')!;
-    const tuition = form.querySelector<HTMLElement>('[data-tuition]')!;
-    const membersNote = form.querySelector<HTMLElement>('[data-members]')!;
-    const payBox = box.querySelector<HTMLElement>('[data-pay]')!;
     const submit = form.querySelector<HTMLButtonElement>('[data-submit]')!;
-    const closed = form.querySelector<HTMLElement>('[data-closed]')!;
     const failed = form.querySelector<HTMLElement>('[data-failed]')!;
-    const memberLine = form.querySelector<HTMLElement>('[data-member]')!;
+    const label = submit.textContent;
     const field = (name: string) => form.elements.namedItem(name) as Control;
-    const email = field('email');
     const course = () => form.querySelector<HTMLInputElement>('input[name="course"]:checked')?.value ?? '';
-    const live = () => course() === LIVE;
-    const base = () => (form.querySelector<HTMLInputElement>('input[name="love"]')!.checked ? 'love' : 'standard');
     form.hidden = false;
-
-    // Zoom's prices and Stripe links: undefined while they load, null when they could not be had
-    let offers: Offer[] | null | undefined;
-    const offerOf = (tier: string) => offers?.find((o) => o.tier === tier);
-    // is_member_email's answers, by address: the Members' prices hold while the address in the field is a Member's
-    const members = new Map<string, boolean>();
-    const key = () => email.value.trim().toLowerCase();
-    const member = () => members.get(key()) === true;
-    const tierOf = (tier: string) => (member() ? `${tier}-member` : tier);
-    const amountOf = (tier: string) => offerOf(tier)?.amount;
-
-    // The amounts, the Members' line and the button follow the choices; Zoom not on sale yet waits, in person
-    // never does (nothing to pay)
-    let sending = false;
-    const update = () => {
-      tuition.hidden = live();
-      membersNote.hidden = live();
-      // what Δίδακτρα Αγάπης adds to the regular price (the Members' own when the email is a Member's)
-      const regular = amountOf(tierOf('standard'));
-      const love = amountOf(tierOf('love'));
-      form.querySelector('[data-plus]')!.textContent = regular === undefined || love === undefined ? '' : `+${eur(love - regular)}`;
-      // what the Member saves on the price chosen, «€7»
-      const full = amountOf(base());
-      const own = amountOf(tierOf(base()));
-      const saved = member() && full !== undefined && own !== undefined && full > own ? full - own : 0;
-      memberLine.querySelector('[data-saved]')!.textContent = saved ? eur(saved) : '';
-      memberLine.hidden = !saved;
-      form.querySelector<HTMLElement>('[data-member-hint]')!.hidden = !!saved;
-      const amount = amountOf(tierOf(base()));
-      // «opening soon» only once Zoom is chosen and is not on sale yet: before a choice the button stays free (it then
-      // asks for one), so whoever comes for in person never reads the form as closed
-      const open = live() || !course() || (!!offers && !!offerOf(tierOf(base()))?.on_sale);
-      closed.hidden = offers === undefined || open;
-      if (sending) return;
-      submit.disabled = !open;
-      // before a choice, no word of payment: in person pays nothing
-      submit.textContent = !course()
-        ? 'Συνέχεια'
-        : live()
-          ? submit.dataset.interest!
-          : submit.dataset.label! + (amount === undefined ? '' : ` · ${eur(amount)}`);
-    };
-
-    // Is the address a Member's? Asked quietly, once per address; an answer about an address no longer in the field
-    // changes nothing, since the prices read the answer for the address that is there
-    let timer = 0;
-    const ask = async () => {
-      window.clearTimeout(timer);
-      const address = key();
-      if (live() || !address || !email.validity.valid || members.has(address)) return;
-      try {
-        members.set(address, (await rpc<boolean>('is_member_email', { p_email: address })) === true);
-      } catch {
-        return; // the regular prices stay
-      }
-      update();
-    };
+    submit.disabled = false;
 
     const controls = [...form.querySelectorAll<Control>('input[data-missing]')];
     controls.forEach(check);
-    form.addEventListener('input', (event) => {
-      controls.forEach(check);
-      if (event.target === email) {
-        window.clearTimeout(timer);
-        if (email.validity.valid) timer = window.setTimeout(ask, 400);
-      }
-      update();
-    });
+    form.addEventListener('input', () => controls.forEach(check));
     let opened = false;
     form.addEventListener('change', (event) => {
       const target = event.target as HTMLInputElement;
@@ -385,13 +236,11 @@ const chooseCourse = 'Επιλέξτε πώς θα συμμετέχετε.';
         form.querySelectorAll<HTMLInputElement>(`input[name="${target.name}"]`).forEach((input) => {
           if (input !== target) clearError(input);
         });
-      if (target === email || target.name === 'course') void ask();
       // the dashboard's «Άνοιξαν την εγγραφή»: the first choice of how to take part
       if (target.name === 'course' && !opened) {
         opened = true;
         track('register_open', { course: target.value });
       }
-      update();
     });
 
     // After a send the browser stops for missing answers: the first of them takes the focus (the site's field
@@ -404,37 +253,9 @@ const chooseCourse = 'Επιλέξτε πώς θα συμμετέχετε.';
     );
 
     const busy = (on: boolean) => {
-      sending = on;
+      submit.disabled = on;
       submit.setAttribute('aria-busy', String(on));
-      if (!on) return update();
-      submit.disabled = true;
-      submit.textContent = submit.dataset.sending!;
-    };
-    // Back from Stripe with the browser's back button, the page comes back as it was left
-    window.addEventListener('pageshow', () => busy(false));
-
-    // the checkout for this registration, in place of the form; false when it cannot be had
-    const openCheckout = async (reference: string, chosen: string) => {
-      try {
-        const res = await fetch(CHECKOUT, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ reference }),
-        });
-        const { clientSecret } = (await res.json()) as { clientSecret?: string };
-        if (!res.ok || !clientSecret) return false;
-        const stripe = await loadStripe();
-        checkout?.destroy();
-        checkout = await stripe.initEmbeddedCheckout({ fetchClientSecret: async () => clientSecret });
-        form.hidden = true;
-        payBox.hidden = false;
-        checkout.mount(payBox);
-        payBox.scrollIntoView({ block: 'start' });
-        track('checkout_start', { course: chosen });
-        return true;
-      } catch {
-        return false;
-      }
+      submit.textContent = on ? submit.dataset.sending! : label;
     };
 
     form.addEventListener('submit', async (event) => {
@@ -448,21 +269,14 @@ const chooseCourse = 'Επιλέξτε πώς θα συμμετέχετε.';
         return;
       }
       busy(true);
-      const inPerson = live();
-      // an address typed a moment ago: its answer first, so a Member is not asked the regular price
-      if (!inPerson && !members.has(key())) await ask();
-      const chosen = inPerson ? LIVE : ZOOM;
-      const tier = inPerson ? 'interest' : tierOf(base());
-      const payment = inPerson ? 'none' : 'full';
-      if (!inPerson && !offerOf(tier)?.on_sale) return busy(false);
-
+      const chosen = course();
       const reference = newId();
       const value = (name: string) => field(name).value.trim();
       const row: Record<string, unknown> = {
         id: reference,
         course: chosen,
-        tier,
-        payment,
+        tier: 'interest',
+        payment: 'none',
         first_name: value('first_name'),
         last_name: value('last_name'),
         email: value('email'),
@@ -473,56 +287,20 @@ const chooseCourse = 'Επιλέξτε πώς θα συμμετέχετε.';
       if (value('address')) row.address = value('address');
       try {
         await addRow('registrations', row);
-      } catch (error) {
+      } catch {
         busy(false);
-        // the database refused a Members' price for this address: the regular prices again, and say why
-        const membersOnly = String((error as Error).message).includes('Μελών');
-        if (membersOnly) {
-          members.set(key(), false);
-          update();
-        }
-        failed.textContent = membersOnly ? failed.dataset.member! : failed.dataset.text!;
+        failed.textContent = failed.dataset.text!;
         failed.hidden = false;
         failed.scrollIntoView({ block: 'nearest' });
         return;
       }
-      // in person: kept, and the database writes to them; no payment, only the thanks
-      if (inPerson) {
-        track('register_submit', { course: chosen, tier, payment, reference });
-        form.hidden = true;
-        thanks.hidden = false;
-        thanks.focus();
-        return;
-      }
-      // the page Stripe sends them back to: in Greek, «Σας ευχαριστούμε, <name>», and "try again" back here
-      try {
-        localStorage.setItem('ath-pay-lang', 'el');
-        localStorage.setItem('ath-pay-name', value('first_name').slice(0, 60));
-        localStorage.setItem('ath-pay-back', location.pathname.replace(/\/?$/, '/'));
-      } catch {}
-      track('register_submit', { course: chosen, tier, payment, reference });
-      if (await openCheckout(reference, chosen)) return busy(false);
-      // the checkout could not be had: say so, the form as it was to try again (the dashboard watches how often)
-      track('checkout_fallback', { course: chosen });
-      busy(false);
-      failed.textContent = failed.dataset.pay!;
-      failed.hidden = false;
-      failed.scrollIntoView({ block: 'nearest' });
+      // kept, and the database writes to them: only the thanks, in the words of the choice made
+      track('register_submit', { course: chosen, tier: 'interest', payment: 'none', reference });
+      thanks.querySelectorAll<HTMLElement>('[data-thanks-for]').forEach((p) => (p.hidden = p.dataset.thanksFor !== chosen));
+      form.hidden = true;
+      thanks.hidden = false;
+      thanks.focus();
     });
-
-    update();
-    void ask();
-    getRows<Offer>(`event_offers?course=eq.${ZOOM}&select=course,tier,label,amount,members_only,on_sale&order=sort`)
-      .then((rows) => {
-        offers = rows.map((o) => ({ ...o, amount: Number(o.amount) }));
-        // the regular price under the Zoom option, «€35»
-        const lowest = amountOf('standard');
-        const price = form.querySelector<HTMLElement>('[data-zoom-price]')!;
-        price.textContent = lowest === undefined ? '' : eur(lowest);
-        price.hidden = lowest === undefined;
-      })
-      .catch(() => (offers = null))
-      .finally(update);
   }
 
   document.addEventListener('astro:page-load', setup);
@@ -881,34 +659,11 @@ const chooseCourse = 'Επιλέξτε πώς θα συμμετέχετε.';
   .opt__name {
     font-weight: 560;
   }
-  .opt__price,
   .opt__note {
     grid-column: 2;
     font-size: var(--step--1);
-    color: var(--ink-soft);
-  }
-  .opt__price {
-    font-weight: 600;
-    font-variant-numeric: lining-nums;
-  }
-  .opt__plus {
-    font-weight: 600;
-    font-variant-numeric: lining-nums;
-  }
-  .opt__note {
     line-height: 1.5;
-  }
-  .opt__heart {
-    display: inline-block;
-    width: 0.95em;
-    height: 0.95em;
-    margin-left: 0.3em;
-    vertical-align: -0.1em;
-  }
-  .opt__heart :global(svg) {
-    display: block;
-    width: 100%;
-    height: 100%;
+    color: var(--ink-soft);
   }
 
   .il__fields {
@@ -927,36 +682,9 @@ const chooseCourse = 'Επιλέξτε πώς θα συμμετέχετε.';
     font-weight: 400;
     color: var(--ink-soft);
   }
-  .il__email,
-  .il__members {
+  .il__email {
     display: grid;
     gap: 0.4rem;
-  }
-  .il__small,
-  .il__member {
-    margin-left: 0.35rem;
-    font-size: var(--step--1);
-    line-height: 1.4;
-  }
-  .il__small {
-    color: var(--ink-soft);
-  }
-  /* a Member's email: the line in the site's ink, marked with a small gold pebble */
-  .il__member {
-    display: flex;
-    align-items: baseline;
-    gap: 0.5em;
-    font-weight: 600;
-    color: var(--ink-strong);
-  }
-  .il__member::before {
-    content: '';
-    flex: none;
-    width: 0.6em;
-    height: 0.6em;
-    translate: 0 0.05em;
-    border-radius: 58% 42% 52% 48% / 48% 56% 44% 52%;
-    background: var(--gold);
   }
 
   /* The box to tick: the global field rule sizes inputs for typing, so this one is set back */
@@ -1010,12 +738,6 @@ const chooseCourse = 'Επιλέξτε πώς θα συμμετέχετε.';
     overflow-wrap: anywhere;
   }
 
-  /* Stripe's checkout draws itself; it only needs room while it loads */
-  .il__pay {
-    min-height: 28rem;
-    border-radius: 1.6rem;
-    overflow: hidden;
-  }
   [hidden] {
     display: none !important;
   }
