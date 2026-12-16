@@ -38,8 +38,8 @@ const chooseCourse = 'Επιλέξτε πώς θα συμμετέχετε.';
         <div class="il__glow">
           <img class="il__banner" src={banner} width="1120" height="746" alt={bannerAlt} fetchpriority="high" />
         </div>
-        <h1 class="il__title t-3" id="il-title">{title}</h1>
-        <p class="il__when">Κυριακή 20 Δεκεμβρίου 2026&nbsp;· Διά ζώσης ή διαδικτυακά, μέσω Zoom</p>
+        <h1 class="il__title t-3" id="il-title" data-intro>{title}</h1>
+        <p class="il__when" data-intro>Κυριακή 20 Δεκεμβρίου 2026&nbsp;· Διά ζώσης ή διαδικτυακά, μέσω Zoom</p>
       </header>
 
       <noscript>
@@ -64,8 +64,10 @@ const chooseCourse = 'Επιλέξτε πώς θα συμμετέχετε.';
             <label class="opt">
               <input type="radio" name="course" value="iliostasio-2026-zoom" required data-missing={chooseCourse} />
               <span class="opt__name">Διαδικτυακά, μέσω Zoom</span>
-              {/* Maria, 16 December 2026: "we should include that the zoom link will be sent a few hours before the session" */}
-              <span class="opt__note">Ο σύνδεσμος του Zoom σας στέλνεται με email λίγες ώρες πριν ξεκινήσει.</span>
+              {/* every statement is looked at one by one, so nothing is promised (Maria, 16 December 2026: "the admin will vet
+                  everybody one by one. so do not promise any zoom links etc. just say we will be in touch soon for further
+                  steps") */}
+              <span class="opt__note">Συμπληρώνετε δήλωση ενδιαφέροντος και θα επικοινωνήσουμε μαζί σας σύντομα για τα επόμενα βήματα.</span>
             </label>
           </div>
         </fieldset>
@@ -164,9 +166,8 @@ const chooseCourse = 'Επιλέξτε πώς θα συμμετέχετε.';
           για να κανονίσουμε τη συμμετοχή σας. Σας στείλαμε και ένα email επιβεβαίωσης.
         </p>
         <p data-thanks-for="iliostasio-2026-zoom" hidden>
-          Λάβαμε τη δήλωση ενδιαφέροντός σας για τη διαδικτυακή συμμετοχή, μέσω Zoom. Θα επικοινωνήσουμε μαζί σας σύντομα,
-          και λίγες ώρες πριν ξεκινήσει θα σας στείλουμε με email τον σύνδεσμο του Zoom. Σας στείλαμε και ένα email
-          επιβεβαίωσης.
+          Λάβαμε τη δήλωση ενδιαφέροντός σας για τη διαδικτυακή συμμετοχή, μέσω Zoom. Θα επικοινωνήσουμε μαζί σας σύντομα
+          για τα επόμενα βήματα. Σας στείλαμε και ένα email επιβεβαίωσης.
         </p>
       </div>
 
@@ -298,6 +299,9 @@ const chooseCourse = 'Επιλέξτε πώς θα συμμετέχετε.';
       track('register_submit', { course: chosen, tier: 'interest', payment: 'none', reference });
       thanks.querySelectorAll<HTMLElement>('[data-thanks-for]').forEach((p) => (p.hidden = p.dataset.thanksFor !== chosen));
       form.hidden = true;
+      // only the banner and the thanks stay (Maria, 16 December 2026: "remove the title and the subtitle under it after we
+      // show this thank you screen"); the title is still there for screen readers
+      box.querySelectorAll<HTMLElement>('[data-intro]').forEach((el) => el.classList.add('visually-hidden'));
       thanks.hidden = false;
       thanks.focus();
     });
