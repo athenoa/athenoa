@@ -1,0 +1,336 @@
+---
+// The Συμφωνίες Ευρυθμίας of the Winter Solstice in person, to agree to before the place is secured (Maria, 16 December
+// 2026: "these should live in a page that we will take them from the email where they can check a box at the bottom to
+// agree and then submit and once that is done we send them a final email that their place is secured"). The team's
+// invitation (dashboard, event-terms) links here with a personal token, /iliostasio/symfonies/?t=<token>; agreeing
+// sends the email «Η θέση σας εξασφαλίστηκε» at once. Athena's words as she wrote them (the PDF she sent); only the
+// page's few own lines are ours. Not in any menu, the sitemap or search engines; the night look of the booking form.
+import Base from '../../layouts/Base.astro';
+import { site } from '../../data/el/site';
+
+const FUNCTION = 'https://czfcjxzngedjjskybvos.supabase.co/functions/v1/event-terms';
+const wrongLink = 'Ο σύνδεσμος δεν ισχύει. Γράψτε μας στο philathenea@athenoa.academy ή καλέστε στο 6906068444.';
+const banner = '/email/xeimerino-iliostasio.jpg';
+
+type Rule = { mark: string; paras: string[]; subs?: { label: string; text: string }[] };
+const rules: Rule[] = [
+  { mark: 'α', paras: ['Προσελχόμαστε στο πεδίο της Διδασκαλίας με Ιερότητα, Σεπτότητα και Παρουσία. Με αγαθή πρόθεση και εστίαση σε αυτό που έχουμε έρθει να συν-δημιουργήσουμε, βιώσουμε και Συν~εορτάσουμε, συντονιζόμενοι στο πλαίσιο της Αγάπης, της Αρετής, της Αδελφοσύνης, της ΕΥθυμίας.'] },
+  { mark: 'β', paras: ['Τα κινητά απενεργοποιούνται και αφήνονται στην είσοδο του Οίκου ή στα δωμάτιά μας προ της έλευσής μας στον χώρο της διδασκαλίας. Εάν κάποιος χρειάζεται να χρησιμοποιήσει το κινητό του, μπορεί με ησυχία να αποχωρήσει από το πεδίο και να χρησιμοποιήσει την συσκευή του στο δωμάτιό του ή εκτός του χώρου διδασκαλίας.'] },
+  { mark: 'γ', paras: ['Προσελχόμαστε στον χώρο διδασκαλίας χωρίς τα παπούτσια μας, μπορούμε να φορέσουμε παντοφλάκια/σανδάλια/ μόνο για την τάξη.'] },
+  { mark: 'δ', paras: ['Απαγορεύεται το κάπνισμα, άτμισμα, πάσης φύσεως ναρκωτικές ουσίες και η χρήση οποιασδήποτε άλλης εξαρτητικής ουσίας καθ’ όλη την διάρκεια του Retreat, σε οποιονδήποτε χώρο, εντός ΚΑΙ εκτός του Οίκου.'] },
+  { mark: 'ε', paras: ['Συστήνεται αγνή καθαρή διατροφή (όχι βαριά φαγητά) και αποχή από το κρέας/αλλαντικά και το αλκοόλ.'] },
+  { mark: 'στ', paras: ['Ο χρόνος έναρξης και λήξης της διδασκαλίας καθορίζεται από την Ροή του πεδίου. Όπως αναφέρει μια θιβετάνικη ρήση “Η Μύηση αρχίζει όταν αρχίζει και τελειώνει όταν τελειώνει”. Σεβόμαστε την ροή και δεν διακόπτουμε την διαδικασία της μύησης. Εάν για οποιονδήποτε λόγο κάποιος νιώσει κουρασμένος ή θελήσει να φάει ή να ξεκουραστεί, μπορεί ανά πάσα στιγμή να αποχωρήσει διακριτικά από τον χώρο διδασκαλίας με ησυχία και να επιστρέψει ξανά μόλις κάνει αυτό που χρειάζεται.'] },
+  {
+    mark: 'ζ',
+    paras: [
+      'Να γνωρίζουμε πως ό,τι αναδύεται πριν, κατά την διάρκεια ή στον απόηχο αυτής της συνάντησης, είτε κατά την ώρα διδασκαλίας είτε τις ώρες των παύσεων, είναι αναπόσπαστο μέρος της Μύησης.',
+      'Καθώς λειτουργούμε με την δυναμική πεδίου, λαμβάνουμε υπ’ όψιν μας την λειτουργία του “κατόπτρου”: καθαρός καθρέφτης, το πεδίο μας φέρει φως προς κάθαρση, συνειδητοποίηση, μετουσίωση ό,τι χρειάζεται να ιδωθεί και να μετουσιωθεί. Κάποιες φορές ο καθρέφτης είναι ενδεχομένως μεγεθυντικός, άλλες σμικρυντικός: σε κάθε περίπτωση αξιοποιούμε κάθε γεγονός, φαινόμενο ή συνθήκη ως ευκαιρία να μεταστραφούμε εσωτερικά, να παρατηρήσουμε τον Νου μας και να ανα-γνωρίσουμε όψεις προς κάθαρση, μύηση, απελευθέρωση.',
+    ],
+  },
+  { mark: 'η', paras: ['Κατά τη διάρκεια των διαλειμμάτων ή της ώρας αναμονής έναρξης των μαθημάτων-μυήσεων, κρατάμε το πεδίο μας ενεργό και καθαρό τηρώντας ησυχία στον χώρο της διδασκαλίας. Εάν προκύπτουν συζητήσεις προτείνεται να γίνονται σε χαμηλό τόνο και τα θέματα ει δυνατόν να διακατέχονται από το πνεύμα της συνάντησής μας και των εμπνεύσεων που προκύπτουν.'] },
+  {
+    mark: 'θ',
+    paras: ['Σπουδαίο τμήμα της μυητικής μας συνάντησης είναι η διαλεκτική η οποία συνίσταται όχι σε απλό διάλογο αλλά σε μια βαθιά διαλογική διεργασία που όροι εκδήλωσής της είναι:'],
+    subs: [
+      { label: 'Σεβασμός:', text: 'δεν διακόπτουμε τον εκάστοτε ομιλητή. Σεβόμαστε την ροή του και περιμένουμε να ολοκληρώσει τον λόγο του.' },
+      { label: 'Απόηχος:', text: 'μόλις ολοκληρώσει τον λόγο του κάποιος Αδελφός/ή αφήνουμε λίγο χρόνο απόηχου. Φροντίζουμε όσο το δυνατόν να μην μιλάμε ο ένας πάνω στον άλλο για την καλύτερη ακρόαση και επεξεργασία της τοποθέτησης που έχει λεχθεί και της ενέργειάς της.' },
+      { label: 'Ευπρέπεια Λόγου:', text: 'εκφραζόμαστε με ευγένεια προς όλους τους συνομιλητές μας, και φροντίζουμε ο λόγος μας να εκπέμπεται με αγάπη, ειρήνη, ενότητα.' },
+    ],
+  },
+  { mark: 'ι', paras: ['Ενισχύει σημαντικά το πεδίο και την ομάδα - μονάδα η κοινή μας εμφάνιση με λευκά ενδύματα ει δυνατόν από φυσικό υλικό (λινάρι, βαμβάκι), στον Οίκο της Διδασκαλίας και κατά την διάρκεια των συναντήσεών μας και ειδικά κατά την επίσκεψη μας στους αρχαιολογικούς χώρους.'] },
+  { mark: 'κ', paras: ['Οι φωτογραφίες καθώς και τα βίντεο κατά την διάρκεια του Retreat, είτε σε εσωτερικούς είτε σε εξωτερικούς χώρους, δεν κοινοποιούνται στα μέσα κοινωνικής δικτύωσης διότι το πεδίο μας χρειάζεται προστασία ακόμα και μετά το πέρας αυτής αλλά και για λόγους εμπιστευτικότητας.'] },
+  { mark: 'λ', paras: ['Διατηρούμε την εχεμύθεια κατά την διάρκεια και μετά το πέρας των μυήσεών μας. Δεν διαχέουμε τα προσωπικά μοιράσματα των αδελφών, το περιεχόμενο της διαλεκτικής καθώς και οτιδήποτε άλλο μπορεί να προκύψει κατά την διάρκεια των συναντήσεων μας.'] },
+];
+const closing =
+  'Σκοπός των παραπάνω κανόνων, αγαπημένοι φίλοι, είναι να δημιουργήσουμε ένα ωραίο, αγνό και αρμονικώς παλλόμενο πεδίο ~ δοχείο ~ έναν Χώρο - Χώρα που διέπεται από το ήθος του Αγαθού ώστε να διευκολύνουμε την Ώρα που θα αναβλύσουν τα υπέροχα Δώρα του Γνώθι, της ήδη υπάρχουσας Εσώτερης ΕΝ δυνάμει Αληθείας, ώστε αυτή να Φανερωθεί, να Γεννηθεί, να Ακουστεί, να Μετουσιωθεί, να Βιωθεί, να Συνεορταστεί με όλα τα ΑΔέλφια στην συνάντησή της Σχολής μας.';
+---
+
+<Base title={`Συμφωνίες Ευρυθμίας | ${site.name}`} description={site.name} noindex footer={false} fixedTheme="dark">
+  <div class="sy-bg" data-music-track="/audio/iliostasio-plegaria.mp3">
+  <section class="sy wrap" aria-labelledby="sy-title">
+    <div class="sy__sheet" data-sy data-fn={FUNCTION} data-wrong={wrongLink}>
+      <header class="sy__head">
+        <img class="sy__banner" src={banner} width="1120" height="746" alt="Χειμερινό Ηλιοστάσιο, 20 Δεκεμβρίου 2026" />
+        <p class="sy__kicker">Εορτασμός Χειμερινού Ηλιοστασίου · 20 Δεκεμβρίου 2026</p>
+        <h1 class="sy__title t-3" id="sy-title">Συμφωνίες Ευρυθμίας</h1>
+        <p class="sy__sub">για Ανάδυση Ψυχικής Αρμονίας</p>
+        <p class="sy__intro">Πριν σας στείλουμε τις λεπτομέρειες της συνάντησής μας, σας παρακαλούμε να διαβάσετε τις Συμφωνίες της Σχολής μας και να τις αποδεχτείτε στο τέλος της σελίδας.</p>
+      </header>
+
+      <ol class="sy__rules">
+        {rules.map((rule) => (
+          <li class="sy__rule">
+            <span class="sy__mark" aria-hidden="true">{rule.mark})</span>
+            <div class="sy__text">
+              {rule.paras.map((p) => <p>{p}</p>)}
+              {rule.subs && (
+                <ol class="sy__subs">
+                  {rule.subs.map((sub) => (
+                    <li><strong>{sub.label}</strong> {sub.text}</li>
+                  ))}
+                </ol>
+              )}
+            </div>
+          </li>
+        ))}
+      </ol>
+      <p class="sy__closing">{closing}</p>
+
+      <p class="sy__note" data-loading>Ένα λεπτό…</p>
+
+      <form class="sy__form" data-form hidden novalidate>
+        <label class="sy__check">
+          <input type="checkbox" name="agree" required />
+          <span>Διάβασα και αποδέχομαι τις Συμφωνίες Ευρυθμίας.</span>
+        </label>
+        <div class="sy__actions">
+          <button class="btn" type="submit" data-submit data-sending="Αποστολή…">Αποδοχή και επιβεβαίωση θέσης</button>
+          <p class="sy__error" role="alert" data-error hidden></p>
+        </div>
+      </form>
+
+      <div class="sy__done" data-done tabindex="-1" hidden>
+        <p data-done-text></p>
+        <p data-done-sign hidden>Με Αγάπη &amp; Φως,<br />Η Γραμματεία της ΑΘΕΝΟΑ</p>
+      </div>
+    </div>
+  </section>
+  </div>
+</Base>
+
+<script>
+  const box = document.querySelector<HTMLElement>('[data-sy]')!;
+  const FN = box.dataset.fn!;
+  const form = box.querySelector<HTMLFormElement>('[data-form]')!;
+  const loading = box.querySelector<HTMLElement>('[data-loading]')!;
+  const done = box.querySelector<HTMLElement>('[data-done]')!;
+  const errorBox = form.querySelector<HTMLElement>('[data-error]')!;
+  const submit = form.querySelector<HTMLButtonElement>('[data-submit]')!;
+  const label = submit.textContent;
+  const token = new URLSearchParams(location.search).get('t') ?? '';
+  // For review in the dev preview only (never in the built site): ?t=demo, with no call to event-terms
+  const demo = import.meta.env.DEV && token === 'demo';
+  const SECURED = 'Ευχαριστούμε! Η θέση σας εξασφαλίστηκε. Σας στείλαμε email με την ώρα, τον χώρο, τις οδηγίες για να έρθετε και τι να φέρετε μαζί σας.';
+
+  // one message in place of the form: the thank-you, "already agreed" or the wrong link
+  function finish(text: string, sign = false) {
+    loading.hidden = true;
+    form.hidden = true;
+    done.querySelector('[data-done-text]')!.textContent = text;
+    done.querySelector<HTMLElement>('[data-done-sign]')!.hidden = !sign;
+    done.hidden = false;
+  }
+
+  async function load() {
+    try {
+      let agreed = false;
+      if (!demo) {
+        if (!/^[0-9a-f-]{36}$/i.test(token)) throw new Error('token');
+        const res = await fetch(`${FN}?t=${encodeURIComponent(token)}`);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error ?? 'load');
+        agreed = !!data.agreed;
+      }
+      if (agreed) return finish('Έχετε ήδη αποδεχτεί τις Συμφωνίες Ευρυθμίας και η θέση σας έχει εξασφαλιστεί. Θα βρείτε τις λεπτομέρειες στο email σας.', true);
+      loading.hidden = true;
+      form.hidden = false;
+    } catch {
+      finish(box.dataset.wrong!);
+    }
+  }
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    errorBox.hidden = true;
+    if (!form.reportValidity()) return;
+    submit.disabled = true;
+    submit.textContent = submit.dataset.sending!;
+    try {
+      if (demo) return finish(SECURED, true);
+      const res = await fetch(FN, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ t: token, agree: true }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok) throw new Error(data.error ?? '');
+      finish(SECURED, true);
+      done.focus();
+    } catch (e) {
+      errorBox.textContent = (e as Error).message || box.dataset.wrong!;
+      errorBox.hidden = false;
+      submit.disabled = false;
+      submit.textContent = label;
+    }
+  });
+
+  load();
+</script>
+
+<style>
+  :global(body:has(.sy-bg)) {
+    display: flex;
+    flex-direction: column;
+    min-height: 100svh;
+  }
+  :global(body:has(.sy-bg) > main) {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+  }
+  /* one look, the night, as the booking form: no day and night switch */
+  :global(body:has(.sy-bg) [data-theme-toggle]) {
+    display: none;
+  }
+  .sy-bg {
+    flex: 1 1 auto;
+  }
+  .sy {
+    display: grid;
+    place-items: center;
+    padding-block: var(--space-l);
+  }
+  /* The registration popup's sheet: rough-cut paper, its colour and edge on ::before, a fine line by night */
+  .sy__sheet {
+    position: relative;
+    isolation: isolate;
+    width: min(100%, 44rem);
+    padding: clamp(1.5rem, 1rem + 2vw, 2.5rem) clamp(1.1rem, 0.4rem + 3.4vw, 2.75rem);
+    border-radius: 2.2rem 2.8rem 2.4rem 3rem / 2.8rem 2.2rem 3rem 2.4rem;
+    color: var(--ink);
+  }
+  .sy__sheet::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background-color: var(--creme);
+    background-image: var(--grain);
+    background-size: 400px 400px;
+    box-shadow: 0 0 0 1.5px var(--line);
+    filter: url(#rough);
+  }
+  .sy__head {
+    display: grid;
+    gap: 0.35rem;
+    margin-bottom: var(--space-m);
+    text-align: center;
+  }
+  .sy__banner {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-bottom: 0.9rem;
+    border-radius: 1.6rem 2rem 1.7rem 2.1rem / 2rem 1.6rem 2.1rem 1.7rem;
+  }
+  .sy__kicker {
+    font-size: var(--step--1);
+    letter-spacing: 0.04em;
+    color: var(--ink-soft);
+  }
+  .sy__title {
+    font-size: calc(clamp(1.9rem, 1.5rem + 1.6vw, 2.8rem) * var(--title-scale));
+    text-wrap: balance;
+  }
+  .sy__sub {
+    font-style: italic;
+    color: var(--ink-soft);
+  }
+  .sy__intro {
+    margin-top: 0.8rem;
+  }
+  /* justified, as all of the school's long text; words are hyphenated so a phone's narrow lines keep no wide gaps */
+  .sy__intro,
+  .sy__text,
+  .sy__closing {
+    text-align: justify;
+    hyphens: auto;
+  }
+  .sy__rules {
+    display: grid;
+    gap: 1rem;
+    margin: 0;
+    padding: var(--space-m) 0 0;
+    list-style: none;
+    border-top: 1.5px solid var(--line);
+  }
+  .sy__rule {
+    display: grid;
+    grid-template-columns: 2.1rem minmax(0, 1fr);
+    gap: 0.2rem;
+  }
+  .sy__mark {
+    font-style: italic;
+    color: var(--gold);
+  }
+  .sy__text {
+    display: grid;
+    gap: 0.6rem;
+  }
+  .sy__subs {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0;
+    padding-left: 1.6rem;
+    list-style: lower-roman;
+  }
+  .sy__subs li::marker {
+    color: var(--gold);
+  }
+  .sy__closing {
+    margin-top: var(--space-m);
+    padding-top: var(--space-m);
+    border-top: 1.5px solid var(--line);
+    font-style: italic;
+  }
+  .sy__note,
+  .sy__form,
+  .sy__done {
+    margin-top: var(--space-m);
+  }
+  .sy__form,
+  .sy__done {
+    display: grid;
+    gap: var(--space-m);
+  }
+  /* the global field rule sizes inputs for typing, so the box to tick is set back */
+  .sy__check {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: baseline;
+    gap: 0.75rem;
+    cursor: pointer;
+    font-weight: 560;
+  }
+  .sy__check input {
+    width: 1.15rem;
+    height: 1.15rem;
+    margin: 0;
+    accent-color: var(--blue);
+    translate: 0 0.15em;
+  }
+  .sy__actions {
+    display: grid;
+    justify-items: start;
+    gap: 0.75rem;
+  }
+  .sy__error {
+    padding: 1rem 1.2rem;
+    border-radius: 1.3rem 1.6rem 1.4rem 1.7rem / 1.6rem 1.3rem 1.7rem 1.4rem;
+    background: color-mix(in srgb, var(--blue-light) 55%, transparent);
+    font-weight: 560;
+  }
+  .sy__done {
+    padding: 1.2rem 1.4rem;
+    border-radius: 1.3rem 1.6rem 1.4rem 1.7rem / 1.6rem 1.3rem 1.7rem 1.4rem;
+    background: color-mix(in srgb, var(--gold) 14%, transparent);
+    gap: 0.6rem;
+  }
+  .sy__done:focus {
+    outline: none;
+  }
+  [hidden] {
+    display: none !important;
+  }
+</style>
