@@ -33,8 +33,11 @@ interface Props {
   footer?: boolean;
   /** False for pages that stand alone without the site header (the 404 page). */
   header?: boolean;
+  /** One look for the page, whatever the visitor chose elsewhere (the Winter Solstice's form, Maria 16 December 2026:
+      "remove dark and light mode"); the page then hides the day and night switch itself. */
+  fixedTheme?: 'dark' | 'light';
 }
-const { bodyClass, footer = true, header = true, ...seo } = Astro.props;
+const { bodyClass, footer = true, header = true, fixedTheme, ...seo } = Astro.props;
 const locale = getLocale(Astro.url);
 const { ui } = content(locale);
 // The gate in front of the GitHub Pages preview: on only for the preview build and `npm run dev`
@@ -43,7 +46,7 @@ const gated = import.meta.env.PUBLIC_PREVIEW_GATE === 'on';
 ---
 
 <!doctype html>
-<html lang={locale}>
+<html lang={locale} data-theme-fixed={fixedTheme}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -119,7 +122,8 @@ const gated = import.meta.env.PUBLIC_PREVIEW_GATE === 'on';
           var root = document.documentElement;
           var sun = sunDown(new Date()) ? 'down' : 'up';
           root.dataset.sun = sun;
-          var asked = new URLSearchParams(location.search).get('theme');
+          // a page of one look (fixedTheme) decides outright; the visitor's choice still holds everywhere else
+          var asked = root.dataset.themeFixed || new URLSearchParams(location.search).get('theme');
           if (!asked) {
             try {
               asked = (localStorage.getItem('ath-theme') || '').split('@')[0];
