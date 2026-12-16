@@ -38,10 +38,6 @@ const chooseCourse = 'Επιλέξτε πώς θα συμμετέχετε.';
         <img class="il__banner" src={banner} width="1120" height="746" alt={bannerAlt} fetchpriority="high" />
         <h1 class="il__title t-3" id="il-title">{title}</h1>
         <p class="il__when">Κυριακή 20 Δεκεμβρίου 2026&nbsp;· Διά ζώσης ή διαδικτυακά, μέσω Zoom</p>
-        <p class="il__how">
-          Για τη διά ζώσης συμμετοχή συμπληρώνετε δήλωση ενδιαφέροντος· η διαδικτυακή συμμετοχή μέσω Zoom ολοκληρώνεται
-          με την πληρωμή.
-        </p>
       </header>
 
       <noscript>
@@ -54,11 +50,13 @@ const chooseCourse = 'Επιλέξτε πώς θα συμμετέχετε.';
       {/* hidden until the script is here: without it the form could not be sent */}
       <form class="il__form" data-form hidden>
         <fieldset class="il__set">
-          <legend class="il__legend">Συμμετοχή</legend>
+          <legend class="visually-hidden">Συμμετοχή</legend>
           <div class="field il__opts il__opts--pair">
             <label class="opt">
               <input type="radio" name="course" value="iliostasio-2026-live" required data-missing={chooseCourse} />
               <span class="opt__name">Διά ζώσης</span>
+              {/* a SAMPLE price, for Maria to confirm ("add sample price for the in person one"); nothing is paid here */}
+              <span class="opt__price">€35</span>
               <span class="opt__note">
                 Οι θέσεις είναι περιορισμένες. Συμπληρώνετε δήλωση ενδιαφέροντος και θα επικοινωνήσουμε μαζί σας μέσα σε
                 δύο ημέρες.
@@ -67,8 +65,9 @@ const chooseCourse = 'Επιλέξτε πώς θα συμμετέχετε.';
             <label class="opt">
               <input type="radio" name="course" value="iliostasio-2026-zoom" required data-missing={chooseCourse} />
               <span class="opt__name">Διαδικτυακά, μέσω Zoom</span>
-              {/* its prices in small, as the database has them (Maria, 16 December 2026: "add prices in small here") */}
-              <span class="opt__note" data-zoom-prices hidden></span>
+              {/* its lowest price, as the database has it (Maria, 16 December 2026: "add prices in small here", then "do not
+                  include the member price here only the actual minimum price") */}
+              <span class="opt__price" data-zoom-price hidden></span>
             </label>
           </div>
         </fieldset>
@@ -137,15 +136,10 @@ const chooseCourse = 'Επιλέξτε πώς θα συμμετέχετε.';
         <fieldset class="il__set" data-tuition>
           <legend class="il__legend">Δίδακτρα</legend>
           <div class="il__opts">
+            {/* optional, on top of the regular price: ticked, the registration is the tier love */}
             <label class="opt">
-              <input type="radio" name="tier" value="standard" checked />
-              <span class="opt__name">Κανονικά Δίδακτρα</span>
-              <span class="opt__price"><span data-now></span> <s data-was hidden></s></span>
-            </label>
-            <label class="opt">
-              <input type="radio" name="tier" value="love" />
-              <span class="opt__name">Δίδακτρα Αγάπης<span class="opt__heart" set:html={heart} /></span>
-              <span class="opt__price"><span data-now></span> <s data-was hidden></s></span>
+              <input type="checkbox" name="love" />
+              <span class="opt__name">Δίδακτρα Αγάπης<span class="opt__heart" set:html={heart} /> <span class="opt__plus" data-plus></span></span>
               <span class="opt__note">
                 Τα Δίδακτρα Αγάπης και Γενναιοδωρίας συμπεριλαμβάνουν τα βασικά δίδακτρα και μια χορηγία για τους
                 συμμαθητές μας που το έχουν ανάγκη. Η γενναιοδωρία σας μάς βοηθά να προσφέρουμε μειωμένα δίδακτρα σε
@@ -307,7 +301,7 @@ const chooseCourse = 'Επιλέξτε πώς θα συμμετέχετε.';
     const email = field('email');
     const course = () => form.querySelector<HTMLInputElement>('input[name="course"]:checked')?.value ?? '';
     const live = () => course() === LIVE;
-    const base = () => form.querySelector<HTMLInputElement>('input[name="tier"]:checked')!.value;
+    const base = () => (form.querySelector<HTMLInputElement>('input[name="love"]')!.checked ? 'love' : 'standard');
     form.hidden = false;
 
     // Zoom's prices and Stripe links: undefined while they load, null when they could not be had
@@ -326,15 +320,10 @@ const chooseCourse = 'Επιλέξτε πώς θα συμμετέχετε.';
     const update = () => {
       tuition.hidden = live();
       membersNote.hidden = live();
-      form.querySelectorAll<HTMLInputElement>('input[name="tier"]').forEach((input) => {
-        const option = input.closest<HTMLElement>('.opt')!;
-        const now = amountOf(tierOf(input.value));
-        const was = member() ? amountOf(input.value) : undefined;
-        option.querySelector('[data-now]')!.textContent = now === undefined ? '' : eur(now);
-        const struck = option.querySelector<HTMLElement>('[data-was]')!;
-        struck.textContent = was === undefined || was === now ? '' : eur(was);
-        struck.hidden = !struck.textContent;
-      });
+      // what Δίδακτρα Αγάπης adds to the regular price (the Members' own when the email is a Member's)
+      const regular = amountOf(tierOf('standard'));
+      const love = amountOf(tierOf('love'));
+      form.querySelector('[data-plus]')!.textContent = regular === undefined || love === undefined ? '' : `+${eur(love - regular)}`;
       memberLine.hidden = !member();
       const amount = amountOf(tierOf(base()));
       // «opening soon» only once Zoom is chosen and has no link yet: before a choice the button stays free (it then asks
@@ -513,13 +502,11 @@ const chooseCourse = 'Επιλέξτε πώς θα συμμετέχετε.';
     getRows<Offer>(`event_offers?course=eq.${ZOOM}&select=course,tier,label,amount,members_only,link&order=sort`)
       .then((rows) => {
         offers = rows.map((o) => ({ ...o, amount: Number(o.amount) }));
-        // «€35 ή €50 · Μέλη €28 ή €40» under the Zoom option
-        const line = (tiers: string[]) => tiers.map((t) => offerOf(t)?.amount).filter((a): a is number => a !== undefined).map(eur).join(' ή ');
-        const all = line(['standard', 'love']);
-        const members = line(['standard-member', 'love-member']);
-        const prices = form.querySelector<HTMLElement>('[data-zoom-prices]')!;
-        prices.textContent = all ? `${all}${members ? ` · Μέλη ${members}` : ''}` : '';
-        prices.hidden = !all;
+        // the regular price under the Zoom option, «€35»
+        const lowest = amountOf('standard');
+        const price = form.querySelector<HTMLElement>('[data-zoom-price]')!;
+        price.textContent = lowest === undefined ? '' : eur(lowest);
+        price.hidden = lowest === undefined;
       })
       .catch(() => (offers = null))
       .finally(update);
@@ -598,9 +585,6 @@ const chooseCourse = 'Επιλέξτε πώς θα συμμετέχετε.';
     font-weight: 560;
     color: var(--ink-strong);
   }
-  .il__how {
-    color: var(--ink-soft);
-  }
   .il__form,
   .il__done {
     display: grid;
@@ -647,6 +631,7 @@ const chooseCourse = 'Επιλέξτε πώς θα συμμετέχετε.';
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     align-items: baseline;
+    align-content: start;
     gap: 0.15rem 0.75rem;
     padding: 0.8rem 1.1rem 0.85rem;
     border: 1.5px solid var(--line);
@@ -698,9 +683,9 @@ const chooseCourse = 'Επιλέξτε πώς θα συμμετέχετε.';
     font-weight: 600;
     font-variant-numeric: lining-nums;
   }
-  .opt__price s {
-    margin-left: 0.35em;
-    font-weight: 400;
+  .opt__plus {
+    font-weight: 600;
+    font-variant-numeric: lining-nums;
   }
   .opt__note {
     line-height: 1.5;
