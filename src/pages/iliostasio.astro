@@ -38,7 +38,9 @@ const chooseCourse = 'Επιλέξτε πώς θα συμμετέχετε.';
   <section class="il wrap" aria-labelledby="il-title">
     <div class="il__sheet" data-ilios>
       <header class="il__head">
-        <img class="il__banner" src={banner} width="1120" height="746" alt={bannerAlt} fetchpriority="high" />
+        <div class="il__glow">
+          <img class="il__banner" src={banner} width="1120" height="746" alt={bannerAlt} fetchpriority="high" />
+        </div>
         <h1 class="il__title t-3" id="il-title">{title}</h1>
         <p class="il__when">Κυριακή 20 Δεκεμβρίου 2026&nbsp;· Διά ζώσης ή διαδικτυακά, μέσω Zoom</p>
       </header>
@@ -755,11 +757,41 @@ const chooseCourse = 'Επιλέξτε πώς θα συμμετέχετε.';
     gap: 0.6rem;
     margin-bottom: var(--space-m);
   }
+  /* A very slow, subtle glow of the star's gold behind the banner, breathing over twelve seconds (Maria, 16 December
+     2026: "a very slow and subtle pulsing glow behind the top banner image"). Only its opacity moves; still for
+     reduced motion. */
+  .il__glow {
+    position: relative;
+    isolation: isolate;
+    margin-bottom: 0.6rem;
+  }
+  .il__glow::before {
+    content: '';
+    position: absolute;
+    inset: -0.5rem;
+    z-index: -1;
+    border-radius: 2.2rem;
+    background: radial-gradient(ellipse at 50% 40%, rgb(255 228 165 / 0.9), rgb(255 212 150 / 0.6) 75%);
+    filter: blur(1.4rem);
+    opacity: 0.4;
+    will-change: opacity;
+  }
+  :global(html.motion) .il__glow::before {
+    animation: il-glow 12s ease-in-out infinite;
+  }
+  @keyframes il-glow {
+    0%,
+    100% {
+      opacity: 0.28;
+    }
+    50% {
+      opacity: 0.75;
+    }
+  }
   .il__banner {
     display: block;
     width: 100%;
     height: auto;
-    margin-bottom: 0.6rem;
     border-radius: 1.6rem 2rem 1.7rem 2.1rem / 2rem 1.6rem 2.1rem 1.7rem;
   }
   .il__title {
