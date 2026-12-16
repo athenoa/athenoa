@@ -96,8 +96,10 @@
   --dur-2: 0.7s;
   --dur-3: 1.2s;
   --dur-4: 1.9s;
-  /* Every hover effect waits this long before it starts, so nothing flickers as the pointer passes */
-  --hover-delay: 90ms;
+  /* Every hover effect waits this long before it starts, so nothing flickers as the pointer passes. Lengthened for a
+     calmer feel (Maria, 16 December 2026: "add a little more delay on all hover effects on the site please. so that
+     there is more sense of calmness. a little more"; it was 90ms). */
+  --hover-delay: 170ms;
 
   --header-h: clamp(4rem, 3.4rem + 2vw, 5.25rem);
   /* Height of the band of ink that ends every page: the ground of the footer drawing (60 of its 1600

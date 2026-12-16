@@ -181,8 +181,8 @@ const t = copy[locale];
     cursor: copy;
     position: relative;
     transition:
-      background-color var(--dur-1, 0.2s),
-      translate var(--dur-1, 0.2s);
+      background-color var(--dur-1, 0.2s) var(--hover-delay),
+      translate var(--dur-1, 0.2s) var(--hover-delay);
   }
   /* on hover: a soft wash and a lift, and a small tip under it saying it copies (Maria, 24 November 2026) */
   .promo__code:hover,
@@ -206,8 +206,8 @@ const t = copy[locale];
     opacity: 0;
     pointer-events: none;
     transition:
-      opacity var(--dur-1, 0.2s),
-      translate var(--dur-1, 0.2s);
+      opacity var(--dur-1, 0.2s) var(--hover-delay),
+      translate var(--dur-1, 0.2s) var(--hover-delay);
   }
   .promo__code:hover::after,
   .promo__code:focus-visible::after {
@@ -230,6 +230,7 @@ const t = copy[locale];
     color: inherit;
     cursor: pointer;
     opacity: 0.75;
+    transition: opacity var(--dur-1, 0.2s) var(--hover-delay);
   }
   .promo__close:hover {
     opacity: 1;

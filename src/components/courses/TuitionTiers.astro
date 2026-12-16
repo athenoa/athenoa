@@ -348,8 +348,8 @@ const cards = [
     text-decoration-thickness: 1px;
     text-underline-offset: 0.22em;
     transition:
-      color var(--dur-1) var(--ease-out),
-      text-decoration-thickness var(--dur-1) var(--ease-out);
+      color var(--dur-1) var(--ease-out) var(--hover-delay),
+      text-decoration-thickness var(--dur-1) var(--ease-out) var(--hover-delay);
   }
   .member__more svg {
     flex: none;
@@ -358,7 +358,7 @@ const cards = [
     stroke-width: 1.8;
     stroke-linecap: round;
     stroke-linejoin: round;
-    transition: translate 0.22s var(--ease-out);
+    transition: translate 0.22s var(--ease-out) var(--hover-delay);
   }
   .member__more:hover,
   .member__more:focus-visible {
