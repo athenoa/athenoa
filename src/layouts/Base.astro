@@ -11,6 +11,7 @@ import NewsletterDialog from '../components/NewsletterDialog.astro';
 import WaitlistDialog from '../components/WaitlistDialog.astro';
 import ContactDialog from '../components/ContactDialog.astro';
 import CookieNotice from '../components/CookieNotice.astro';
+import WhatsAppButton from '../components/WhatsAppButton.astro';
 import LemmaNotes from '../components/LemmaNotes.astro';
 import CustomCursor from '../components/CustomCursor.astro';
 import PreviewGate from '../components/PreviewGate.astro';
@@ -185,6 +186,7 @@ const gated = import.meta.env.PUBLIC_PREVIEW_GATE === 'on';
     </main>
     {footer && <Footer />}
     <BackgroundMusic />
+    <WhatsAppButton />
     <NewsletterDialog />
     <WaitlistDialog />
     <ContactDialog />
