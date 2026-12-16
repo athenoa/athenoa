@@ -7,8 +7,8 @@ of the other email landscapes (navy ink on paper, gold for the lights, the sky l
 (athenoa-portal/tools/footer-scenes.py).
 
 Run:  python3 src/assets/illustrations/footer-solstice.py
-Writes footer-solstice.svg here and public/email/solstice-full.png (1600 wide) and solstice-mobile.png (its middle
-800, as a phone shows it), through headless Chrome, with the paper's grain added after.
+Writes footer-solstice.svg here and public/email/solstice-full.png (1600 wide) and solstice-mobile.png (nearly the
+whole width at 800, for phones and small tablets), through headless Chrome, with the paper's grain added after.
 """
 import importlib.util
 import math
@@ -222,4 +222,9 @@ if __name__ == '__main__':
         fh.write(text)
     email = os.path.join(REPO, 'public', 'email')
     full = render(text, os.path.join(email, 'solstice-full.png'))
-    full.crop((400, 0, 1200, H)).save(os.path.join(email, 'solstice-mobile.png'), optimize=True)
+    # a phone or a small tablet: nearly the whole landscape, scaled down, not just its middle (Maria, 16 December 2026:
+    # "it is kinda full also in table and mobile not super cropped and only the deer is visible")
+    from PIL import Image
+    wide = full.convert('RGBA').crop((120, 0, 1480, H))
+    small = wide.resize((800, round(H * 800 / 1360)), Image.Resampling.LANCZOS)
+    small.quantize(96, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE).save(os.path.join(email, 'solstice-mobile.png'), optimize=True)
