@@ -17,6 +17,9 @@ const PLACE: Record<string, { el: string; en: string }> = {
   odusseia: { el: 'στον Κύκλο Σπουδών «Οδύσσεια»', en: 'in the Cycle of Studies “Odyssey”' },
   'eu-zen': { el: 'στον Κύκλο Σπουδών «Εὖ Ζῆν»', en: 'in the Cycle of Studies “Eu Zēn”' },
   membership: { el: 'ως Μέλος της Ακαδημίας', en: 'as a Member of the Academy' },
+  // the Winter Solstice, 20 December 2026, from its own form (/iliostasio/, Maria 16 December 2026)
+  'iliostasio-2026-live': { el: 'στον Εορτασμό του Χειμερινού Ηλιοστασίου (διά ζώσης)', en: 'at the Winter Solstice celebration (in person)' },
+  'iliostasio-2026-zoom': { el: 'στον Εορτασμό του Χειμερινού Ηλιοστασίου (διαδικτυακά, μέσω Zoom)', en: 'at the Winter Solstice celebration (online, on Zoom)' },
 };
 
 // Whoever pays monthly by card is told it is charged by itself (Maria, 14 December 2026, after a student went through
@@ -31,7 +34,9 @@ const MONTHLY_NOTE = {
 // The landscape at the foot of the email: each course its own scene from the student portal, so every email
 // about a course ends the same way (Maria, 29 November 2026); membership and anything else keep Delphi.
 // The pictures are public/email/<name>-full.png and <name>-mobile.png on the site.
-const FOOTER: Record<string, string> = { odusseia: 'odusseia', 'eu-zen': 'eu-zen' };
+const FOOTER: Record<string, string> = {
+  odusseia: 'odusseia', 'eu-zen': 'eu-zen', 'iliostasio-2026-live': 'solstice', 'iliostasio-2026-zoom': 'solstice',
+};
 
 // "Αγαπητή Μαρία," / "Αγαπητέ Γιώργο,", "Αγαπητέ Niko,": the same rule as the dashboard's emails, a copy of its
 // greeting.js (names in Latin letters too, Maria, 10 December 2026)

@@ -473,13 +473,15 @@ const w = words[kind];
         setText(document.querySelector<HTMLElement>('#pay-title'), fields.title);
         setText(document.querySelector<HTMLElement>('.pay__text'), fields.text);
       });
-    // "try again" leads back to the page they registered on (a course, or membership), at its prices
+    // "try again" leads back to the page they registered on (a course, or membership), at its prices; an event's
+    // own form (the Winter Solstice's, /iliostasio/, 16 December 2026) back to that form
     let back = '';
     try {
       back = localStorage.getItem('ath-pay-back') ?? '';
     } catch {}
     const retry = document.querySelector<HTMLAnchorElement>('[data-retry]');
     if (retry && /^\/((en|grc)\/)?(courses\/[a-z0-9-]+|membership)\/$/.test(back)) retry.href = back + '#registration';
+    else if (retry && back === '/iliostasio/') retry.href = back;
     // On the success page a soft rising phrase on the lyre as the card comes up (Maria, 24 November 2026;
     // scripts/audio/success.mjs). Most browsers hold sound back until the visitor presses something, so it
     // often stays silent; Chrome lets it play for someone who has played sound on the site before. Never

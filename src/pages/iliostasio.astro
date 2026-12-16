@@ -1,0 +1,760 @@
+---
+// The Winter Solstice's registration (Maria, 16 December 2026): «Εορτασμός του Χειμερινού Ηλιοστασίου», Sunday
+// 20 December 2026, in person or on Zoom, in one form that replaces the two Google Forms. The prices and the Stripe
+// links are read from the database when the page opens (event_offers, one course for each way of taking part), so
+// they change without a new build; an email that belongs to a Member gets the Members' price by itself
+// (is_member_email). The row goes to registrations as a course's does, then Stripe's embedded checkout opens in
+// place of the form, as in the course popup (RegisterDialog.astro). In the registration popup's paper, as /stoixeia/;
+// not indexed (it has no English twin). Copy PROPOSED, for Maria to check.
+import Base from '../layouts/Base.astro';
+import { site } from '../data/el/site';
+import { coursesPage } from '../data/el/courses';
+import { heart } from '../components/courses/marks';
+
+const r = coursesPage.ui.register;
+const title = 'Εορτασμός του Χειμερινού Ηλιοστασίου';
+const banner = '/email/xeimerino-iliostasio.jpg';
+const bannerAlt =
+  'Χειμερινό Ηλιοστάσιο, 20 Δεκεμβρίου 2026. Μύηση, Φιλοσοφικός Εορτασμός, διά ζώσης και διαδικτυακά. Από το Σκοτάδι στο Φως: η Ηλιακή Πορεία από το Α στο Ω. Ένα ελάφι στο χιόνι, ανάμεσα σε έλατα, κάτω από έναστρο ουρανό.';
+const chooseCourse = 'Επιλέξτε πώς θα συμμετέχετε.';
+---
+
+<Base
+  title={`${title} | ${site.name}`}
+  description="Κυριακή 20 Δεκεμβρίου 2026: η δήλωση συμμετοχής στον Εορτασμό του Χειμερινού Ηλιοστασίου, διά ζώσης ή διαδικτυακά."
+  image={banner}
+  imageAlt={bannerAlt}
+  noindex
+  footer={false}
+>
+  {/* the sheet on the popup's deep-blue backdrop, so it reads as the registration popup */}
+  <div class="il-bg">
+  <section class="il wrap" aria-labelledby="il-title">
+    <div class="il__sheet" data-ilios>
+      <header class="il__head">
+        <img class="il__banner" src={banner} width="1120" height="746" alt={bannerAlt} fetchpriority="high" />
+        <h1 class="il__title t-3" id="il-title">{title}</h1>
+        <p class="il__when">Κυριακή 20 Δεκεμβρίου 2026&nbsp;· Διά ζώσης ή διαδικτυακά, μέσω Zoom</p>
+      </header>
+
+      <noscript>
+        <p class="il__box">
+          Η φόρμα εγγραφής χρειάζεται JavaScript. Για οτιδήποτε:{' '}
+          <a href="mailto:philathenea@athenoa.academy">philathenea@athenoa.academy</a> ή <a href="tel:+306906068444">6906068444</a>.
+        </p>
+      </noscript>
+
+      {/* hidden until the script is here: without it the form could not be sent */}
+      <form class="il__form" data-form hidden>
+        <fieldset class="il__set">
+          <legend class="il__legend">Συμμετοχή</legend>
+          <div class="field il__opts il__opts--pair">
+            <label class="opt">
+              <input type="radio" name="course" value="iliostasio-2026-live" required data-missing={chooseCourse} />
+              <span class="opt__name">Διά ζώσης</span>
+              <span class="opt__note">Οι θέσεις είναι περιορισμένες.</span>
+            </label>
+            <label class="opt">
+              <input type="radio" name="course" value="iliostasio-2026-zoom" required data-missing={chooseCourse} />
+              <span class="opt__name">Διαδικτυακά, μέσω Zoom</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset class="il__set">
+          <legend class="il__legend">{r.detailsLegend}</legend>
+          <div class="il__fields">
+            <div class="field">
+              <label for="il-first">{r.firstName} <span aria-hidden="true">*</span></label>
+              <input id="il-first" name="first_name" autocomplete="given-name" required maxlength="100" data-missing={r.errors.firstName} />
+            </div>
+            <div class="field">
+              <label for="il-last">{r.lastName} <span aria-hidden="true">*</span></label>
+              <input id="il-last" name="last_name" autocomplete="family-name" required maxlength="100" data-missing={r.errors.lastName} />
+            </div>
+            <div class="il__email il__wide">
+              <div class="field">
+                <label for="il-email">{r.email} <span aria-hidden="true">*</span></label>
+                <input
+                  id="il-email"
+                  name="email"
+                  type="email"
+                  pattern="[^@\s]+@[^@\s]+\.[^@\s]+"
+                  autocomplete="email"
+                  inputmode="email"
+                  autocapitalize="off"
+                  spellcheck="false"
+                  required
+                  maxlength="254"
+                  aria-describedby="il-email-note"
+                  data-missing={r.errors.email}
+                  data-mismatch={r.errors.emailInvalid}
+                />
+              </div>
+              <p class="il__small" id="il-email-note">Αν το email σας ανήκει σε Μέλος της Ακαδημίας, η έκπτωση Μελών εφαρμόζεται αυτόματα.</p>
+              <div aria-live="polite">
+                <p class="il__member" data-member hidden>Είστε Μέλος της Ακαδημίας: η έκπτωση Μελών εφαρμόστηκε.</p>
+              </div>
+            </div>
+            <div class="field">
+              <label for="il-phone">{r.phone} <span aria-hidden="true">*</span></label>
+              <input
+                id="il-phone"
+                name="phone"
+                type="tel"
+                autocomplete="tel"
+                inputmode="tel"
+                required
+                minlength="5"
+                maxlength="40"
+                pattern="[0-9+\(\)\s.\-\/]{5,40}"
+                data-missing={r.errors.phone}
+                data-mismatch={r.errors.phoneInvalid}
+              />
+            </div>
+            <div class="field">
+              <label for="il-address">{r.address} <span class="il__optional">({r.optional})</span></label>
+              <input id="il-address" name="address" autocomplete="street-address" maxlength="300" />
+            </div>
+          </div>
+        </fieldset>
+
+        {/* each amount follows the way of taking part chosen, and the Members' price when the email is a Member's */}
+        <fieldset class="il__set">
+          <legend class="il__legend">Δίδακτρα</legend>
+          <div class="il__opts">
+            <label class="opt">
+              <input type="radio" name="tier" value="standard" checked />
+              <span class="opt__name">Κανονικά Δίδακτρα</span>
+              <span class="opt__price"><span data-now></span> <s data-was hidden></s></span>
+            </label>
+            <label class="opt">
+              <input type="radio" name="tier" value="love" />
+              <span class="opt__name">Δίδακτρα Αγάπης<span class="opt__heart" set:html={heart} /></span>
+              <span class="opt__price"><span data-now></span> <s data-was hidden></s></span>
+              <span class="opt__note">
+                Τα Δίδακτρα Αγάπης και Γενναιοδωρίας συμπεριλαμβάνουν τα βασικά δίδακτρα και μια χορηγία για τους
+                συμμαθητές μας που το έχουν ανάγκη. Η γενναιοδωρία σας μάς βοηθά να προσφέρουμε μειωμένα δίδακτρα σε
+                όσους τα χρειάζονται και στηρίζει το έργο της Σχολής μας.
+              </span>
+            </label>
+          </div>
+        </fieldset>
+
+        <div class="field">
+          <label class="il__check">
+            <input type="checkbox" name="terms" required data-missing={r.errors.terms} />
+            <span>
+              Διάβασα και δέχομαι τους <a href="/terms/" target="_blank" rel="noopener">Όρους συμμετοχής</a>{' '}
+              <span aria-hidden="true">*</span>
+            </span>
+          </label>
+        </div>
+
+        {/* Robots fill every field; people never see this one */}
+        <div class="il__trap" aria-hidden="true">
+          <label>Website <input name="website" tabindex="-1" autocomplete="off" /></label>
+        </div>
+
+        <div class="il__actions">
+          <p class="il__box" data-closed hidden>
+            Οι εγγραφές ανοίγουν σύντομα. Για οτιδήποτε:{' '}
+            <a href="mailto:philathenea@athenoa.academy">philathenea@athenoa.academy</a> ή <a href="tel:+306906068444">6906068444</a>.
+          </p>
+          <button class="btn" type="submit" disabled data-submit data-label={r.submitCard} data-sending={r.sending}>
+            {r.submitCard}
+          </button>
+          {/* the course popup's line, without the certificate (an event has none) */}
+          <p class="il__privacy">
+            Τα στοιχεία σας χρησιμοποιούνται για την εγγραφή σας και δεν κοινοποιούνται ποτέ. Θα λαμβάνετε και το
+            ενημερωτικό μας δελτίο· μπορείτε να διαγραφείτε όποτε θέλετε, με τον σύνδεσμο σε κάθε email.
+          </p>
+          <p
+            class="il__box"
+            role="alert"
+            data-failed
+            data-text="Η εγγραφή σας δεν αποθηκεύτηκε αυτή την στιγμή. Δοκιμάστε ξανά, ή γράψτε μας στο philathenea@athenoa.academy ή καλέστε στο 6906068444."
+            data-member="Τα δίδακτρα Μελών ισχύουν μόνο για το email ενός Μέλους."
+            hidden
+          >
+          </p>
+        </div>
+      </form>
+
+      {/* the robots' thank-you: nothing was kept */}
+      <div class="il__done" data-done tabindex="-1" hidden>
+        <p>Ευχαριστούμε!</p>
+      </div>
+
+      {/* Paying by card without leaving the site: Stripe's own checkout, in place of the form */}
+      <div class="il__pay" data-pay hidden></div>
+    </div>
+  </section>
+  </div>
+</Base>
+
+<script>
+  import { addRow, getRows, rpc } from '../lib/forms';
+  import { track } from '../scripts/track';
+  import { clearError } from '../scripts/fields';
+  import { money } from '../components/courses/money';
+
+  type Offer = { course: string; tier: string; label: string; amount: number; members_only: boolean; link: string | null };
+  type Control = HTMLInputElement;
+
+  const eur = (value: number) => money(value, 'el');
+  // An id for the registration, made here so the Stripe payment can carry it back (as RegisterDialog.astro)
+  const newId = (): string => {
+    if (typeof crypto.randomUUID === 'function') return crypto.randomUUID();
+    const b = crypto.getRandomValues(new Uint8Array(16));
+    b[6] = (b[6] & 0x0f) | 0x40;
+    b[8] = (b[8] & 0x3f) | 0x80;
+    const h = [...b].map((x) => x.toString(16).padStart(2, '0')).join('');
+    return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
+  };
+  // The tier's Stripe link with the registration's id, and nothing else, added to it
+  const withReference = (link: string, reference: string) => {
+    const url = new URL(link);
+    url.searchParams.set('client_reference_id', reference);
+    return url.href;
+  };
+
+  // Paying on the page, with Stripe's embedded checkout, as in the course popup (RegisterDialog.astro). The checkout
+  // is made for the registration just kept (supabase/functions/checkout-session), which pays its own tier's link;
+  // any failure falls back to the Payment Link page.
+  const STRIPE_PK = 'pk_live_51T4LXVK3LvruIRhYyUgQMFIL9pngNgNsB09wP6OWx1MMgjSZlNoDqWeCMDYqjQgvLJeFM35e6ghAw0ep2MyzeDPX00R5eKPgnK';
+  const CHECKOUT = 'https://czfcjxzngedjjskybvos.supabase.co/functions/v1/checkout-session';
+  type EmbeddedCheckout = { mount(el: HTMLElement): void; destroy(): void };
+  type StripeJs = { initEmbeddedCheckout(o: { fetchClientSecret: () => Promise<string> }): Promise<EmbeddedCheckout> };
+  let stripeJs: Promise<StripeJs> | null = null;
+  // Stripe asks that its script always come from js.stripe.com, never bundled
+  const loadStripe = () =>
+    (stripeJs ??= new Promise<StripeJs>((resolve, reject) => {
+      const make = () => (window as unknown as { Stripe: (key: string) => StripeJs }).Stripe(STRIPE_PK);
+      if ('Stripe' in window) return resolve(make());
+      const script = document.createElement('script');
+      script.src = 'https://js.stripe.com/v3/';
+      script.onload = () => resolve(make());
+      script.onerror = () => {
+        stripeJs = null;
+        reject(new Error('stripe.js'));
+      };
+      document.head.append(script);
+    }));
+  let checkout: EmbeddedCheckout | null = null;
+
+  // The form's own words for each field, given to the site's field messages (scripts/fields.ts)
+  function check(control: Control) {
+    control.setCustomValidity('');
+    const v = control.validity;
+    const text = v.valueMissing
+      ? control.dataset.missing
+      : v.typeMismatch || v.patternMismatch || v.tooShort
+        ? control.dataset.mismatch
+        : '';
+    if (text) control.setCustomValidity(text);
+  }
+
+  function setup() {
+    const box = document.querySelector<HTMLElement>('[data-ilios]:not([data-ready])');
+    if (!box) return;
+    box.setAttribute('data-ready', '');
+    const form = box.querySelector<HTMLFormElement>('[data-form]')!;
+    const done = box.querySelector<HTMLElement>('[data-done]')!;
+    const payBox = box.querySelector<HTMLElement>('[data-pay]')!;
+    const submit = form.querySelector<HTMLButtonElement>('[data-submit]')!;
+    const closed = form.querySelector<HTMLElement>('[data-closed]')!;
+    const failed = form.querySelector<HTMLElement>('[data-failed]')!;
+    const memberLine = form.querySelector<HTMLElement>('[data-member]')!;
+    const field = (name: string) => form.elements.namedItem(name) as Control;
+    const email = field('email');
+    const courses = [...form.querySelectorAll<HTMLInputElement>('input[name="course"]')].map((input) => input.value);
+    const course = () => form.querySelector<HTMLInputElement>('input[name="course"]:checked')?.value ?? '';
+    const base = () => form.querySelector<HTMLInputElement>('input[name="tier"]:checked')!.value;
+    form.hidden = false;
+
+    // The prices and Stripe links of both courses: undefined while they load, null when they could not be had
+    let offers: Offer[] | null | undefined;
+    const offerOf = (c: string, tier: string) => offers?.find((o) => o.course === c && o.tier === tier);
+    // is_member_email's answers, by address: the Members' prices hold while the address in the field is a Member's
+    const members = new Map<string, boolean>();
+    const key = () => email.value.trim().toLowerCase();
+    const member = () => members.get(key()) === true;
+    const tierOf = (tier: string) => (member() ? `${tier}-member` : tier);
+    // a tier's amount for the course chosen; before a choice, only when both courses ask the same
+    const amountOf = (tier: string) => {
+      const amounts = (course() ? [course()] : courses).map((c) => offerOf(c, tier)?.amount);
+      return amounts.every((a) => a === amounts[0]) ? amounts[0] : undefined;
+    };
+
+    // The amounts, the Members' line and the button follow the choices; with no Stripe link yet, registration waits
+    let sending = false;
+    const update = () => {
+      form.querySelectorAll<HTMLInputElement>('input[name="tier"]').forEach((input) => {
+        const option = input.closest<HTMLElement>('.opt')!;
+        const now = amountOf(tierOf(input.value));
+        const was = member() ? amountOf(input.value) : undefined;
+        option.querySelector('[data-now]')!.textContent = now === undefined ? '' : eur(now);
+        const struck = option.querySelector<HTMLElement>('[data-was]')!;
+        struck.textContent = was === undefined || was === now ? '' : eur(was);
+        struck.hidden = !struck.textContent;
+      });
+      memberLine.hidden = !member();
+      const amount = amountOf(tierOf(base()));
+      const open = !!offers && (course() ? !!offerOf(course(), tierOf(base()))?.link : offers.some((o) => !!o.link));
+      closed.hidden = offers === undefined || open;
+      if (sending) return;
+      submit.disabled = !open;
+      submit.textContent = submit.dataset.label! + (amount === undefined ? '' : ` · ${eur(amount)}`);
+    };
+
+    // Is the address a Member's? Asked quietly, once per address; an answer about an address no longer in the field
+    // changes nothing, since the prices read the answer for the address that is there
+    let timer = 0;
+    const ask = async () => {
+      window.clearTimeout(timer);
+      const address = key();
+      if (!address || !email.validity.valid || members.has(address)) return;
+      try {
+        members.set(address, (await rpc<boolean>('is_member_email', { p_email: address })) === true);
+      } catch {
+        return; // the regular prices stay
+      }
+      update();
+    };
+
+    const controls = [...form.querySelectorAll<Control>('input[data-missing]')];
+    controls.forEach(check);
+    form.addEventListener('input', (event) => {
+      controls.forEach(check);
+      if (event.target === email) {
+        window.clearTimeout(timer);
+        if (email.validity.valid) timer = window.setTimeout(ask, 400);
+      }
+      update();
+    });
+    let opened = false;
+    form.addEventListener('change', (event) => {
+      const target = event.target as HTMLInputElement;
+      controls.forEach(check);
+      // one answer chosen: the group is answered, and none of its choices stays marked
+      if (target.type === 'radio')
+        form.querySelectorAll<HTMLInputElement>(`input[name="${target.name}"]`).forEach((input) => {
+          if (input !== target) clearError(input);
+        });
+      if (target === email) void ask();
+      // the dashboard's «Άνοιξαν την εγγραφή»: the first choice of how to take part
+      if (target.name === 'course' && !opened) {
+        opened = true;
+        track('register_open', { course: target.value });
+      }
+      update();
+    });
+
+    // After a send the browser stops for missing answers: the first of them takes the focus (the site's field
+    // script would pick the fieldset, which also counts as invalid)
+    submit.addEventListener('click', () =>
+      requestAnimationFrame(() => {
+        const first = form.querySelector<HTMLInputElement>('input:invalid');
+        if (first && document.activeElement !== first) first.focus();
+      }),
+    );
+
+    const busy = (on: boolean) => {
+      sending = on;
+      submit.setAttribute('aria-busy', String(on));
+      if (!on) return update();
+      submit.disabled = true;
+      submit.textContent = submit.dataset.sending!;
+    };
+    // Back from Stripe with the browser's back button, the page comes back as it was left
+    window.addEventListener('pageshow', () => busy(false));
+
+    // the checkout for this registration, in place of the form; false when it cannot be had (then: the link)
+    const openCheckout = async (link: string, reference: string, chosen: string) => {
+      try {
+        const res = await fetch(CHECKOUT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ link, reference }),
+        });
+        const { clientSecret } = (await res.json()) as { clientSecret?: string };
+        if (!res.ok || !clientSecret) return false;
+        const stripe = await loadStripe();
+        checkout?.destroy();
+        checkout = await stripe.initEmbeddedCheckout({ fetchClientSecret: async () => clientSecret });
+        form.hidden = true;
+        payBox.hidden = false;
+        checkout.mount(payBox);
+        payBox.scrollIntoView({ block: 'start' });
+        track('checkout_start', { course: chosen });
+        return true;
+      } catch {
+        return false;
+      }
+    };
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      failed.hidden = true;
+      // A robot filled the hidden field: keep nothing, send nowhere, thank it
+      if (field('website').value) {
+        form.hidden = true;
+        done.hidden = false;
+        done.focus();
+        return;
+      }
+      busy(true);
+      // an address typed a moment ago: its answer first, so a Member is not asked the regular price
+      if (!members.has(key())) await ask();
+      const chosen = course();
+      const tier = tierOf(base());
+      const link = offerOf(chosen, tier)?.link;
+      if (!link) return busy(false);
+
+      const reference = newId();
+      const value = (name: string) => field(name).value.trim();
+      const row: Record<string, unknown> = {
+        id: reference,
+        course: chosen,
+        tier,
+        payment: 'full',
+        first_name: value('first_name'),
+        last_name: value('last_name'),
+        email: value('email'),
+        phone: value('phone'),
+        terms_accepted: true,
+        locale: 'el',
+      };
+      if (value('address')) row.address = value('address');
+      try {
+        await addRow('registrations', row);
+      } catch (error) {
+        busy(false);
+        // the database refused a Members' price for this address: the regular prices again, and say why
+        const membersOnly = String((error as Error).message).includes('Μελών');
+        if (membersOnly) {
+          members.set(key(), false);
+          update();
+        }
+        failed.textContent = membersOnly ? failed.dataset.member! : failed.dataset.text!;
+        failed.hidden = false;
+        failed.scrollIntoView({ block: 'nearest' });
+        return;
+      }
+      // the page Stripe sends them back to: in Greek, «Σας ευχαριστούμε, <name>», and "try again" back here
+      try {
+        localStorage.setItem('ath-pay-lang', 'el');
+        localStorage.setItem('ath-pay-name', value('first_name').slice(0, 60));
+        localStorage.setItem('ath-pay-back', location.pathname.replace(/\/?$/, '/'));
+      } catch {}
+      track('register_submit', { course: chosen, tier, payment: 'full', reference });
+      if (await openCheckout(link, reference, chosen)) return busy(false);
+      // the checkout could not be had here: Stripe's own page instead (the dashboard watches how often)
+      track('checkout_fallback', { course: chosen });
+      window.location.assign(withReference(link, reference));
+    });
+
+    update();
+    void ask();
+    getRows<Offer>(`event_offers?course=in.(${courses.join(',')})&select=course,tier,label,amount,members_only,link&order=sort`)
+      .then((rows) => (offers = rows.map((o) => ({ ...o, amount: Number(o.amount) }))))
+      .catch(() => (offers = null))
+      .finally(update);
+  }
+
+  document.addEventListener('astro:page-load', setup);
+  // the script can first arrive with a page change, after that page's astro:page-load
+  setup();
+</script>
+
+<style>
+  :global(body:has(.il-bg)) {
+    display: flex;
+    flex-direction: column;
+    min-height: 100svh;
+  }
+  :global(body:has(.il-bg) > main) {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+  }
+  /* by day ΑΘΕΝΟΑ's deep blue behind the crème sheet; by night the page's own night blue, the sheet drawn with a
+     fine line (as /stoixeia/) */
+  .il-bg {
+    flex: 1 1 auto;
+    background: #071260;
+  }
+  :global(html[data-theme='dark']) .il-bg {
+    background: none;
+  }
+  :global(html[data-theme='dark']) .il__sheet::before {
+    box-shadow: 0 0 0 1.5px var(--line);
+  }
+  .il {
+    display: grid;
+    place-items: center;
+    padding-block: var(--space-l);
+  }
+  /* The registration popup's sheet: rough-cut crème paper, its colour and edge on ::before */
+  .il__sheet {
+    position: relative;
+    isolation: isolate;
+    width: min(100%, 44rem);
+    padding: clamp(1.1rem, 0.4rem + 3.4vw, 2.75rem) clamp(1.1rem, 0.4rem + 3.4vw, 2.75rem) clamp(1.5rem, 1rem + 2vw, 2.5rem);
+    border-radius: 2.2rem 2.8rem 2.4rem 3rem / 2.8rem 2.2rem 3rem 2.4rem;
+    color: var(--ink);
+  }
+  .il__sheet::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background-color: var(--creme);
+    background-image: var(--grain);
+    background-size: 400px 400px;
+    filter: url(#rough);
+  }
+  .il__head {
+    display: grid;
+    gap: 0.6rem;
+    margin-bottom: var(--space-m);
+  }
+  .il__banner {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-bottom: 0.6rem;
+    border-radius: 1.6rem 2rem 1.7rem 2.1rem / 2rem 1.6rem 2.1rem 1.7rem;
+  }
+  .il__title {
+    font-size: calc(clamp(1.9rem, 1.5rem + 1.6vw, 2.8rem) * var(--title-scale));
+    text-wrap: balance;
+  }
+  .il__when {
+    font-weight: 560;
+    color: var(--ink-strong);
+  }
+  .il__form,
+  .il__done {
+    display: grid;
+    gap: var(--space-m);
+  }
+  .il__done:focus {
+    outline: none;
+  }
+
+  /* the course popup's parts (RegisterDialog.astro) */
+  .il__set {
+    display: grid;
+    gap: 0.6rem;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .il__legend {
+    padding: 0;
+    margin-bottom: 0.6rem;
+    font-family: var(--font-title);
+    font-weight: var(--title-weight);
+    font-size: calc(var(--step-1) * (0.55 + 0.45 * var(--title-scale)));
+    letter-spacing: var(--title-tracking);
+    color: var(--ink-strong);
+  }
+  .il__opts {
+    display: grid;
+    gap: 0.5rem;
+  }
+  @media (min-width: 34rem) {
+    .il__opts--pair {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  /* the site's field message under a group of choices spans the row */
+  .il__opts > :global(.field__error) {
+    grid-column: 1 / -1;
+  }
+
+  /* The choices: hand-cut outlines, the chosen one on light blue */
+  .opt {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: baseline;
+    gap: 0.15rem 0.75rem;
+    padding: 0.8rem 1.1rem 0.85rem;
+    border: 1.5px solid var(--line);
+    border-radius: 1.3rem 1.6rem 1.4rem 1.7rem / 1.6rem 1.3rem 1.7rem 1.4rem;
+    cursor: pointer;
+    transition:
+      background-color var(--dur-1),
+      border-color var(--dur-1);
+  }
+  .opt:nth-child(even) {
+    border-radius: 1.6rem 1.3rem 1.7rem 1.4rem / 1.3rem 1.7rem 1.4rem 1.6rem;
+  }
+  /* inside a .field (the group that must be answered) the global label rule would set the choices small */
+  .il .opt {
+    font-size: var(--step-0);
+    font-weight: 400;
+  }
+  .opt:hover {
+    border-color: var(--blue);
+  }
+  .opt:has(input:checked) {
+    border-color: var(--blue);
+    background-color: color-mix(in srgb, var(--blue-light) 55%, transparent);
+  }
+  .opt:has(input:focus-visible) {
+    outline: 2px solid var(--blue);
+    outline-offset: 3px;
+  }
+  /* the global field rule sizes inputs for typing, so the round boxes are set back */
+  .il .opt input {
+    grid-row: 1 / span 2;
+    width: 1.1rem;
+    height: 1.1rem;
+    margin: 0;
+    padding: 0;
+    accent-color: var(--blue);
+    translate: 0 0.1em;
+  }
+  .opt__name {
+    font-weight: 560;
+  }
+  .opt__price,
+  .opt__note {
+    grid-column: 2;
+    font-size: var(--step--1);
+    color: var(--ink-soft);
+  }
+  .opt__price {
+    font-weight: 600;
+    font-variant-numeric: lining-nums;
+  }
+  .opt__price s {
+    margin-left: 0.35em;
+    font-weight: 400;
+  }
+  .opt__note {
+    line-height: 1.5;
+  }
+  .opt__heart {
+    display: inline-block;
+    width: 0.95em;
+    height: 0.95em;
+    margin-left: 0.3em;
+    vertical-align: -0.1em;
+  }
+  .opt__heart :global(svg) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .il__fields {
+    display: grid;
+    gap: 0.9rem 1rem;
+  }
+  @media (min-width: 34rem) {
+    .il__fields {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .il__wide {
+      grid-column: 1 / -1;
+    }
+  }
+  .il__optional {
+    font-weight: 400;
+    color: var(--ink-soft);
+  }
+  .il__email {
+    display: grid;
+    gap: 0.4rem;
+  }
+  .il__small,
+  .il__member {
+    margin-left: 0.35rem;
+    font-size: var(--step--1);
+    line-height: 1.4;
+  }
+  .il__small {
+    color: var(--ink-soft);
+  }
+  /* a Member's email: the line in the site's ink, marked with a small gold pebble */
+  .il__member {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5em;
+    font-weight: 600;
+    color: var(--ink-strong);
+  }
+  .il__member::before {
+    content: '';
+    flex: none;
+    width: 0.6em;
+    height: 0.6em;
+    translate: 0 0.05em;
+    border-radius: 58% 42% 52% 48% / 48% 56% 44% 52%;
+    background: var(--gold);
+  }
+
+  /* The box to tick: the global field rule sizes inputs for typing, so this one is set back */
+  .il .il__check {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: baseline;
+    gap: 0.75rem;
+    font-size: var(--step-0);
+    font-weight: 400;
+    cursor: pointer;
+  }
+  .il .il__check input[type='checkbox'] {
+    width: 1.15rem;
+    height: 1.15rem;
+    margin: 0;
+    padding: 0;
+    accent-color: var(--blue);
+    translate: 0 0.15em;
+  }
+
+  /* Out of sight and out of reach for people; robots still find it */
+  .il__trap {
+    position: absolute;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  .il__actions {
+    display: grid;
+    justify-items: start;
+    gap: 0.75rem;
+  }
+  .il__privacy {
+    max-width: 52ch;
+    font-size: var(--step--1);
+    color: var(--ink-soft);
+  }
+  .il__box {
+    padding: 1rem 1.2rem;
+    border-radius: 1.3rem 1.6rem 1.4rem 1.7rem / 1.6rem 1.3rem 1.7rem 1.4rem;
+    background: color-mix(in srgb, var(--blue-light) 55%, transparent);
+    font-weight: 560;
+  }
+  .il__box a {
+    overflow-wrap: anywhere;
+  }
+
+  /* Stripe's checkout draws itself; it only needs room while it loads */
+  .il__pay {
+    min-height: 28rem;
+    border-radius: 1.6rem;
+    overflow: hidden;
+  }
+  [hidden] {
+    display: none !important;
+  }
+</style>

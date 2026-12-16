@@ -67,14 +67,22 @@ Deno.serve(async (req) => {
   try {
     // the link from Stripe and the registration from the database at the same time
     const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
-    const [link, { data: reg }] = await Promise.all([
+    let [link, { data: reg }] = await Promise.all([
       linkFor(body.link),
-      db.from('registrations').select('email, locale, payment_status, created_at').eq('id', reference).maybeSingle(),
+      db.from('registrations').select('email, locale, payment_status, created_at, course, tier').eq('id', reference).maybeSingle(),
     ]);
-    if (!link) return fail(404, 'unknown link');
     // only for a registration made in the last two hours that still waits for its payment
     if (!reg || reg.payment_status === 'paid' || Date.now() - new Date(reg.created_at).getTime() > 2 * 3600 * 1000)
       return fail(404, 'no such registration');
+    // An event's registration (public.event_offers, the Winter Solstice's form, Maria 16 December 2026) pays its own
+    // tier's link, whatever link the page sent: the database checked the tier (a Members' price only for a Member's
+    // email), so the price follows it
+    const { data: offer } = await db.from('event_offers').select('link').eq('course', reg.course).eq('tier', reg.tier).maybeSingle();
+    if (offer) {
+      if (!offer.link) return fail(409, 'not open');
+      if (offer.link !== body.link) link = await linkFor(offer.link);
+    }
+    if (!link) return fail(404, 'unknown link');
 
     const lang = reg.locale === 'en' ? 'en' : 'el';
     const form: Record<string, string> = {

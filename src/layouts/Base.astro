@@ -60,7 +60,7 @@ const gated = import.meta.env.PUBLIC_PREVIEW_GATE === 'on';
           (function () {
             try {
               if (navigator.webdriver || /bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent)) return;
-              if (/^\/(lab|nostos|font-test)(\/|$)/.test(location.pathname)) return;
+              if (/^\/(lab|nostos|font-test|iliostasio|stoixeia)(\/|$)/.test(location.pathname)) return;
               var chosen = '';
               try {
                 chosen = localStorage.getItem('athenoa-lang') || '';
