@@ -6,6 +6,9 @@
 // { clientSecret } for Stripe.js, or an error, on which the site falls back to the Payment Link page itself.
 // «How did you find us?» is not asked again: the form has asked it. Needs STRIPE_SECRET_KEY (Checkout
 // Sessions: Write, Payment Links: Read, Prices: Read, Customers: Write).
+// An event's registration (public.event_offers, the Winter Solstice's Zoom) needs no Payment Link: its checkout is
+// made here from the database's own price and name (Maria, 16 December 2026: "we cant programmatically create those
+// stripe checkout pages?"), so a price changes in the database alone. POST { reference } is then enough.
 import { createClient } from 'npm:@supabase/supabase-js@2.45.4';
 import { stripe } from '../_shared/installments.ts';
 
@@ -62,41 +65,47 @@ Deno.serve(async (req) => {
     return fail(400, 'bad request');
   }
   const reference = String(body.reference ?? '');
-  if (!/^[0-9a-f-]{36}$/i.test(reference) || typeof body.link !== 'string') return fail(400, 'bad request');
+  if (!/^[0-9a-f-]{36}$/i.test(reference) || (body.link !== undefined && typeof body.link !== 'string'))
+    return fail(400, 'bad request');
 
   try {
     // the link from Stripe and the registration from the database at the same time
     const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
-    let [link, { data: reg }] = await Promise.all([
-      linkFor(body.link),
+    const [link, { data: reg }] = await Promise.all([
+      body.link ? linkFor(body.link) : undefined,
       db.from('registrations').select('email, locale, payment_status, created_at, course, tier').eq('id', reference).maybeSingle(),
     ]);
     // only for a registration made in the last two hours that still waits for its payment
     if (!reg || reg.payment_status === 'paid' || Date.now() - new Date(reg.created_at).getTime() > 2 * 3600 * 1000)
       return fail(404, 'no such registration');
-    // An event's registration (public.event_offers, the Winter Solstice's form, Maria 16 December 2026) pays its own
-    // tier's link, whatever link the page sent: the database checked the tier (a Members' price only for a Member's
-    // email), so the price follows it
-    const { data: offer } = await db.from('event_offers').select('link').eq('course', reg.course).eq('tier', reg.tier).maybeSingle();
-    if (offer) {
-      if (!offer.link) return fail(409, 'not open');
-      if (offer.link !== body.link) link = await linkFor(offer.link);
-    }
-    if (!link) return fail(404, 'unknown link');
+    // An event's registration pays its own tier's price, whatever the page sent: the database checked the tier (a
+    // Members' price only for a Member's email), and the payment opens only once the prices are confirmed (on_sale)
+    const { data: offer } = await db
+      .from('event_offers')
+      .select('amount, label, on_sale')
+      .eq('course', reg.course)
+      .eq('tier', reg.tier)
+      .maybeSingle();
+    if (offer && (!offer.on_sale || !(Number(offer.amount) > 0))) return fail(409, 'not open');
+    if (!offer && !link) return fail(404, 'unknown link');
+    // the event's name on the receipt and invoice, «Εορτασμός του Χειμερινού Ηλιοστασίου · Zoom · Δίδακτρα Αγάπης»
+    const event = offer
+      ? (await db.from('event_calendar').select('title').eq('course', reg.course).maybeSingle()).data?.title ?? reg.course
+      : '';
+    const sale = offer
+      ? { recurring: false, promo: false, invoice: true }
+      : { recurring: link!.recurring, promo: link!.promo, invoice: link!.invoice };
 
     const lang = reg.locale === 'en' ? 'en' : 'el';
     const form: Record<string, string> = {
       ui_mode: 'embedded',
-      mode: link.recurring ? 'subscription' : 'payment',
-      'line_items[0][price]': link.price,
-      'line_items[0][quantity]': String(link.quantity),
+      mode: sale.recurring ? 'subscription' : 'payment',
+      'line_items[0][quantity]': '1',
       client_reference_id: reference,
       return_url: `${SITE}${lang === 'en' ? '/en' : ''}/payment/success/?session_id={CHECKOUT_SESSION_ID}`,
       locale: lang,
       'automatic_tax[enabled]': 'true',
       billing_address_collection: 'auto',
-      // which link it stands for, so the team's records still tell the course and tier (stripe-webhook, dashboard)
-      'metadata[payment_link]': link.id,
       // in the popup's own colours (Maria, 1 December 2026): the crème paper, ATHENOA's blue button, rounded
       // corners, and the serif among Stripe's fonts that has Greek letters
       'branding_settings[background_color]': '#f7edd4',
@@ -104,13 +113,27 @@ Deno.serve(async (req) => {
       'branding_settings[border_style]': 'rounded',
       'branding_settings[font_family]': 'noto_serif',
     };
+    if (offer) {
+      // tax included in the price, as the course links have it (Stripe, 16 December 2026)
+      form['line_items[0][price_data][currency]'] = 'eur';
+      form['line_items[0][price_data][unit_amount]'] = String(Math.round(Number(offer.amount) * 100));
+      form['line_items[0][price_data][tax_behavior]'] = 'inclusive';
+      form['line_items[0][price_data][product_data][name]'] = `${event} · ${offer.label}`;
+      form['metadata[course]'] = reg.course;
+      form['metadata[tier]'] = reg.tier;
+    } else {
+      form['line_items[0][price]'] = link!.price;
+      form['line_items[0][quantity]'] = String(link!.quantity);
+      // which link it stands for, so the team's records still tell the course and tier (stripe-webhook, dashboard)
+      form['metadata[payment_link]'] = link!.id;
+    }
     if (reg.email) form.customer_email = reg.email;
-    if (link.promo) form.allow_promotion_codes = 'true';
-    if (link.recurring) form['subscription_data[metadata][payment_link]'] = link.id;
+    if (sale.promo) form.allow_promotion_codes = 'true';
+    if (sale.recurring) form['subscription_data[metadata][payment_link]'] = link!.id;
     else {
       form.customer_creation = 'if_required';
       form.submit_type = 'book';
-      if (link.invoice) form['invoice_creation[enabled]'] = 'true';
+      if (sale.invoice) form['invoice_creation[enabled]'] = 'true';
     }
     const session = await stripe('/checkout/sessions', { method: 'POST', form });
     return Response.json({ clientSecret: session.client_secret }, { headers });

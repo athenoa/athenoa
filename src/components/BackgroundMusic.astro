@@ -96,6 +96,13 @@ const { ui } = content(getLocale(Astro.url));
     root.dataset.ready = 'true';
     const audio = root.querySelector<HTMLAudioElement>('[data-music-audio]')!;
     const button = root.querySelector<HTMLButtonElement>('[data-music-toggle]')!;
+    // A page may bring its own piece in place of the site's, named by an element's data-music-track (the Winter
+    // Solstice's form, Maria 16 December 2026: "do not include the music please, or find some alternative ambient
+    // beautiful mellow ethereal calm sounds from epidemic"). The button, the first press and the easing in stay as
+    // they are; the site's piece comes back on the next page.
+    const DEFAULT = audio.getAttribute('src')!;
+    const trackOf = () => document.querySelector<HTMLElement>('[data-music-track]')?.dataset.musicTrack ?? DEFAULT;
+    if (trackOf() !== DEFAULT) audio.src = trackOf();
 
     let wanted = true;
     try {
@@ -117,11 +124,11 @@ const { ui } = content(getLocale(Astro.url));
     // Pick up where the last page left off
     try {
       const at = Number(sessionStorage.getItem(AT));
-      if (at > 0) audio.currentTime = at;
+      if (at > 0 && audio.getAttribute('src') === DEFAULT) audio.currentTime = at;
     } catch {}
     const keepPlace = () => {
       try {
-        sessionStorage.setItem(AT, String(audio.currentTime));
+        if (audio.getAttribute('src') === DEFAULT) sessionStorage.setItem(AT, String(audio.currentTime));
       } catch {}
     };
     window.addEventListener('pagehide', keepPlace);
@@ -256,6 +263,27 @@ const { ui } = content(getLocale(Astro.url));
 
     audio.addEventListener('play', render);
     audio.addEventListener('pause', render);
+    // From page to page the piece follows the page: the one playing fades out, the other eases in (on a timer, which
+    // a tab in the background still runs, so the swap is never left half done)
+    let swap = 0;
+    document.addEventListener('astro:page-load', () => {
+      const want = trackOf();
+      if (audio.getAttribute('src') === want) return;
+      const playing = !audio.paused;
+      cancelAnimationFrame(ramp);
+      window.clearInterval(swap);
+      const from = audio.volume;
+      const began = performance.now();
+      swap = window.setInterval(() => {
+        const progress = playing ? Math.min(1, (performance.now() - began) / 500) : 1;
+        audio.volume = from * (1 - progress);
+        if (progress < 1) return;
+        window.clearInterval(swap);
+        audio.pause();
+        audio.src = want;
+        if (playing) start();
+      }, 40);
+    });
     if (wanted) start();
     render();
 
