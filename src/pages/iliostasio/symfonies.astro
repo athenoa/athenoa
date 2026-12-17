@@ -4,7 +4,7 @@
 // agree and then submit and once that is done we send them a final email that their place is secured"). The team's
 // invitation (dashboard, event-terms) links here with a personal token, /iliostasio/symfonies/?t=<token>; agreeing
 // sends the email «Η θέση σας εξασφαλίστηκε» at once. The Συμφωνίες are Athena's PDF itself, as she designed it (Maria,
-// the same day: "instead of rewriting it please it is better to have the pdf there embedded"): its five pages as
+// the same day: "instead of rewriting it please it is better to have the pdf there embedded"): its pages as
 // pictures, since a PDF in a frame shows on few phones (Android offers a download, the iPhone often only the first
 // page), and the PDF one tap away. Not in any menu, the sitemap or search engines; the night look of the booking form.
 import Base from '../../layouts/Base.astro';
@@ -19,7 +19,9 @@ const pages = [
   'Κανόνες Λειτουργίας, Συμφωνίες Ευρυθμίας: α έως ε.',
   'Συμφωνίες Ευρυθμίας: στ και ζ.',
   'Συμφωνίες Ευρυθμίας: η και θ.',
-  'Συμφωνίες Ευρυθμίας: ι έως λ, και ο σκοπός τους.',
+  // the second edition (Maria, 17 December 2026: "please replace the old pdf with this one"): μ, no perfumes, added
+  'Συμφωνίες Ευρυθμίας: ι έως μ.',
+  'Ο σκοπός των Συμφωνιών Ευρυθμίας.',
 ].map((alt, i) => ({ src: `/docs/iliostasio/symfonies-${i + 1}.webp`, alt: `Σελίδα ${i + 1}. ${alt}` }));
 ---
 
