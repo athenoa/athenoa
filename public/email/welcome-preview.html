@@ -57,6 +57,16 @@
     .pad { padding-left: 16px !important; padding-right: 16px !important; }
   }
 </style>
+<style>
+  /* iPhone only: the text a little larger (Maria, 17 December 2026: "on iphone the body text is too small ... can we do
+     it without doing the same in android?"). Only Apple's WebKit knows -webkit-touch-callout, so Android, Gmail and
+     Outlook skip this; in its own <style>, so a client that drops @supports keeps everything else */
+  @supports (-webkit-touch-callout: none) {
+    @media (max-width: 620px) {
+      .body { font-size: 17px !important; line-height: 1.55 !important; }
+    }
+  }
+</style>
 </head>
 <body style="margin:0;padding:0;background-color:#0b1c8c;">
 <!-- preheader: the line inboxes show after the subject -->
