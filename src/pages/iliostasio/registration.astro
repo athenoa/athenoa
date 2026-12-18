@@ -1,20 +1,28 @@
 ---
-// The Winter Solstice invitee's one page, where the place is secured (Maria, 18 December 2026: "add the payment form
+// The Winter Solstice invitee's one page, where the place is secured, at /iliostasio/registration/ (Maria, 18 December
+// 2026: "the url should be /registration"; "add the payment form
 // so that they are done together. where they put their email and then we retrieve their information they gave us, we
 // allow them to edit everything, then we show the terms and make them agree and then click pay and we open stripe
 // popup ... both in person and zoom people need to agree to those pdf terms"). The team's invitation (dashboard,
-// event-terms) links here with a personal token, /iliostasio/symfonies/?t=<token>. One sheet, revealed step by step:
+// event-terms) links here with a personal token, /iliostasio/registration/?t=<token>, one invitation and one link for
+// both formats ("there should be only one link and not in person vs zoom ... the person will pick again there in
+// person vs zoom in the form"). It opens with their name («Αγαπητή Μαρία,»: "if we can start with agapite ... as the
+// name"). One sheet, revealed step by step:
 //   1. the email they declared their interest with: event-terms checks it against the token and answers with what
-//      they told us, how they take part (in person or Zoom), whether they are a Member, the prices that apply to them
+//      they told us, how they declared they would take part, whether they are a Member, both formats' prices for them
 //      and whether payment is open;
-//   2. their details, all of them to correct; the tuition (the regular price, the Members' own for a Member, and
-//      Δίδακτρα Αγάπης to tick); Athena's Συμφωνίες Ευρυθμίας and the box to agree to them, in person and Zoom alike;
+//   2. their details, all of them to correct; in person or Zoom, chosen again; the tuition (the regular price, the
+//      Members' own for a Member, and Δίδακτρα Αγάπης to tick); the Συμφωνίες Ευρυθμίας of the format chosen and the
+//      box to agree to them;
 //   3. «Πληρωμή»: event-terms keeps the details and the agreement and answers with the registration, checkout-session
 //      makes its Stripe checkout, and that checkout opens in a popup here; once paid, a thank-you in place of the sheet.
-// The Συμφωνίες are Athena's PDF itself, as she designed it (Maria, 16 December 2026: "instead of rewriting it please
-// it is better to have the pdf there embedded"): its pages as pictures, since a PDF in a frame shows on few phones
-// (Android offers a download, the iPhone often only the first page), and the PDF one tap away. Not in any menu, the
-// sitemap or search engines; the night look of the booking form.
+// The Συμφωνίες are the school's PDFs themselves (Maria, 16 December 2026: "instead of rewriting it please it is better
+// to have the pdf there embedded"), one for in person (Athena's) and one for Zoom ("these are the rules for the zoom
+// people that they need to agree"), read live from the media bucket ("the pdf should load dynamically"): a new edition
+// is one upload of the same name, no deploy. PDF.js (public/vendor/pdfjs, Apache-2.0) draws their pages here, since a
+// PDF in a frame shows on few phones (Android offers a download, the iPhone often only the first page), with each
+// page's text for screen readers, and the PDF one tap away. Not in any menu, the sitemap or search engines; the night
+// look of the booking form.
 import Base from '../../layouts/Base.astro';
 import { site } from '../../data/el/site';
 import { coursesPage } from '../../data/el/courses';
@@ -27,17 +35,9 @@ const CHECKOUT = 'https://czfcjxzngedjjskybvos.supabase.co/functions/v1/checkout
 const wrongLink = 'Ο σύνδεσμος δεν ισχύει. Γράψτε μας στο philathenea@athenoa.academy ή καλέστε στο 6906068444.';
 // the booking form's words for its own terms (r.errors.terms), said of the Συμφωνίες. PROPOSED, for Maria to check
 const agreeMissing = 'Για να συνεχίσετε, διαβάστε και αποδεχτείτε τις Συμφωνίες Ευρυθμίας.';
-const PDF = '/docs/iliostasio/symfonies-eurythmias.pdf';
-// the PDF's pages, 1241 × 1755 (150 dpi), and what each holds for those who cannot see them
-const pages = [
-  'Εορτασμός Χειμερινού Ηλιοστασίου, 20 Δεκεμβρίου 2026. Συμφωνίες Ευρυθμίας για Ανάδυση Ψυχικής Αρμονίας.',
-  'Κανόνες Λειτουργίας, Συμφωνίες Ευρυθμίας: α έως ε.',
-  'Συμφωνίες Ευρυθμίας: στ και ζ.',
-  'Συμφωνίες Ευρυθμίας: η και θ.',
-  // the second edition (Maria, 17 December 2026: "please replace the old pdf with this one"): μ, no perfumes, added
-  'Συμφωνίες Ευρυθμίας: ι έως μ.',
-  'Ο σκοπός των Συμφωνιών Ευρυθμίας.',
-].map((alt, i) => ({ src: `/docs/iliostasio/symfonies-${i + 1}.webp`, alt: `Σελίδα ${i + 1}. ${alt}` }));
+// each format's Συμφωνίες (media bucket; replaced by uploading a file of the same name)
+const MEDIA = 'https://czfcjxzngedjjskybvos.supabase.co/storage/v1/object/public/media';
+const PDF = { live: `${MEDIA}/symfonies-live.pdf`, zoom: `${MEDIA}/symfonies-zoom.pdf` };
 // the review in the dev preview (?t=demo) has its own stand-in for Stripe; the built site never carries it
 const dev = import.meta.env.DEV;
 ---
@@ -45,21 +45,27 @@ const dev = import.meta.env.DEV;
 <Base title={`Συμφωνίες Ευρυθμίας | ${site.name}`} description={site.name} noindex footer={false} fixedTheme="dark">
   <div class="sy-bg" data-music-track="/audio/iliostasio-plegaria.mp3">
   <section class="sy wrap" aria-labelledby="sy-title">
-    <div class="sy__sheet" data-sy data-fn={FUNCTION} data-checkout={CHECKOUT} data-wrong={wrongLink}>
+    <div
+      class="sy__sheet"
+      data-sy
+      data-fn={FUNCTION}
+      data-checkout={CHECKOUT}
+      data-wrong={wrongLink}
+      data-pdf-live={PDF.live}
+      data-pdf-zoom={PDF.zoom}
+    >
+      {/* Maria's words, 18 December 2026; the greeting from event-terms, with their name */}
       <header class="sy__head" data-intro>
         <h1 class="visually-hidden" id="sy-title">Εορτασμός του Χειμερινού Ηλιοστασίου</h1>
-        <p class="sy__intro">
-          Σας προσκαλούμε στον Εορτασμό του Χειμερινού Ηλιοστασίου, την Κυριακή 20 Δεκεμβρίου. Για να εξασφαλίσετε τη θέση
-          σας, γράψτε το email σας, ελέγξτε τα στοιχεία σας, διαβάστε και αποδεχτείτε τις Συμφωνίες Ευρυθμίας και
-          ολοκληρώστε την πληρωμή.
-        </p>
+        <p class="sy__greet" data-greeting hidden></p>
+        <p class="sy__intro">Σας προσκαλούμε στον Εορτασμό του Χειμερινού Ηλιοστασίου, την Κυριακή 20 Δεκεμβρίου.</p>
       </header>
 
       <p class="sy__note" data-loading>Ένα λεπτό…</p>
 
       {/* 1. The email of their δήλωση ενδιαφέροντος: by it event-terms finds what they told us */}
       <form class="sy__step" data-step hidden>
-        <h2 class="sy__title">Το email σας</h2>
+        <p class="sy__lead">Γράψτε το email σας για να συνεχίσετε.</p>
         <div class="field">
           <label for="sy-check">{r.email} <span aria-hidden="true">*</span></label>
           <input
@@ -136,8 +142,22 @@ const dev = import.meta.env.DEV;
               <input id="sy-city" name="city" autocomplete="address-level2" maxlength="100" />
             </div>
           </div>
-          {/* how they take part is the team's to change, not theirs */}
-          <p class="sy__format">Συμμετοχή: <span data-format></span></p>
+          {/* in person or Zoom, chosen again here, with each one's price for them */}
+          <fieldset class="sy__choice">
+            <legend class="sy__label">Συμμετοχή <span aria-hidden="true">*</span></legend>
+            <div class="sy__choices">
+              <label class="opt opt--format">
+                <input type="radio" name="format" value="live" required data-missing="Επιλέξτε πώς θα συμμετάσχετε." />
+                <span class="opt__name">Διά ζώσης</span>
+                <span class="opt__price" data-price="live"></span>
+              </label>
+              <label class="opt opt--format">
+                <input type="radio" name="format" value="zoom" />
+                <span class="opt__name">Διαδικτυακά, μέσω Zoom</span>
+                <span class="opt__price" data-price="zoom"></span>
+              </label>
+            </div>
+          </fieldset>
         </section>
 
         <section class="sy__part" aria-labelledby="sy-fee">
@@ -164,12 +184,13 @@ const dev = import.meta.env.DEV;
 
         <section class="sy__part" aria-labelledby="sy-terms">
           <h2 class="sy__title" id="sy-terms">Συμφωνίες Ευρυθμίας</h2>
-          <div class="sy__pages">
-            {pages.map((page) => (
-              <img class="sy__page" src={page.src} width="1241" height="1755" alt={page.alt} loading="lazy" decoding="async" />
-            ))}
+          {/* drawn from the PDF of the format chosen; while it loads, and if it cannot, the PDF itself is the link below.
+              The failure line is PROPOSED, for Maria to check */}
+          <div class="sy__pages" data-pages aria-live="polite">
+            <p class="sy__note" data-pages-wait>Οι Συμφωνίες φορτώνουν…</p>
           </div>
-          <p class="sy__pdf"><a href={PDF} target="_blank" rel="noopener">Άνοιγμα των Συμφωνιών σε PDF</a></p>
+          <p class="sy__note" data-pages-failed hidden>Οι Συμφωνίες δεν άνοιξαν εδώ. Διαβάστε τις στο PDF, στον σύνδεσμο παρακάτω.</p>
+          <p class="sy__pdf"><a href={PDF.live} target="_blank" rel="noopener" data-pdf-link>Άνοιγμα των Συμφωνιών σε PDF</a></p>
           <div class="field">
             <label class="sy__check">
               <input type="checkbox" name="agree" required data-missing={agreeMissing} />
@@ -220,17 +241,11 @@ const dev = import.meta.env.DEV;
   type Control = HTMLInputElement;
   type Format = 'live' | 'zoom';
   type Person = { first_name: string; last_name: string; email: string; phone: string; city: string };
-  // event-terms' answer to the email: the prices are already the Members' for a Member
-  type Invite = {
-    person: Person;
-    format: Format;
-    member: boolean;
-    prices: { standard: number; love: number };
-    // what a Member saves on the regular price (0 for everyone else)
-    saved: number;
-    open: boolean;
-    paid: boolean;
-  };
+  // one format's tuition for them: the prices are already the Members' for a Member, saved what a Member saves on the
+  // regular price (0 for everyone else)
+  type Offer = { prices: { standard: number; love: number }; saved: number; open: boolean };
+  // event-terms' answer to the email: format is the one they declared, to start the choice with
+  type Invite = { person: Person; format: Format; member: boolean; formats: Record<Format, Offer>; paid: boolean };
 
   // Stripe's embedded checkout, loaded as RegisterDialog.astro loads it. The checkout is made with
   // redirect_on_completion never, so Stripe stays here and calls onComplete once paid.
@@ -283,6 +298,9 @@ const dev = import.meta.env.DEV;
   const dialog = document.querySelector<HTMLDialogElement>('[data-dialog]')!;
   const stripeBox = dialog.querySelector<HTMLElement>('[data-stripe]')!;
   const field = (name: string) => form.elements.namedItem(name) as Control;
+  const formats = [...form.querySelectorAll<HTMLInputElement>('input[name="format"]')];
+  // the format chosen now (the one they declared, until they choose the other)
+  const chosen = (): Format => (formats.find((f) => f.checked)?.value as Format) ?? invite?.format ?? 'live';
 
   const params = new URLSearchParams(location.search);
   const token = params.get('t') ?? '';
@@ -343,13 +361,80 @@ const dev = import.meta.env.DEV;
     done.hidden = false;
   }
 
-  // The pay button names the amount, Δίδακτρα Αγάπης or not; while payments are not open it says so and waits
+  // The tuition of the format chosen, and the pay button naming the amount, Δίδακτρα Αγάπης or not; while payments
+  // are not open it says so and waits
   function update() {
     if (!invite || sending) return;
-    pay.disabled = !invite.open;
-    pay.textContent = invite.open
-      ? `Πληρωμή ${eur(love.checked ? invite.prices.love : invite.prices.standard)}`
+    const offer = invite.formats[chosen()];
+    form.querySelector('[data-fee]')!.textContent = eur(offer.prices.standard);
+    form.querySelector('[data-saved]')!.textContent = eur(offer.saved ?? 0);
+    form.querySelector<HTMLElement>('[data-member]')!.hidden = !invite.member || !(offer.saved > 0);
+    form.querySelector('[data-plus]')!.textContent = `+${eur(offer.prices.love - offer.prices.standard)}`;
+    pay.disabled = !offer.open;
+    pay.textContent = offer.open
+      ? `Πληρωμή ${eur(love.checked ? offer.prices.love : offer.prices.standard)}`
       : 'Οι πληρωμές ανοίγουν σύντομα';
+  }
+
+  // The Συμφωνίες of the format chosen, drawn page by page from its PDF (PDF.js, loaded only now); a page's text goes
+  // with it for screen readers. Choosing the other format draws the other PDF.
+  type PdfJs = {
+    GlobalWorkerOptions: { workerSrc: string };
+    getDocument(o: { url: string; isEvalSupported: boolean }): { promise: Promise<PdfDoc> };
+  };
+  type PdfPage = {
+    getViewport(o: { scale: number }): { width: number; height: number };
+    render(o: { canvasContext: CanvasRenderingContext2D; viewport: unknown }): { promise: Promise<void> };
+    getTextContent(): Promise<{ items: { str?: string }[] }>;
+  };
+  type PdfDoc = { numPages: number; getPage(n: number): Promise<PdfPage> };
+  let pdfjs: Promise<PdfJs> | null = null;
+  const pages = form.querySelector<HTMLElement>('[data-pages]')!;
+  const pagesFailed = form.querySelector<HTMLElement>('[data-pages-failed]')!;
+  let drawn: Format | null = null;
+  async function drawTerms(format: Format) {
+    if (drawn === format) return;
+    drawn = format;
+    const url = box.dataset[format === 'zoom' ? 'pdfZoom' : 'pdfLive']!;
+    form.querySelector<HTMLAnchorElement>('[data-pdf-link]')!.href = url;
+    pagesFailed.hidden = true;
+    pages.replaceChildren(Object.assign(document.createElement('p'), { className: 'sy__note', textContent: 'Οι Συμφωνίες φορτώνουν…' }));
+    try {
+      // from public/ as it is, never bundled: the address is made here so the bundler leaves it alone
+      const vendor = new URL('/vendor/pdfjs/', location.href).href;
+      pdfjs ??= import(/* @vite-ignore */ `${vendor}pdf.min.mjs`).then((m: PdfJs) => {
+        m.GlobalWorkerOptions.workerSrc = `${vendor}pdf.worker.min.mjs`;
+        return m;
+      });
+      const doc = await (await pdfjs).getDocument({ url, isEvalSupported: false }).promise;
+      if (drawn !== format) return;
+      // sharp on the screen it is on: the sheet's width, at the screen's own density (up to 2)
+      const width = Math.max(pages.clientWidth, 300) * Math.min(window.devicePixelRatio || 1, 2);
+      pages.replaceChildren();
+      for (let n = 1; n <= doc.numPages; n++) {
+        const page = await doc.getPage(n);
+        if (drawn !== format) return;
+        const viewport = page.getViewport({ scale: width / page.getViewport({ scale: 1 }).width });
+        const figure = document.createElement('figure');
+        figure.className = 'sy__page';
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.floor(viewport.width);
+        canvas.height = Math.floor(viewport.height);
+        canvas.setAttribute('aria-hidden', 'true');
+        const text = document.createElement('figcaption');
+        text.className = 'visually-hidden';
+        figure.append(canvas, text);
+        pages.append(figure);
+        await page.render({ canvasContext: canvas.getContext('2d')!, viewport }).promise;
+        const content = await page.getTextContent();
+        text.textContent = `Σελίδα ${n} από ${doc.numPages}. ${content.items.map((i) => i.str ?? '').join(' ').replace(/\s+/g, ' ').trim()}`;
+      }
+    } catch {
+      if (drawn !== format) return;
+      drawn = null;
+      pages.replaceChildren();
+      pagesFailed.hidden = false;
+    }
   }
 
   // The second step, filled with what they told us
@@ -361,30 +446,33 @@ const dev = import.meta.env.DEV;
     field('email').value = p.email ?? '';
     field('phone').value = p.phone ?? '';
     field('city').value = p.city ?? '';
-    form.querySelector('[data-format]')!.textContent = data.format === 'zoom' ? 'διαδικτυακά, μέσω Zoom' : 'διά ζώσης';
+    for (const f of formats) {
+      f.checked = f.value === data.format;
+      form.querySelector(`[data-price="${f.value}"]`)!.textContent = eur(data.formats[f.value as Format].prices.standard);
+    }
     form.querySelector('[data-fee-name]')!.textContent = data.member ? 'Κανονικά Δίδακτρα Μελών' : 'Κανονικά Δίδακτρα';
-    form.querySelector('[data-fee]')!.textContent = eur(data.prices.standard);
-    form.querySelector('[data-saved]')!.textContent = eur(data.saved ?? 0);
-    form.querySelector<HTMLElement>('[data-member]')!.hidden = !data.member || !(data.saved > 0);
-    form.querySelector('[data-plus]')!.textContent = `+${eur(data.prices.love - data.prices.standard)}`;
     form.querySelectorAll<Control>('input[data-missing]').forEach(check);
     update();
     step.hidden = true;
     form.hidden = false;
     form.querySelector<HTMLElement>('[data-details]')!.focus();
+    drawTerms(chosen());
   }
 
   // the dev preview's stand-in for event-terms
   const demoInvite = (email: string): Invite => {
     const member = params.get('m') === '1';
-    return {
-      person: { first_name: 'Ελένη', last_name: 'Παπαδοπούλου', email, phone: '6912345678', city: 'Αθήνα' },
-      format: params.get('f') === 'zoom' ? 'zoom' : 'live',
-      member,
-      // the prices of 18 December 2026 (Maria): in person €60, Members €50; Zoom €50, Members €40; Δίδακτρα Αγάπης +€10
-      prices: { standard: (params.get('f') === 'zoom' ? 50 : 60) - (member ? 10 : 0), love: (params.get('f') === 'zoom' ? 60 : 70) - (member ? 10 : 0) },
+    // the prices of 18 December 2026 (Maria): in person €60, Members €50; Zoom €50, Members €40; Δίδακτρα Αγάπης +€10
+    const offer = (regular: number): Offer => ({
+      prices: { standard: regular - (member ? 10 : 0), love: regular + 10 - (member ? 10 : 0) },
       saved: member ? 10 : 0,
       open: true,
+    });
+    return {
+      person: { first_name: 'Ελένη', last_name: 'Παπαδοπούλου', email, phone: '6912345678', city: 'Αθήνα' },
+      format: 'live',
+      member,
+      formats: { live: offer(60), zoom: offer(50) },
       paid: false,
     };
   };
@@ -392,7 +480,7 @@ const dev = import.meta.env.DEV;
   // Paid: the popup goes, the thank-you takes the sheet's place
   function paid() {
     dialog.close();
-    finish(DONE[invite?.format ?? 'live'], true);
+    finish(DONE[chosen()], true);
     done.focus();
   }
 
@@ -405,6 +493,10 @@ const dev = import.meta.env.DEV;
     const target = event.target as Control;
     if (target.dataset.missing !== undefined) check(target);
     if (target === love) update();
+    if (target.name === 'format') {
+      update();
+      drawTerms(chosen());
+    }
   });
 
   step.addEventListener('submit', async (event) => {
@@ -454,7 +546,7 @@ const dev = import.meta.env.DEV;
       };
       let reference: string;
       try {
-        ({ reference } = await post<{ reference: string }>({ email: verified, person, love: love.checked, agree: true }));
+        ({ reference } = await post<{ reference: string }>({ email: verified, person, format: chosen(), love: love.checked, agree: true }));
       } catch (e) {
         say(form, (e as Error).message || NO_CHECKOUT);
         return;
@@ -493,6 +585,13 @@ const dev = import.meta.env.DEV;
     if (done.hidden) pay.focus();
   });
 
+  // «Αγαπητή Μαρία,» above the invitation, when event-terms knows their name
+  function greet(text: unknown) {
+    const line = intro.querySelector<HTMLElement>('[data-greeting]')!;
+    line.textContent = typeof text === 'string' ? text : '';
+    line.hidden = !line.textContent;
+  }
+
   async function load() {
     try {
       if (!demo) {
@@ -501,7 +600,8 @@ const dev = import.meta.env.DEV;
         const data = await res.json();
         if (!res.ok) throw new Error('load');
         if (data.paid) return finish(PAID, true);
-      }
+        greet(data.greeting);
+      } else greet('Αγαπητή Ελένη,');
       loading.hidden = true;
       step.hidden = false;
     } catch {
@@ -613,11 +713,47 @@ const dev = import.meta.env.DEV;
       grid-column: 1 / -1;
     }
   }
-  .sy__format {
+  .sy__greet {
+    margin-bottom: 0.5rem;
+  }
+  .sy__lead {
     font-weight: 560;
   }
-  .sy__format span {
-    color: var(--ink-strong);
+  /* in person or Zoom: the Δίδακτρα Αγάπης box's outline, side by side where there is room */
+  .sy__choice {
+    min-width: 0;
+    margin: 0.4rem 0 0;
+    padding: 0;
+    border: 0;
+  }
+  .sy__label {
+    margin-bottom: 0.5rem;
+    padding: 0;
+    font-size: var(--step--1);
+    font-weight: 560;
+  }
+  .sy__choices {
+    display: grid;
+    gap: 0.75rem;
+  }
+  @media (min-width: 34rem) {
+    .sy__choices {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .opt--format {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+  }
+  .sy .opt--format input {
+    grid-row: auto;
+    translate: none;
+  }
+  .opt__price {
+    font-size: var(--step--1);
+    font-variant-numeric: lining-nums;
+    white-space: nowrap;
+    color: var(--ink-soft);
   }
 
   /* The regular price: a hand-cut outline with the amount at its end */
@@ -719,12 +855,16 @@ const dev = import.meta.env.DEV;
     display: grid;
     gap: 0.9rem;
   }
-  .sy__page {
+  .sy__pages :global(.sy__page) {
+    margin: 0;
+    overflow: hidden;
+    border-radius: 0.6rem;
+    box-shadow: 0 0.4rem 1.4rem rgb(0 0 0 / 0.28);
+  }
+  .sy__pages :global(canvas) {
     display: block;
     width: 100%;
     height: auto;
-    border-radius: 0.6rem;
-    box-shadow: 0 0.4rem 1.4rem rgb(0 0 0 / 0.28);
   }
   .sy__pdf {
     text-align: center;
