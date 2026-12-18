@@ -147,9 +147,8 @@ const dev = import.meta.env.DEV;
             <span class="sy__amount" data-fee></span>
           </p>
           {/* The Members' saving, as the booking form said it (Maria, 16 December 2026: "add the amount of discount to
-              make it feel rewarding"): the regular price less theirs, €35 less €28, the same on Δίδακτρα Αγάπης.
-              event-terms sends only the prices that apply, so the amount is written here */}
-          <p class="sy__member" data-member hidden>Είστε Μέλος της Ακαδημίας: κερδίζετε €7 έκπτωση Μελών.</p>
+              make it feel rewarding"): the regular price less theirs, from event-terms (saved), €10 since 18 December */}
+          <p class="sy__member" data-member hidden><span>Είστε Μέλος της Ακαδημίας: κερδίζετε <span data-saved></span> έκπτωση Μελών.</span></p>
           {/* optional, on top of the regular price: what it adds is the database's (love less standard), a donation of
               €10 since 18 December 2026 (Maria: "a plus 10 euro donation on top") */}
           <label class="opt">
@@ -227,6 +226,8 @@ const dev = import.meta.env.DEV;
     format: Format;
     member: boolean;
     prices: { standard: number; love: number };
+    // what a Member saves on the regular price (0 for everyone else)
+    saved: number;
     open: boolean;
     paid: boolean;
   };
@@ -363,7 +364,8 @@ const dev = import.meta.env.DEV;
     form.querySelector('[data-format]')!.textContent = data.format === 'zoom' ? 'διαδικτυακά, μέσω Zoom' : 'διά ζώσης';
     form.querySelector('[data-fee-name]')!.textContent = data.member ? 'Κανονικά Δίδακτρα Μελών' : 'Κανονικά Δίδακτρα';
     form.querySelector('[data-fee]')!.textContent = eur(data.prices.standard);
-    form.querySelector<HTMLElement>('[data-member]')!.hidden = !data.member;
+    form.querySelector('[data-saved]')!.textContent = eur(data.saved ?? 0);
+    form.querySelector<HTMLElement>('[data-member]')!.hidden = !data.member || !(data.saved > 0);
     form.querySelector('[data-plus]')!.textContent = `+${eur(data.prices.love - data.prices.standard)}`;
     form.querySelectorAll<Control>('input[data-missing]').forEach(check);
     update();
@@ -379,7 +381,9 @@ const dev = import.meta.env.DEV;
       person: { first_name: 'Ελένη', last_name: 'Παπαδοπούλου', email, phone: '6912345678', city: 'Αθήνα' },
       format: params.get('f') === 'zoom' ? 'zoom' : 'live',
       member,
-      prices: member ? { standard: 28, love: 38 } : { standard: 35, love: 45 },
+      // the prices of 18 December 2026 (Maria): in person €60, Members €50; Zoom €50, Members €40; Δίδακτρα Αγάπης +€10
+      prices: { standard: (params.get('f') === 'zoom' ? 50 : 60) - (member ? 10 : 0), love: (params.get('f') === 'zoom' ? 60 : 70) - (member ? 10 : 0) },
+      saved: member ? 10 : 0,
       open: true,
       paid: false,
     };
