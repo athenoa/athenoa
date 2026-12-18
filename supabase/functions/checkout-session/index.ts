@@ -9,6 +9,10 @@
 // An event's registration (public.event_offers, the Winter Solstice's Zoom) needs no Payment Link: its checkout is
 // made here from the database's own price and name (Maria, 16 December 2026: "we cant programmatically create those
 // stripe checkout pages?"), so a price changes in the database alone. POST { reference } is then enough.
+// An invitee of the Winter Solstice pays on the page of the Συμφωνίες Ευρυθμίας (/iliostasio/symfonies/), once agreed
+// (public.event_terms; Maria, 18 December 2026: "then we show the terms and make them agree and then click pay and we
+// open stripe popup"): their statement of interest is older than two hours, so for them the agreement stands in for
+// the two hours; and the popup stays on that page when paid (redirect_on_completion never, the page says thank you).
 import { createClient } from 'npm:@supabase/supabase-js@2.45.4';
 import { stripe } from '../_shared/installments.ts';
 
@@ -75,8 +79,11 @@ Deno.serve(async (req) => {
       body.link ? linkFor(body.link) : undefined,
       db.from('registrations').select('email, locale, payment_status, created_at, course, tier').eq('id', reference).maybeSingle(),
     ]);
-    // only for a registration made in the last two hours that still waits for its payment
-    if (!reg || reg.payment_status === 'paid' || Date.now() - new Date(reg.created_at).getTime() > 2 * 3600 * 1000)
+    // only for a registration made in the last two hours that still waits for its payment, or an invitee who agreed
+    if (!reg || reg.payment_status === 'paid') return fail(404, 'no such registration');
+    const agreed = async () =>
+      !!(await db.from('event_terms').select('agreed_at').eq('registration_id', reference).not('agreed_at', 'is', null).maybeSingle()).data;
+    if (Date.now() - new Date(reg.created_at).getTime() > 2 * 3600 * 1000 && !(await agreed()))
       return fail(404, 'no such registration');
     // An event's registration pays its own tier's price, whatever the page sent: the database checked the tier (a
     // Members' price only for a Member's email), and the payment opens only once the prices are confirmed (on_sale)
@@ -121,6 +128,9 @@ Deno.serve(async (req) => {
       form['line_items[0][price_data][product_data][name]'] = `${event} · ${offer.label}`;
       form['metadata[course]'] = reg.course;
       form['metadata[tier]'] = reg.tier;
+      // the page thanks them itself, in place of the popup
+      delete form.return_url;
+      form.redirect_on_completion = 'never';
     } else {
       form['line_items[0][price]'] = link!.price;
       form['line_items[0][quantity]'] = String(link!.quantity);
