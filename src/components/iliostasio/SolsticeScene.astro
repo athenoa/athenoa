@@ -8,19 +8,21 @@
 // day: "make sure this page is one page and the footer is always visible in the foreground ... the footer should be
 // constantly at the bottom of the screen and the form scrolls behind it"). The page keeps room for it at its end,
 // so the last of the form can always scroll clear of it.
-import scene from '../../assets/illustrations/footer-solstice-night.svg?url';
+import scene from '../../assets/illustrations/footer-solstice-night-wide.svg?url';
 ---
 
 <div class="solstice-scene" aria-hidden="true">
-  <img src={scene} width="1600" height="400" alt="" decoding="async" />
+  <img src={scene} width="4800" height="400" alt="" decoding="async" />
 </div>
 
 <style>
-  /* the whole drawing, its height a quarter of its width as drawn, so the stag's antlers and the sky are never cut
-     (Maria, 18 December 2026: "the deers horns are cut here in desktop please make sure they are not. the sky is also
-     cut sometimes"); on a phone a little taller than that, its sides cut instead */
+  /* never taller than a fifth of the screen (Maria, 18 December 2026: "make the footer much shorter please bc on some
+     laptops the footer is too tall in comparison with the laptop height"), and never cut at the top ("the deers horns
+     are cut here in desktop please make sure they are not"): the drawing is the scene with its wooded edges repeated
+     on both sides, mirrored so every seam meets itself (footer-solstice-night-wide.svg), so a short, wide footer shows
+     more forest instead of less sky; on a phone its sides are cut */
   :global(:root) {
-    --solstice-scene: max(8rem, 25vw);
+    --solstice-scene: min(max(8rem, 25vw), 20vh);
   }
   :global(body:has(.solstice-scene) > main) {
     padding-bottom: var(--solstice-scene);
