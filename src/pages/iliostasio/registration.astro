@@ -67,7 +67,9 @@ const dev = import.meta.env.DEV;
       <form class="sy__step" data-step hidden>
         <p class="sy__lead">Γράψτε το email σας για να συνεχίσετε.</p>
         <div class="field">
-          <label for="sy-check">{r.email} <span aria-hidden="true">*</span></label>
+          {/* the line above says it (Maria, 18 December 2026: "remove" the label and the help under the box); the
+              label kept for screen readers */}
+          <label class="visually-hidden" for="sy-check">{r.email}</label>
           <input
             id="sy-check"
             name="email"
@@ -79,11 +81,9 @@ const dev = import.meta.env.DEV;
             spellcheck="false"
             required
             maxlength="254"
-            aria-describedby="sy-check-help"
             data-missing={r.errors.email}
             data-mismatch={r.errors.emailInvalid}
           />
-          <p class="sy__help" id="sy-check-help">Το email με το οποίο δηλώσατε ενδιαφέρον.</p>
         </div>
         <div class="sy__actions">
           <button class="btn" type="submit" data-submit>Συνέχεια</button>
@@ -690,15 +690,9 @@ const dev = import.meta.env.DEV;
   .sy__title:focus {
     outline: none;
   }
-  .sy__help,
   .sy__optional {
     font-weight: 400;
     color: var(--ink-soft);
-  }
-  .sy__help {
-    margin-left: 0.35rem;
-    font-size: var(--step--1);
-    line-height: 1.4;
   }
 
   .sy__fields {
