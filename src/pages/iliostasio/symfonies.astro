@@ -1,17 +1,32 @@
 ---
-// The Συμφωνίες Ευρυθμίας of the Winter Solstice in person, to agree to before the place is secured (Maria, 16 December
-// 2026: "these should live in a page that we will take them from the email where they can check a box at the bottom to
-// agree and then submit and once that is done we send them a final email that their place is secured"). The team's
-// invitation (dashboard, event-terms) links here with a personal token, /iliostasio/symfonies/?t=<token>; agreeing
-// sends the email «Η θέση σας εξασφαλίστηκε» at once. The Συμφωνίες are Athena's PDF itself, as she designed it (Maria,
-// the same day: "instead of rewriting it please it is better to have the pdf there embedded"): its pages as
-// pictures, since a PDF in a frame shows on few phones (Android offers a download, the iPhone often only the first
-// page), and the PDF one tap away. Not in any menu, the sitemap or search engines; the night look of the booking form.
+// The Winter Solstice invitee's one page, where the place is secured (Maria, 18 December 2026: "add the payment form
+// so that they are done together. where they put their email and then we retrieve their information they gave us, we
+// allow them to edit everything, then we show the terms and make them agree and then click pay and we open stripe
+// popup ... both in person and zoom people need to agree to those pdf terms"). The team's invitation (dashboard,
+// event-terms) links here with a personal token, /iliostasio/symfonies/?t=<token>. One sheet, revealed step by step:
+//   1. the email they declared their interest with: event-terms checks it against the token and answers with what
+//      they told us, how they take part (in person or Zoom), whether they are a Member, the prices that apply to them
+//      and whether payment is open;
+//   2. their details, all of them to correct; the tuition (the regular price, the Members' own for a Member, and
+//      Δίδακτρα Αγάπης to tick); Athena's Συμφωνίες Ευρυθμίας and the box to agree to them, in person and Zoom alike;
+//   3. «Πληρωμή»: event-terms keeps the details and the agreement and answers with the registration, checkout-session
+//      makes its Stripe checkout, and that checkout opens in a popup here; once paid, a thank-you in place of the sheet.
+// The Συμφωνίες are Athena's PDF itself, as she designed it (Maria, 16 December 2026: "instead of rewriting it please
+// it is better to have the pdf there embedded"): its pages as pictures, since a PDF in a frame shows on few phones
+// (Android offers a download, the iPhone often only the first page), and the PDF one tap away. Not in any menu, the
+// sitemap or search engines; the night look of the booking form.
 import Base from '../../layouts/Base.astro';
 import { site } from '../../data/el/site';
+import { coursesPage } from '../../data/el/courses';
+import { heart } from '../../components/courses/marks';
 
+const ui = coursesPage.ui;
+const r = ui.register;
 const FUNCTION = 'https://czfcjxzngedjjskybvos.supabase.co/functions/v1/event-terms';
+const CHECKOUT = 'https://czfcjxzngedjjskybvos.supabase.co/functions/v1/checkout-session';
 const wrongLink = 'Ο σύνδεσμος δεν ισχύει. Γράψτε μας στο philathenea@athenoa.academy ή καλέστε στο 6906068444.';
+// the booking form's words for its own terms (r.errors.terms), said of the Συμφωνίες. PROPOSED, for Maria to check
+const agreeMissing = 'Για να συνεχίσετε, διαβάστε και αποδεχτείτε τις Συμφωνίες Ευρυθμίας.';
 const PDF = '/docs/iliostasio/symfonies-eurythmias.pdf';
 // the PDF's pages, 1241 × 1755 (150 dpi), and what each holds for those who cannot see them
 const pages = [
@@ -23,33 +38,149 @@ const pages = [
   'Συμφωνίες Ευρυθμίας: ι έως μ.',
   'Ο σκοπός των Συμφωνιών Ευρυθμίας.',
 ].map((alt, i) => ({ src: `/docs/iliostasio/symfonies-${i + 1}.webp`, alt: `Σελίδα ${i + 1}. ${alt}` }));
+// the review in the dev preview (?t=demo) has its own stand-in for Stripe; the built site never carries it
+const dev = import.meta.env.DEV;
 ---
 
 <Base title={`Συμφωνίες Ευρυθμίας | ${site.name}`} description={site.name} noindex footer={false} fixedTheme="dark">
   <div class="sy-bg" data-music-track="/audio/iliostasio-plegaria.mp3">
   <section class="sy wrap" aria-labelledby="sy-title">
-    <div class="sy__sheet" data-sy data-fn={FUNCTION} data-wrong={wrongLink}>
-      <header class="sy__head">
-        <h1 class="visually-hidden" id="sy-title">Συμφωνίες Ευρυθμίας</h1>
-        <p class="sy__intro">Πριν σας στείλουμε τις λεπτομέρειες της συνάντησής μας, σας παρακαλούμε να διαβάσετε τις Συμφωνίες Ευρυθμίας της Σχολής μας και να τις αποδεχτείτε στο τέλος της σελίδας.</p>
+    <div class="sy__sheet" data-sy data-fn={FUNCTION} data-checkout={CHECKOUT} data-wrong={wrongLink}>
+      <header class="sy__head" data-intro>
+        <h1 class="visually-hidden" id="sy-title">Εορτασμός του Χειμερινού Ηλιοστασίου</h1>
+        <p class="sy__intro">
+          Σας προσκαλούμε στον Εορτασμό του Χειμερινού Ηλιοστασίου, την Κυριακή 20 Δεκεμβρίου. Για να εξασφαλίσετε τη θέση
+          σας, γράψτε το email σας, ελέγξτε τα στοιχεία σας, διαβάστε και αποδεχτείτε τις Συμφωνίες Ευρυθμίας και
+          ολοκληρώστε την πληρωμή.
+        </p>
       </header>
-
-      <div class="sy__pages">
-        {pages.map((page, i) => (
-          <img class="sy__page" src={page.src} width="1241" height="1755" alt={page.alt} loading={i ? 'lazy' : 'eager'} decoding="async" />
-        ))}
-      </div>
-      <p class="sy__pdf"><a href={PDF} target="_blank" rel="noopener">Άνοιγμα των Συμφωνιών σε PDF</a></p>
 
       <p class="sy__note" data-loading>Ένα λεπτό…</p>
 
-      <form class="sy__form" data-form hidden novalidate>
-        <label class="sy__check">
-          <input type="checkbox" name="agree" required />
-          <span>Διάβασα και αποδέχομαι τις Συμφωνίες Ευρυθμίας.</span>
-        </label>
+      {/* 1. The email of their δήλωση ενδιαφέροντος: by it event-terms finds what they told us */}
+      <form class="sy__step" data-step hidden>
+        <h2 class="sy__title">Το email σας</h2>
+        <div class="field">
+          <label for="sy-check">{r.email} <span aria-hidden="true">*</span></label>
+          <input
+            id="sy-check"
+            name="email"
+            type="email"
+            pattern="[^@\s]+@[^@\s]+\.[^@\s]+"
+            autocomplete="email"
+            inputmode="email"
+            autocapitalize="off"
+            spellcheck="false"
+            required
+            maxlength="254"
+            aria-describedby="sy-check-help"
+            data-missing={r.errors.email}
+            data-mismatch={r.errors.emailInvalid}
+          />
+          <p class="sy__help" id="sy-check-help">Το email με το οποίο δηλώσατε ενδιαφέρον.</p>
+        </div>
         <div class="sy__actions">
-          <button class="btn" type="submit" data-submit data-sending="Αποστολή…">Αποδοχή και επιβεβαίωση θέσης</button>
+          <button class="btn" type="submit" data-submit>Συνέχεια</button>
+          <p class="sy__error" role="alert" data-error hidden></p>
+        </div>
+      </form>
+
+      {/* 2. What they told us, to correct; the tuition; the Συμφωνίες; the payment */}
+      <form class="sy__form" data-form hidden>
+        <section class="sy__part" aria-labelledby="sy-details">
+          <h2 class="sy__title" id="sy-details" tabindex="-1" data-details>{r.detailsLegend}</h2>
+          <div class="sy__fields">
+            <div class="field">
+              <label for="sy-first">{r.firstName} <span aria-hidden="true">*</span></label>
+              <input id="sy-first" name="first_name" autocomplete="given-name" required maxlength="100" data-missing={r.errors.firstName} />
+            </div>
+            <div class="field">
+              <label for="sy-last">{r.lastName} <span aria-hidden="true">*</span></label>
+              <input id="sy-last" name="last_name" autocomplete="family-name" required maxlength="100" data-missing={r.errors.lastName} />
+            </div>
+            <div class="field sy__wide">
+              <label for="sy-email">{r.email} <span aria-hidden="true">*</span></label>
+              <input
+                id="sy-email"
+                name="email"
+                type="email"
+                pattern="[^@\s]+@[^@\s]+\.[^@\s]+"
+                autocomplete="email"
+                inputmode="email"
+                autocapitalize="off"
+                spellcheck="false"
+                required
+                maxlength="254"
+                data-missing={r.errors.email}
+                data-mismatch={r.errors.emailInvalid}
+              />
+            </div>
+            <div class="field">
+              <label for="sy-phone">{r.phone} <span aria-hidden="true">*</span></label>
+              <input
+                id="sy-phone"
+                name="phone"
+                type="tel"
+                autocomplete="tel"
+                inputmode="tel"
+                required
+                minlength="5"
+                maxlength="40"
+                pattern="[0-9+\(\)\s.\-\/]{5,40}"
+                data-missing={r.errors.phone}
+                data-mismatch={r.errors.phoneInvalid}
+              />
+            </div>
+            <div class="field">
+              <label for="sy-city">Πόλη <span class="sy__optional">({r.optional})</span></label>
+              <input id="sy-city" name="city" autocomplete="address-level2" maxlength="100" />
+            </div>
+          </div>
+          {/* how they take part is the team's to change, not theirs */}
+          <p class="sy__format">Συμμετοχή: <span data-format></span></p>
+        </section>
+
+        <section class="sy__part" aria-labelledby="sy-fee">
+          <h2 class="sy__title" id="sy-fee">Δίδακτρα</h2>
+          <p class="sy__fee">
+            <span data-fee-name>Κανονικά Δίδακτρα</span>
+            <span class="sy__amount" data-fee></span>
+          </p>
+          {/* The Members' saving, as the booking form said it (Maria, 16 December 2026: "add the amount of discount to
+              make it feel rewarding"): the regular price less theirs, €35 less €28, the same on Δίδακτρα Αγάπης.
+              event-terms sends only the prices that apply, so the amount is written here */}
+          <p class="sy__member" data-member hidden>Είστε Μέλος της Ακαδημίας: κερδίζετε €7 έκπτωση Μελών.</p>
+          {/* optional, on top of the regular price: what it adds is the database's (love less standard), a donation of
+              €10 since 18 December 2026 (Maria: "a plus 10 euro donation on top") */}
+          <label class="opt">
+            <input type="checkbox" name="love" />
+            <span class="opt__name">Δίδακτρα Αγάπης<span class="opt__heart" set:html={heart} /> <span class="opt__plus" data-plus></span></span>
+            <span class="opt__note">
+              Τα Δίδακτρα Αγάπης και Γενναιοδωρίας συμπεριλαμβάνουν τα βασικά δίδακτρα και μια χορηγία για τους
+              συμμαθητές μας που το έχουν ανάγκη. Η γενναιοδωρία σας μάς βοηθά να προσφέρουμε μειωμένα δίδακτρα σε
+              όσους τα χρειάζονται και στηρίζει το έργο της Σχολής μας.
+            </span>
+          </label>
+        </section>
+
+        <section class="sy__part" aria-labelledby="sy-terms">
+          <h2 class="sy__title" id="sy-terms">Συμφωνίες Ευρυθμίας</h2>
+          <div class="sy__pages">
+            {pages.map((page) => (
+              <img class="sy__page" src={page.src} width="1241" height="1755" alt={page.alt} loading="lazy" decoding="async" />
+            ))}
+          </div>
+          <p class="sy__pdf"><a href={PDF} target="_blank" rel="noopener">Άνοιγμα των Συμφωνιών σε PDF</a></p>
+          <div class="field">
+            <label class="sy__check">
+              <input type="checkbox" name="agree" required data-missing={agreeMissing} />
+              <span>Διάβασα και αποδέχομαι τις Συμφωνίες Ευρυθμίας. <span aria-hidden="true">*</span></span>
+            </label>
+          </div>
+        </section>
+
+        <div class="sy__actions">
+          <button class="btn" type="submit" disabled data-pay>Πληρωμή</button>
           <p class="sy__error" role="alert" data-error hidden></p>
         </div>
       </form>
@@ -59,75 +190,320 @@ const pages = [
         <p data-done-sign hidden>Με Αγάπη &amp; Φως,<br />Η Γραμματεία της ΑΘΕΝΟΑ</p>
       </div>
     </div>
+
+    {/* 3. Stripe's own checkout, embedded, in a popup of the sheet's paper */}
+    <dialog class="sy-pay" data-dialog aria-label="Πληρωμή">
+      <div class="sy-pay__sheet">
+        <button class="sy-pay__close" type="button" data-close>
+          <span class="visually-hidden">{ui.close}</span>
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+            <path d="M5 5.4c4.6 4.2 9 8.800 14 13.400M19 5c-4.400 4.800-9.200 9-13.800 14" />
+          </svg>
+        </button>
+        <div class="sy-pay__scroll">
+          <div class="sy-pay__stripe" data-stripe></div>
+          {dev && (
+            <div class="sy-pay__demo" data-demo hidden>
+              <p>Εδώ ανοίγει η πληρωμή της Stripe (προβολή δοκιμής)</p>
+              <button class="btn" type="button" data-demo-paid>Ολοκλήρωση πληρωμής (δοκιμή)</button>
+            </div>
+          )}
+        </div>
+      </div>
+    </dialog>
   </section>
   </div>
 </Base>
 
 <script>
+  import { money } from '../../components/courses/money';
+
+  type Control = HTMLInputElement;
+  type Format = 'live' | 'zoom';
+  type Person = { first_name: string; last_name: string; email: string; phone: string; city: string };
+  // event-terms' answer to the email: the prices are already the Members' for a Member
+  type Invite = {
+    person: Person;
+    format: Format;
+    member: boolean;
+    prices: { standard: number; love: number };
+    open: boolean;
+    paid: boolean;
+  };
+
+  // Stripe's embedded checkout, loaded as RegisterDialog.astro loads it. The checkout is made with
+  // redirect_on_completion never, so Stripe stays here and calls onComplete once paid.
+  const STRIPE_PK = 'pk_live_51T4LXVK3LvruIRhYyUgQMFIL9pngNgNsB09wP6OWx1MMgjSZlNoDqWeCMDYqjQgvLJeFM35e6ghAw0ep2MyzeDPX00R5eKPgnK';
+  type EmbeddedCheckout = { mount(el: HTMLElement): void; destroy(): void };
+  type StripeJs = {
+    initEmbeddedCheckout(o: { fetchClientSecret: () => Promise<string>; onComplete: () => void }): Promise<EmbeddedCheckout>;
+  };
+  let stripeJs: Promise<StripeJs> | null = null;
+  // Stripe asks that its script always come from js.stripe.com, never bundled
+  const loadStripe = () =>
+    (stripeJs ??= new Promise<StripeJs>((resolve, reject) => {
+      const make = () => (window as unknown as { Stripe: (key: string) => StripeJs }).Stripe(STRIPE_PK);
+      if ('Stripe' in window) return resolve(make());
+      const script = document.createElement('script');
+      script.src = 'https://js.stripe.com/v3/';
+      script.onload = () => resolve(make());
+      script.onerror = () => {
+        stripeJs = null;
+        reject(new Error('stripe.js'));
+      };
+      document.head.append(script);
+    }));
+
+  const eur = (value: number) => money(value, 'el');
+
+  // The form's own words for each field, given to the site's field messages (scripts/fields.ts), as the booking form
+  function check(control: Control) {
+    control.setCustomValidity('');
+    const v = control.validity;
+    const text = v.valueMissing
+      ? control.dataset.missing
+      : v.typeMismatch || v.patternMismatch || v.tooShort
+        ? control.dataset.mismatch
+        : '';
+    if (text) control.setCustomValidity(text);
+  }
+
   const box = document.querySelector<HTMLElement>('[data-sy]')!;
   const FN = box.dataset.fn!;
-  const form = box.querySelector<HTMLFormElement>('[data-form]')!;
+  const CHECKOUT = box.dataset.checkout!;
+  const intro = box.querySelector<HTMLElement>('[data-intro]')!;
   const loading = box.querySelector<HTMLElement>('[data-loading]')!;
+  const step = box.querySelector<HTMLFormElement>('[data-step]')!;
+  const form = box.querySelector<HTMLFormElement>('[data-form]')!;
   const done = box.querySelector<HTMLElement>('[data-done]')!;
-  const errorBox = form.querySelector<HTMLElement>('[data-error]')!;
-  const submit = form.querySelector<HTMLButtonElement>('[data-submit]')!;
-  const label = submit.textContent;
-  const token = new URLSearchParams(location.search).get('t') ?? '';
-  // For review in the dev preview only (never in the built site): ?t=demo, with no call to event-terms
-  const demo = import.meta.env.DEV && token === 'demo';
-  const SECURED = 'Ευχαριστούμε! Η θέση σας εξασφαλίστηκε. Σας στείλαμε email με την ώρα, τον χώρο, τις οδηγίες για να έρθετε και τι να φέρετε μαζί σας.';
+  const next = step.querySelector<HTMLButtonElement>('[data-submit]')!;
+  const pay = form.querySelector<HTMLButtonElement>('[data-pay]')!;
+  const love = form.querySelector<HTMLInputElement>('input[name="love"]')!;
+  const dialog = document.querySelector<HTMLDialogElement>('[data-dialog]')!;
+  const stripeBox = dialog.querySelector<HTMLElement>('[data-stripe]')!;
+  const field = (name: string) => form.elements.namedItem(name) as Control;
 
-  // one message in place of the form: the thank-you, "already agreed" or the wrong link
+  const params = new URLSearchParams(location.search);
+  const token = params.get('t') ?? '';
+  // For review in the dev preview only (never in the built site): ?t=demo, with &f=zoom for Zoom and &m=1 for a
+  // Member, and no call to event-terms or Stripe
+  const demo = import.meta.env.DEV && token === 'demo';
+
+  const DONE: Record<Format, string> = {
+    live: 'Ευχαριστούμε! Η πληρωμή σας ολοκληρώθηκε και η θέση σας εξασφαλίστηκε. Σας στείλαμε email με την ώρα, τον χώρο, τις οδηγίες για να έρθετε και τι να φέρετε μαζί σας.',
+    zoom: 'Ευχαριστούμε! Η πληρωμή σας ολοκληρώθηκε και η θέση σας εξασφαλίστηκε. Σας στείλαμε email επιβεβαίωσης. Τον σύνδεσμο του Zoom θα τον λάβετε με email λίγες ώρες πριν ξεκινήσει η συνάντηση.',
+  };
+  const PAID = 'Η θέση σας έχει ήδη εξασφαλιστεί. Θα βρείτε τις λεπτομέρειες στο email σας.';
+  const NO_CHECKOUT = 'Η πληρωμή δεν άνοιξε. Δοκιμάστε ξανά σε λίγο ή γράψτε μας στο philathenea@athenoa.academy.';
+  // when event-terms cannot be reached at all. PROPOSED, for Maria to check
+  const OFFLINE = 'Δεν ήταν δυνατή η σύνδεση. Δοκιμάστε ξανά σε λίγο ή γράψτε μας στο philathenea@athenoa.academy.';
+
+  let invite: Invite | null = null;
+  // the email that event-terms accepted with the token: the payment is asked for with it, whatever the details say now
+  let verified = '';
+  let sending = false;
+  let checkout: EmbeddedCheckout | null = null;
+
+  // event-terms, by POST: its answer, or an Error in its own words (Greek, ready to show); an Error with no words when
+  // it could not be reached, for the step to say its own
+  async function post<T>(body: Record<string, unknown>): Promise<T> {
+    let res: Response;
+    try {
+      res = await fetch(FN, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ t: token, ...body }),
+      });
+    } catch {
+      throw new Error('');
+    }
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.ok) throw new Error(typeof data.error === 'string' ? data.error : '');
+    return data as T;
+  }
+
+  // a step's button while it waits, and its line under it
+  const busy = (button: HTMLButtonElement, on: boolean, label: string) => {
+    button.disabled = on;
+    button.setAttribute('aria-busy', String(on));
+    button.textContent = on ? 'Μια στιγμή…' : label;
+  };
+  const say = (where: HTMLFormElement, text = '') => {
+    const line = where.querySelector<HTMLElement>('[data-error]')!;
+    line.textContent = text;
+    line.hidden = !text;
+  };
+
+  // one message in place of the whole sheet: the thank-you, "already secured" or the wrong link
   function finish(text: string, sign = false) {
-    loading.hidden = true;
-    form.hidden = true;
+    for (const el of [intro, loading, step, form]) el.hidden = true;
     done.querySelector('[data-done-text]')!.textContent = text;
     done.querySelector<HTMLElement>('[data-done-sign]')!.hidden = !sign;
     done.hidden = false;
   }
 
+  // The pay button names the amount, Δίδακτρα Αγάπης or not; while payments are not open it says so and waits
+  function update() {
+    if (!invite || sending) return;
+    pay.disabled = !invite.open;
+    pay.textContent = invite.open
+      ? `Πληρωμή ${eur(love.checked ? invite.prices.love : invite.prices.standard)}`
+      : 'Οι πληρωμές ανοίγουν σύντομα';
+  }
+
+  // The second step, filled with what they told us
+  function reveal(data: Invite) {
+    invite = data;
+    const p = data.person;
+    field('first_name').value = p.first_name ?? '';
+    field('last_name').value = p.last_name ?? '';
+    field('email').value = p.email ?? '';
+    field('phone').value = p.phone ?? '';
+    field('city').value = p.city ?? '';
+    form.querySelector('[data-format]')!.textContent = data.format === 'zoom' ? 'διαδικτυακά, μέσω Zoom' : 'διά ζώσης';
+    form.querySelector('[data-fee-name]')!.textContent = data.member ? 'Κανονικά Δίδακτρα Μελών' : 'Κανονικά Δίδακτρα';
+    form.querySelector('[data-fee]')!.textContent = eur(data.prices.standard);
+    form.querySelector<HTMLElement>('[data-member]')!.hidden = !data.member;
+    form.querySelector('[data-plus]')!.textContent = `+${eur(data.prices.love - data.prices.standard)}`;
+    form.querySelectorAll<Control>('input[data-missing]').forEach(check);
+    update();
+    step.hidden = true;
+    form.hidden = false;
+    form.querySelector<HTMLElement>('[data-details]')!.focus();
+  }
+
+  // the dev preview's stand-in for event-terms
+  const demoInvite = (email: string): Invite => {
+    const member = params.get('m') === '1';
+    return {
+      person: { first_name: 'Ελένη', last_name: 'Παπαδοπούλου', email, phone: '6912345678', city: 'Αθήνα' },
+      format: params.get('f') === 'zoom' ? 'zoom' : 'live',
+      member,
+      prices: member ? { standard: 28, love: 38 } : { standard: 35, love: 45 },
+      open: true,
+      paid: false,
+    };
+  };
+
+  // Paid: the popup goes, the thank-you takes the sheet's place
+  function paid() {
+    dialog.close();
+    finish(DONE[invite?.format ?? 'live'], true);
+    done.focus();
+  }
+
+  box.querySelectorAll<Control>('input[data-missing]').forEach(check);
+  box.addEventListener('input', (event) => {
+    const target = event.target as Control;
+    if (target.dataset.missing !== undefined) check(target);
+  });
+  box.addEventListener('change', (event) => {
+    const target = event.target as Control;
+    if (target.dataset.missing !== undefined) check(target);
+    if (target === love) update();
+  });
+
+  step.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    say(step);
+    const label = next.textContent!;
+    busy(next, true, label);
+    const email = (step.elements.namedItem('email') as Control).value.trim();
+    let data: Invite;
+    try {
+      data = demo ? demoInvite(email) : await post<Invite>({ email });
+    } catch (e) {
+      say(step, (e as Error).message || OFFLINE);
+      return;
+    } finally {
+      busy(next, false, label);
+    }
+    if (data.paid) {
+      finish(PAID, true);
+      done.focus();
+      return;
+    }
+    verified = email;
+    reveal(data);
+  });
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    say(form);
+    if (!invite?.open || sending) return;
+    sending = true;
+    busy(pay, true, pay.textContent!);
+    try {
+      if (demo) {
+        stripeBox.hidden = true;
+        dialog.querySelector<HTMLElement>('[data-demo]')!.hidden = false;
+        dialog.showModal();
+        return;
+      }
+      const value = (name: string) => field(name).value.trim();
+      const person: Person = {
+        first_name: value('first_name'),
+        last_name: value('last_name'),
+        email: value('email'),
+        phone: value('phone'),
+        city: value('city'),
+      };
+      let reference: string;
+      try {
+        ({ reference } = await post<{ reference: string }>({ email: verified, person, love: love.checked, agree: true }));
+      } catch (e) {
+        say(form, (e as Error).message || NO_CHECKOUT);
+        return;
+      }
+      try {
+        const res = await fetch(CHECKOUT, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ reference }),
+        });
+        const { clientSecret } = (await res.json()) as { clientSecret?: string };
+        if (!res.ok || !clientSecret) throw new Error('checkout-session');
+        const stripe = await loadStripe();
+        checkout = await stripe.initEmbeddedCheckout({ fetchClientSecret: async () => clientSecret, onComplete: paid });
+        dialog.showModal();
+        checkout.mount(stripeBox);
+      } catch {
+        if (dialog.open) dialog.close();
+        checkout?.destroy();
+        checkout = null;
+        say(form, NO_CHECKOUT);
+      }
+    } finally {
+      sending = false;
+      pay.removeAttribute('aria-busy');
+      update();
+    }
+  });
+
+  // Closing the popup (the cross or Escape) before paying: the checkout goes, the sheet stays as it was
+  dialog.querySelector('[data-close]')!.addEventListener('click', () => dialog.close());
+  dialog.querySelector('[data-demo-paid]')?.addEventListener('click', paid);
+  dialog.addEventListener('close', () => {
+    checkout?.destroy();
+    checkout = null;
+    if (done.hidden) pay.focus();
+  });
+
   async function load() {
     try {
-      let agreed = false;
       if (!demo) {
         if (!/^[0-9a-f-]{36}$/i.test(token)) throw new Error('token');
         const res = await fetch(`${FN}?t=${encodeURIComponent(token)}`);
         const data = await res.json();
-        if (!res.ok) throw new Error(data.error ?? 'load');
-        agreed = !!data.agreed;
+        if (!res.ok) throw new Error('load');
+        if (data.paid) return finish(PAID, true);
       }
-      if (agreed) return finish('Έχετε ήδη αποδεχτεί τις Συμφωνίες Ευρυθμίας και η θέση σας έχει εξασφαλιστεί. Θα βρείτε τις λεπτομέρειες στο email σας.', true);
       loading.hidden = true;
-      form.hidden = false;
+      step.hidden = false;
     } catch {
       finish(box.dataset.wrong!);
     }
   }
-
-  form.addEventListener('submit', async (event) => {
-    event.preventDefault();
-    errorBox.hidden = true;
-    if (!form.reportValidity()) return;
-    submit.disabled = true;
-    submit.textContent = submit.dataset.sending!;
-    try {
-      if (demo) return finish(SECURED, true);
-      const res = await fetch(FN, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ t: token, agree: true }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok || !data.ok) throw new Error(data.error ?? '');
-      finish(SECURED, true);
-      done.focus();
-    } catch (e) {
-      errorBox.textContent = (e as Error).message || box.dataset.wrong!;
-      errorBox.hidden = false;
-      submit.disabled = false;
-      submit.textContent = label;
-    }
-  });
 
   load();
 </script>
@@ -164,7 +540,8 @@ const pages = [
     border-radius: 2.2rem 2.8rem 2.4rem 3rem / 2.8rem 2.2rem 3rem 2.4rem;
     color: var(--ink);
   }
-  .sy__sheet::before {
+  .sy__sheet::before,
+  .sy-pay__sheet::before {
     content: '';
     position: absolute;
     inset: 0;
@@ -184,6 +561,155 @@ const pages = [
     text-align: justify;
     hyphens: auto;
   }
+  .sy__step,
+  .sy__form,
+  .sy__done {
+    display: grid;
+    gap: var(--space-m);
+  }
+  .sy__form {
+    gap: var(--space-l);
+  }
+  .sy__part {
+    display: grid;
+    gap: 0.9rem;
+    min-width: 0;
+  }
+  /* each step's name, as the booking form's legends */
+  .sy__title {
+    font-family: var(--font-title);
+    font-weight: var(--title-weight);
+    font-size: calc(var(--step-1) * (0.55 + 0.45 * var(--title-scale)));
+    letter-spacing: var(--title-tracking);
+    color: var(--ink-strong);
+  }
+  .sy__title:focus {
+    outline: none;
+  }
+  .sy__help,
+  .sy__optional {
+    font-weight: 400;
+    color: var(--ink-soft);
+  }
+  .sy__help {
+    margin-left: 0.35rem;
+    font-size: var(--step--1);
+    line-height: 1.4;
+  }
+
+  .sy__fields {
+    display: grid;
+    gap: 0.9rem 1rem;
+  }
+  @media (min-width: 34rem) {
+    .sy__fields {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .sy__wide {
+      grid-column: 1 / -1;
+    }
+  }
+  .sy__format {
+    font-weight: 560;
+  }
+  .sy__format span {
+    color: var(--ink-strong);
+  }
+
+  /* The regular price: a hand-cut outline with the amount at its end */
+  .sy__fee {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    padding: 0.8rem 1.1rem 0.85rem;
+    border: 1.5px solid var(--line);
+    border-radius: 1.6rem 1.3rem 1.7rem 1.4rem / 1.3rem 1.7rem 1.4rem 1.6rem;
+    font-weight: 560;
+  }
+  .sy__amount,
+  .opt__plus {
+    font-weight: 600;
+    font-variant-numeric: lining-nums;
+    white-space: nowrap;
+  }
+  /* a Member: the line in the site's ink, marked with a small gold pebble */
+  .sy__member {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5em;
+    margin-left: 0.35rem;
+    font-size: var(--step--1);
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--ink-strong);
+  }
+  .sy__member::before {
+    content: '';
+    flex: none;
+    width: 0.6em;
+    height: 0.6em;
+    translate: 0 0.05em;
+    border-radius: 58% 42% 52% 48% / 48% 56% 44% 52%;
+    background: var(--gold);
+  }
+
+  /* Δίδακτρα Αγάπης: the booking form's choice, a hand-cut outline, on light blue once ticked */
+  .opt {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: baseline;
+    gap: 0.15rem 0.75rem;
+    padding: 0.8rem 1.1rem 0.85rem;
+    border: 1.5px solid var(--line);
+    border-radius: 1.3rem 1.6rem 1.4rem 1.7rem / 1.6rem 1.3rem 1.7rem 1.4rem;
+    cursor: pointer;
+    transition:
+      background-color var(--dur-1) var(--hover-delay),
+      border-color var(--dur-1) var(--hover-delay);
+  }
+  .opt:hover {
+    border-color: var(--blue);
+  }
+  .opt:has(input:checked) {
+    border-color: var(--blue);
+    background-color: color-mix(in srgb, var(--blue-light) 55%, transparent);
+  }
+  .opt:has(input:focus-visible) {
+    outline: 2px solid var(--blue);
+    outline-offset: 3px;
+  }
+  .sy .opt input {
+    grid-row: 1 / span 2;
+    width: 1.1rem;
+    height: 1.1rem;
+    margin: 0;
+    padding: 0;
+    accent-color: var(--blue);
+    translate: 0 0.1em;
+  }
+  .opt__name {
+    font-weight: 560;
+  }
+  .opt__note {
+    grid-column: 2;
+    font-size: var(--step--1);
+    line-height: 1.5;
+    color: var(--ink-soft);
+  }
+  .opt__heart {
+    display: inline-block;
+    width: 0.95em;
+    height: 0.95em;
+    margin-left: 0.3em;
+    vertical-align: -0.1em;
+  }
+  .opt__heart :global(svg) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
   /* Athena's pages one under the other, as paper on the sheet */
   .sy__pages {
     display: grid;
@@ -197,34 +723,29 @@ const pages = [
     box-shadow: 0 0.4rem 1.4rem rgb(0 0 0 / 0.28);
   }
   .sy__pdf {
-    margin-top: 0.9rem;
     text-align: center;
   }
-  .sy__note,
-  .sy__form,
-  .sy__done {
-    margin-top: var(--space-m);
-  }
-  .sy__form,
-  .sy__done {
-    display: grid;
-    gap: var(--space-m);
-  }
-  /* the global field rule sizes inputs for typing, so the box to tick is set back */
-  .sy__check {
+  /* the box to tick: the global field rule sizes labels small and inputs for typing, so both are set back */
+  .sy .sy__check {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     align-items: baseline;
     gap: 0.75rem;
     cursor: pointer;
+    font-size: var(--step-0);
     font-weight: 560;
   }
-  .sy__check input {
+  .sy .sy__check input[type='checkbox'] {
     width: 1.15rem;
     height: 1.15rem;
     margin: 0;
+    padding: 0;
     accent-color: var(--blue);
     translate: 0 0.15em;
+  }
+
+  .sy__note {
+    margin-top: var(--space-m);
   }
   .sy__actions {
     display: grid;
@@ -237,6 +758,9 @@ const pages = [
     background: color-mix(in srgb, var(--blue-light) 55%, transparent);
     font-weight: 560;
   }
+  .sy__error {
+    overflow-wrap: anywhere;
+  }
   .sy__done {
     padding: 1.2rem 1.4rem;
     border-radius: 1.3rem 1.6rem 1.4rem 1.7rem / 1.6rem 1.3rem 1.7rem 1.4rem;
@@ -245,6 +769,98 @@ const pages = [
   }
   .sy__done:focus {
     outline: none;
+  }
+
+  /* The payment popup: the sheet's paper, as the course popup's (RegisterDialog.astro), with Stripe inside */
+  .sy-pay {
+    --sy-pay-max: calc(100dvh - 1.5rem);
+    width: min(100% - 1rem, 40rem);
+    max-width: none;
+    max-height: var(--sy-pay-max);
+    margin: auto;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    overflow: visible;
+  }
+  .sy-pay::backdrop {
+    background: color-mix(in srgb, #071260 72%, transparent);
+  }
+  :global(html:has(dialog.sy-pay[open])) {
+    overflow: hidden;
+  }
+  :global(html.motion) .sy-pay[open] {
+    transition:
+      opacity var(--dur-1) var(--ease-soft),
+      transform var(--dur-2) var(--ease-out);
+  }
+  @starting-style {
+    :global(html.motion) .sy-pay[open] {
+      opacity: 0;
+      transform: translate3d(0, 1.5rem, 0) scale(0.96);
+    }
+  }
+  .sy-pay__sheet {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    max-height: var(--sy-pay-max);
+    border-radius: 2.2rem 2.8rem 2.4rem 3rem / 2.8rem 2.2rem 3rem 2.4rem;
+  }
+  .sy-pay__scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 3.75rem clamp(0.6rem, 0.1rem + 2.4vw, 2rem) clamp(0.9rem, 0.6rem + 1.6vw, 2rem);
+    border-radius: inherit;
+  }
+  .sy-pay__close {
+    position: absolute;
+    top: 0.8rem;
+    right: 0.9rem;
+    z-index: 3;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 1.5px solid color-mix(in srgb, var(--blue) 28%, transparent);
+    border-radius: 1.6rem 1.3rem 1.7rem 1.2rem / 1.3rem 1.7rem 1.2rem 1.6rem;
+    background: var(--creme-light);
+    color: var(--blue);
+    cursor: pointer;
+    transition:
+      background-color var(--dur-1) var(--hover-delay),
+      color var(--dur-1) var(--hover-delay);
+  }
+  .sy-pay__close:hover {
+    background: var(--blue);
+    color: var(--creme-light);
+  }
+  .sy-pay__close path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.9;
+    stroke-linecap: round;
+  }
+  /* Stripe's checkout draws itself in the paper's crème (checkout-session sets its colours); it only needs room
+     while it loads, and the site's round corners */
+  .sy-pay__stripe {
+    min-height: 28rem;
+    border-radius: 1.6rem;
+    overflow: hidden;
+  }
+  .sy-pay__demo {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-m);
+    padding: 1.4rem;
+    border: 1.5px dashed var(--line);
+    border-radius: 1.6rem;
   }
   [hidden] {
     display: none !important;
