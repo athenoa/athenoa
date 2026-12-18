@@ -155,9 +155,33 @@ const dev = import.meta.env.DEV;
           </div>
         </section>
 
+        {/* two ways to pay (Maria, 18 December 2026: "please add two payment options pliromi me karta OR pliromi me
+            trapeziki katavoli"): the card opens Stripe; the bank transfer shows how to pay, and the place is secured
+            once the team sees the money and marks it paid, then the email goes ("we only send the confirmation email
+            ONLY to people who have confirmed registration (payment plus accepting terms)") */}
         <div class="sy__actions">
-          <button class="btn" type="submit" disabled data-pay>Πληρωμή</button>
+          <div class="sy__ways">
+            <button class="btn" type="submit" value="card" disabled data-pay>Πληρωμή με κάρτα</button>
+            <button class="btn btn--ghost" type="submit" value="bank" disabled data-bank-pay>Πληρωμή με τραπεζική κατάθεση</button>
+          </div>
           <p class="sy__error" role="alert" data-error hidden></p>
+          {/* Maria's text, 18 December 2026 */}
+          <div class="sy__bank" data-bank tabindex="-1" hidden>
+            <p><strong>Πληρωμή με τραπεζική κατάθεση: <span data-bank-amount></span></strong></p>
+            <p>
+              Alpha Bank<br />
+              ΑΘΕΝΟΑ ΑΣΤΙΚΗ ΜΗ ΚΕΡΔΟΣΚΟΠΙΚΗ ΕΤΑΙΡΕΙΑ / ATHENOA NON-PROFIT LAW COMPANY<br />
+              IBAN <span class="sy__iban">GR43 0140 2690 2690 0200 2011 840</span>
+            </p>
+            <p>
+              Στην αιτιολογία της κατάθεσης, παρακαλούμε όπως αναγράφετε το ονοματεπώνυμό σας και την ένδειξη «Εορτασμός
+              Χειμερινού Ηλιοστασίου».
+            </p>
+            <p>
+              Στην συνέχεια, παρακαλούμε όπως μας αποστείλετε το αποδεικτικό κατάθεσης στην ηλεκτρονική διεύθυνση:{' '}
+              <a href="mailto:philathenea@athenoa.academy">philathenea@athenoa.academy</a>.
+            </p>
+          </div>
         </div>
       </form>
 
@@ -263,6 +287,8 @@ const dev = import.meta.env.DEV;
   const done = box.querySelector<HTMLElement>('[data-done]')!;
   const next = step.querySelector<HTMLButtonElement>('[data-submit]')!;
   const pay = form.querySelector<HTMLButtonElement>('[data-pay]')!;
+  const bankPay = form.querySelector<HTMLButtonElement>('[data-bank-pay]')!;
+  const bank = form.querySelector<HTMLElement>('[data-bank]')!;
   const love = form.querySelector<HTMLInputElement>('input[name="love"]')!;
   const dialog = document.querySelector<HTMLDialogElement>('[data-dialog]')!;
   const stripeBox = dialog.querySelector<HTMLElement>('[data-stripe]')!;
@@ -331,10 +357,11 @@ const dev = import.meta.env.DEV;
     if (!invite || sending) return;
     form.querySelector<HTMLElement>('[data-total]')!.hidden = !love.checked;
     form.querySelector('[data-total-amount]')!.textContent = eur(invite.prices.love);
-    pay.disabled = !invite.open;
-    pay.textContent = invite.open
-      ? `Πληρωμή ${eur(love.checked ? invite.prices.love : invite.prices.standard)}`
-      : 'Οι πληρωμές ανοίγουν σύντομα';
+    const amount = eur(love.checked ? invite.prices.love : invite.prices.standard);
+    pay.disabled = bankPay.disabled = !invite.open;
+    pay.textContent = invite.open ? `Πληρωμή με κάρτα ${amount}` : 'Οι πληρωμές ανοίγουν σύντομα';
+    bankPay.hidden = !invite.open;
+    bank.querySelector('[data-bank-amount]')!.textContent = amount;
   }
 
   // The Συμφωνίες of their format, drawn page by page from its PDF (PDF.js, loaded only now); a page's text goes with
@@ -481,6 +508,23 @@ const dev = import.meta.env.DEV;
     event.preventDefault();
     say(form);
     if (!invite?.open || sending) return;
+    // the bank transfer: the choice and the agreement kept, then how to pay, in place; no email until it is paid
+    if ((event as SubmitEvent).submitter === bankPay) {
+      sending = true;
+      busy(bankPay, true, bankPay.textContent!);
+      try {
+        if (!demo) await post({ email: verified, love: love.checked, agree: true, method: 'bank' });
+        bank.hidden = false;
+        bank.focus();
+      } catch (e) {
+        say(form, (e as Error).message || OFFLINE);
+      } finally {
+        sending = false;
+        busy(bankPay, false, 'Πληρωμή με τραπεζική κατάθεση');
+        update();
+      }
+      return;
+    }
     sending = true;
     busy(pay, true, pay.textContent!);
     try {
@@ -492,7 +536,7 @@ const dev = import.meta.env.DEV;
       }
       let reference: string;
       try {
-        ({ reference } = await post<{ reference: string }>({ email: verified, love: love.checked, agree: true }));
+        ({ reference } = await post<{ reference: string }>({ email: verified, love: love.checked, agree: true, method: 'card' }));
       } catch (e) {
         say(form, (e as Error).message || NO_CHECKOUT);
         return;
@@ -844,6 +888,32 @@ const dev = import.meta.env.DEV;
     display: grid;
     justify-items: start;
     gap: 0.75rem;
+  }
+  .sy__ways {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  /* how to pay by bank transfer, on the thank-you's warm paper */
+  .sy__bank {
+    display: grid;
+    gap: 0.6rem;
+    width: 100%;
+    padding: 1.2rem 1.4rem;
+    border-radius: 1.3rem 1.6rem 1.4rem 1.7rem / 1.6rem 1.3rem 1.7rem 1.4rem;
+    background: color-mix(in srgb, var(--gold) 14%, transparent);
+  }
+  .sy__bank[hidden] {
+    display: none;
+  }
+  .sy__bank p {
+    margin: 0;
+  }
+  .sy__iban {
+    font-weight: 600;
+    font-variant-numeric: lining-nums;
+    white-space: nowrap;
+    user-select: all;
   }
   .sy__error {
     padding: 1rem 1.2rem;
