@@ -16,8 +16,11 @@ import scene from '../../assets/illustrations/footer-solstice-night.svg?url';
 </div>
 
 <style>
+  /* the whole drawing, its height a quarter of its width as drawn, so the stag's antlers and the sky are never cut
+     (Maria, 18 December 2026: "the deers horns are cut here in desktop please make sure they are not. the sky is also
+     cut sometimes"); on a phone a little taller than that, its sides cut instead */
   :global(:root) {
-    --solstice-scene: clamp(7.5rem, 4rem + 13vw, 15rem);
+    --solstice-scene: max(8rem, 25vw);
   }
   :global(body:has(.solstice-scene) > main) {
     padding-bottom: var(--solstice-scene);
@@ -28,11 +31,21 @@ import scene from '../../assets/illustrations/footer-solstice-night.svg?url';
     z-index: 40;
     height: var(--solstice-scene);
     pointer-events: none;
-    /* the night closes in behind the drawing's sky, so the form fades as it passes under it */
-    background: linear-gradient(to bottom, transparent, #080d42 38%);
   }
-  /* the whole scene where it fits; on a phone its middle (moon, stag, star and sun) */
+  /* the form fades as it passes under: the page's own night (its colour and grain) behind the drawing, coming in from
+     nothing, so no edge shows where the drawing begins */
+  .solstice-scene::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(rgb(8 13 66 / 0.15), rgb(8 13 66 / 0.15)),
+      url('/textures/grain-light.webp') 0 0 / 400px 400px,
+      #080d42;
+    mask-image: linear-gradient(to bottom, transparent, #000 45%);
+  }
   .solstice-scene img {
+    position: relative;
     display: block;
     width: 100%;
     height: 100%;
