@@ -102,7 +102,6 @@ const dev = import.meta.env.DEV;
           <dl class="sy__info">
             <div><dt>{r.firstName}</dt><dd data-show="first_name"></dd></div>
             <div><dt>{r.lastName}</dt><dd data-show="last_name"></dd></div>
-            <div class="sy__wide"><dt>{r.email}</dt><dd data-show="email"></dd></div>
             <div><dt>{r.phone}</dt><dd data-show="phone"></dd></div>
             <div data-city><dt>Πόλη</dt><dd data-show="city"></dd></div>
             <div class="sy__wide"><dt>Συμμετοχή</dt><dd data-format></dd></div>
@@ -428,7 +427,8 @@ const dev = import.meta.env.DEV;
   // The second step, filled with what they told us
   function reveal(data: Invite) {
     invite = data;
-    for (const key of ['first_name', 'last_name', 'email', 'phone', 'city'] as const)
+    // not the email: they have just typed it (Maria, 18 December 2026: "no need to show the email again here")
+    for (const key of ['first_name', 'last_name', 'phone', 'city'] as const)
       form.querySelector(`[data-show="${key}"]`)!.textContent = data.person[key] ?? '';
     form.querySelector<HTMLElement>('[data-city]')!.hidden = !data.person.city?.trim();
     form.querySelector('[data-format]')!.textContent = data.format === 'zoom' ? 'Διαδικτυακά, μέσω Zoom' : 'Διά ζώσης';
@@ -565,6 +565,25 @@ const dev = import.meta.env.DEV;
       update();
     }
   });
+
+  // Leaving with their details shown and neither way of paying pressed: the sign-up is marked abandoned (Maria,
+  // 18 December 2026: "if nothing is pressed we mark it as abandoned"); event-terms keeps any way already chosen
+  let pressed = false;
+  pay.addEventListener('click', () => (pressed = true));
+  bankPay.addEventListener('click', () => (pressed = true));
+  const leave = () => {
+    if (demo || pressed || !verified || form.hidden) return;
+    pressed = true;
+    // keepalive: it still goes as the page closes
+    void fetch(FN, {
+      method: 'POST',
+      keepalive: true,
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ t: token, email: verified, abandon: true }),
+    }).catch(() => {});
+  };
+  window.addEventListener('pagehide', leave);
+  document.addEventListener('astro:before-swap', leave);
 
   // Closing the popup (the cross or Escape) before paying: the checkout goes, the sheet stays as it was
   dialog.querySelector('[data-close]')!.addEventListener('click', () => dialog.close());
@@ -898,6 +917,9 @@ const dev = import.meta.env.DEV;
   .sy__bank {
     display: grid;
     gap: 0.6rem;
+    /* smaller, as the help under the boxes (Maria, 18 December 2026: "make this smaller please") */
+    font-size: var(--step--1);
+    line-height: 1.5;
     width: 100%;
     padding: 1.2rem 1.4rem;
     border-radius: 1.3rem 1.6rem 1.4rem 1.7rem / 1.6rem 1.3rem 1.7rem 1.4rem;
