@@ -4,16 +4,16 @@
 // so that they are done together. where they put their email and then we retrieve their information they gave us, we
 // allow them to edit everything, then we show the terms and make them agree and then click pay and we open stripe
 // popup ... both in person and zoom people need to agree to those pdf terms"). The team's invitation (dashboard,
-// event-terms) links here with a personal token, /iliostasio/registration/?t=<token>, one invitation and one link for
-// both formats ("there should be only one link and not in person vs zoom ... the person will pick again there in
-// person vs zoom in the form"). It opens with their name («Αγαπητή Μαρία,»: "if we can start with agapite ... as the
-// name"). One sheet, revealed step by step:
+// event-terms) links here with a personal token, /iliostasio/registration/?t=<token>, one invitation and one page for
+// both formats ("there should be only one link and not in person vs zoom"). It opens with their name («Αγαπητή Μαρία,»:
+// "if we can start with agapite ... as the name"). One sheet, revealed step by step:
 //   1. the email they declared their interest with: event-terms checks it against the token and answers with what
-//      they told us, how they declared they would take part, whether they are a Member, both formats' prices for them
-//      and whether payment is open;
-//   2. their details, all of them to correct; in person or Zoom, chosen again; the tuition (the regular price, the
-//      Members' own for a Member, and Δίδακτρα Αγάπης to tick); the Συμφωνίες Ευρυθμίας of the format chosen and the
-//      box to agree to them;
+//      they told us, how they take part, whether they are a Member, the prices that apply to them and whether payment
+//      is open;
+//   2. their details and how they take part, shown, not to change ("dont allow them to change these. just show them";
+//      "do NOT allow them to change the dia zosis vs zoom. just show them what they have picked and do not reveal the
+//      other option"); the tuition (the regular price, the Members' own for a Member, and Δίδακτρα Αγάπης to tick); the
+//      Συμφωνίες Ευρυθμίας of their format and the box to agree to them;
 //   3. «Πληρωμή»: event-terms keeps the details and the agreement and answers with the registration, checkout-session
 //      makes its Stripe checkout, and that checkout opens in a popup here; once paid, a thank-you in place of the sheet.
 // The Συμφωνίες are the school's PDFs themselves (Maria, 16 December 2026: "instead of rewriting it please it is better
@@ -23,6 +23,7 @@
 // PDF in a frame shows on few phones (Android offers a download, the iPhone often only the first page), with each
 // page's text for screen readers, and the PDF one tap away. Not in any menu, the sitemap or search engines; the night
 // look of the booking form.
+import SolsticeScene from '../../components/iliostasio/SolsticeScene.astro';
 import Base from '../../layouts/Base.astro';
 import { site } from '../../data/el/site';
 import { coursesPage } from '../../data/el/courses';
@@ -44,6 +45,8 @@ const dev = import.meta.env.DEV;
 
 <Base title={`Συμφωνίες Ευρυθμίας | ${site.name}`} description={site.name} noindex footer={false} fixedTheme="dark">
   <div class="sy-bg" data-music-track="/audio/iliostasio-plegaria.mp3">
+  {/* the booking form's moving night sky (src/scripts/solstice-night.ts) */}
+  <canvas class="sy-sky" data-sky aria-hidden="true"></canvas>
   <section class="sy wrap" aria-labelledby="sy-title">
     <div
       class="sy__sheet"
@@ -91,73 +94,19 @@ const dev = import.meta.env.DEV;
         </div>
       </form>
 
-      {/* 2. What they told us, to correct; the tuition; the Συμφωνίες; the payment */}
+      {/* 2. What they told us, to look over; the tuition; the Συμφωνίες; the payment */}
       <form class="sy__form" data-form hidden>
         <section class="sy__part" aria-labelledby="sy-details">
-          <h2 class="sy__title" id="sy-details" tabindex="-1" data-details>{r.detailsLegend}</h2>
-          <div class="sy__fields">
-            <div class="field">
-              <label for="sy-first">{r.firstName} <span aria-hidden="true">*</span></label>
-              <input id="sy-first" name="first_name" autocomplete="given-name" required maxlength="100" data-missing={r.errors.firstName} />
-            </div>
-            <div class="field">
-              <label for="sy-last">{r.lastName} <span aria-hidden="true">*</span></label>
-              <input id="sy-last" name="last_name" autocomplete="family-name" required maxlength="100" data-missing={r.errors.lastName} />
-            </div>
-            <div class="field sy__wide">
-              <label for="sy-email">{r.email} <span aria-hidden="true">*</span></label>
-              <input
-                id="sy-email"
-                name="email"
-                type="email"
-                pattern="[^@\s]+@[^@\s]+\.[^@\s]+"
-                autocomplete="email"
-                inputmode="email"
-                autocapitalize="off"
-                spellcheck="false"
-                required
-                maxlength="254"
-                data-missing={r.errors.email}
-                data-mismatch={r.errors.emailInvalid}
-              />
-            </div>
-            <div class="field">
-              <label for="sy-phone">{r.phone} <span aria-hidden="true">*</span></label>
-              <input
-                id="sy-phone"
-                name="phone"
-                type="tel"
-                autocomplete="tel"
-                inputmode="tel"
-                required
-                minlength="5"
-                maxlength="40"
-                pattern="[0-9+\(\)\s.\-\/]{5,40}"
-                data-missing={r.errors.phone}
-                data-mismatch={r.errors.phoneInvalid}
-              />
-            </div>
-            <div class="field">
-              <label for="sy-city">Πόλη <span class="sy__optional">({r.optional})</span></label>
-              <input id="sy-city" name="city" autocomplete="address-level2" maxlength="100" />
-            </div>
-          </div>
-          {/* in person or Zoom, chosen again here, with each one's price for them */}
-          <fieldset class="sy__choice">
-            <legend class="sy__label">Συμμετοχή <span aria-hidden="true">*</span></legend>
-            <div class="sy__choices">
-              <label class="opt opt--format">
-                <input type="radio" name="format" value="live" required data-missing="Επιλέξτε πώς θα συμμετάσχετε." />
-                <span class="opt__name">Διά ζώσης</span>
-                <span class="opt__price" data-price="live"></span>
-              </label>
-              <label class="opt opt--format">
-                <input type="radio" name="format" value="zoom" />
-                <span class="opt__name">Διαδικτυακά, μέσω Zoom</span>
-                <span class="opt__price" data-price="zoom"></span>
-              </label>
-            </div>
-          </fieldset>
+          {/* their heading only for screen readers (Maria, 18 December 2026: "remove this label") */}
+          <h2 class="visually-hidden" id="sy-details" tabindex="-1" data-details>{r.detailsLegend}</h2>
+          <dl class="sy__info">
+            <div><dt>{r.firstName}</dt><dd data-show="first_name"></dd></div>
+            <div><dt>{r.lastName}</dt><dd data-show="last_name"></dd></div>
+            <div class="sy__wide"><dt>{r.email}</dt><dd data-show="email"></dd></div>
+            <div><dt>{r.phone}</dt><dd data-show="phone"></dd></div>
+            <div data-city><dt>Πόλη</dt><dd data-show="city"></dd></div>
+            <div class="sy__wide"><dt>Συμμετοχή</dt><dd data-format></dd></div>
+          </dl>
         </section>
 
         <section class="sy__part" aria-labelledby="sy-fee">
@@ -173,18 +122,25 @@ const dev = import.meta.env.DEV;
               €10 since 18 December 2026 (Maria: "a plus 10 euro donation on top") */}
           <label class="opt">
             <input type="checkbox" name="love" />
-            <span class="opt__name">Δίδακτρα Αγάπης<span class="opt__heart" set:html={heart} /> <span class="opt__plus" data-plus></span></span>
+            {/* the +€10 at the right, added on (Maria, 18 December 2026: "right align the +10 so that it looks additive") */}
+            <span class="opt__name"><span>Δίδακτρα Αγάπης<span class="opt__heart" set:html={heart} /></span><span class="opt__plus" data-plus></span></span>
             <span class="opt__note">
               Τα Δίδακτρα Αγάπης και Γενναιοδωρίας συμπεριλαμβάνουν τα βασικά δίδακτρα και μια χορηγία για τους
               συμμαθητές μας που το έχουν ανάγκη. Η γενναιοδωρία σας μάς βοηθά να προσφέρουμε μειωμένα δίδακτρα σε
               όσους τα χρειάζονται και στηρίζει το έργο της Σχολής μας.
             </span>
           </label>
+          {/* with Δίδακτρα Αγάπης ticked, what they pay in all (Maria, 18 December 2026: "after selecting didaktra
+              agapis i want to see the total at the bottom under them") */}
+          <p class="sy__total" data-total hidden aria-live="polite">
+            <span>Σύνολο</span>
+            <span class="sy__amount" data-total-amount></span>
+          </p>
         </section>
 
         <section class="sy__part" aria-labelledby="sy-terms">
           <h2 class="sy__title" id="sy-terms">Συμφωνίες Ευρυθμίας</h2>
-          {/* drawn from the PDF of the format chosen; while it loads, and if it cannot, the PDF itself is the link below.
+          {/* drawn from the PDF of their format; while it loads, and if it cannot, the PDF itself is the link below.
               The failure line is PROPOSED, for Maria to check */}
           <div class="sy__pages" data-pages aria-live="polite">
             <p class="sy__note" data-pages-wait>Οι Συμφωνίες φορτώνουν…</p>
@@ -232,8 +188,15 @@ const dev = import.meta.env.DEV;
       </div>
     </dialog>
   </section>
+  <SolsticeScene />
   </div>
 </Base>
+
+<script>
+  // the stars and the owl, as on the booking form
+  import { night } from '../../scripts/solstice-night';
+  night();
+</script>
 
 <script>
   import { money } from '../../components/courses/money';
@@ -241,11 +204,17 @@ const dev = import.meta.env.DEV;
   type Control = HTMLInputElement;
   type Format = 'live' | 'zoom';
   type Person = { first_name: string; last_name: string; email: string; phone: string; city: string };
-  // one format's tuition for them: the prices are already the Members' for a Member, saved what a Member saves on the
-  // regular price (0 for everyone else)
-  type Offer = { prices: { standard: number; love: number }; saved: number; open: boolean };
-  // event-terms' answer to the email: format is the one they declared, to start the choice with
-  type Invite = { person: Person; format: Format; member: boolean; formats: Record<Format, Offer>; paid: boolean };
+  // event-terms' answer to the email: the prices are already the Members' for a Member, saved what a Member saves on
+  // the regular price (0 for everyone else)
+  type Invite = {
+    person: Person;
+    format: Format;
+    member: boolean;
+    prices: { standard: number; love: number };
+    saved: number;
+    open: boolean;
+    paid: boolean;
+  };
 
   // Stripe's embedded checkout, loaded as RegisterDialog.astro loads it. The checkout is made with
   // redirect_on_completion never, so Stripe stays here and calls onComplete once paid.
@@ -297,10 +266,6 @@ const dev = import.meta.env.DEV;
   const love = form.querySelector<HTMLInputElement>('input[name="love"]')!;
   const dialog = document.querySelector<HTMLDialogElement>('[data-dialog]')!;
   const stripeBox = dialog.querySelector<HTMLElement>('[data-stripe]')!;
-  const field = (name: string) => form.elements.namedItem(name) as Control;
-  const formats = [...form.querySelectorAll<HTMLInputElement>('input[name="format"]')];
-  // the format chosen now (the one they declared, until they choose the other)
-  const chosen = (): Format => (formats.find((f) => f.checked)?.value as Format) ?? invite?.format ?? 'live';
 
   const params = new URLSearchParams(location.search);
   const token = params.get('t') ?? '';
@@ -361,23 +326,19 @@ const dev = import.meta.env.DEV;
     done.hidden = false;
   }
 
-  // The tuition of the format chosen, and the pay button naming the amount, Δίδακτρα Αγάπης or not; while payments
-  // are not open it says so and waits
+  // The pay button names the amount, Δίδακτρα Αγάπης or not; while payments are not open it says so and waits
   function update() {
     if (!invite || sending) return;
-    const offer = invite.formats[chosen()];
-    form.querySelector('[data-fee]')!.textContent = eur(offer.prices.standard);
-    form.querySelector('[data-saved]')!.textContent = eur(offer.saved ?? 0);
-    form.querySelector<HTMLElement>('[data-member]')!.hidden = !invite.member || !(offer.saved > 0);
-    form.querySelector('[data-plus]')!.textContent = `+${eur(offer.prices.love - offer.prices.standard)}`;
-    pay.disabled = !offer.open;
-    pay.textContent = offer.open
-      ? `Πληρωμή ${eur(love.checked ? offer.prices.love : offer.prices.standard)}`
+    form.querySelector<HTMLElement>('[data-total]')!.hidden = !love.checked;
+    form.querySelector('[data-total-amount]')!.textContent = eur(invite.prices.love);
+    pay.disabled = !invite.open;
+    pay.textContent = invite.open
+      ? `Πληρωμή ${eur(love.checked ? invite.prices.love : invite.prices.standard)}`
       : 'Οι πληρωμές ανοίγουν σύντομα';
   }
 
-  // The Συμφωνίες of the format chosen, drawn page by page from its PDF (PDF.js, loaded only now); a page's text goes
-  // with it for screen readers. Choosing the other format draws the other PDF.
+  // The Συμφωνίες of their format, drawn page by page from its PDF (PDF.js, loaded only now); a page's text goes with
+  // it for screen readers
   type PdfJs = {
     GlobalWorkerOptions: { workerSrc: string };
     getDocument(o: { url: string; isEvalSupported: boolean }): { promise: Promise<PdfDoc> };
@@ -440,39 +401,36 @@ const dev = import.meta.env.DEV;
   // The second step, filled with what they told us
   function reveal(data: Invite) {
     invite = data;
-    const p = data.person;
-    field('first_name').value = p.first_name ?? '';
-    field('last_name').value = p.last_name ?? '';
-    field('email').value = p.email ?? '';
-    field('phone').value = p.phone ?? '';
-    field('city').value = p.city ?? '';
-    for (const f of formats) {
-      f.checked = f.value === data.format;
-      form.querySelector(`[data-price="${f.value}"]`)!.textContent = eur(data.formats[f.value as Format].prices.standard);
-    }
+    for (const key of ['first_name', 'last_name', 'email', 'phone', 'city'] as const)
+      form.querySelector(`[data-show="${key}"]`)!.textContent = data.person[key] ?? '';
+    form.querySelector<HTMLElement>('[data-city]')!.hidden = !data.person.city?.trim();
+    form.querySelector('[data-format]')!.textContent = data.format === 'zoom' ? 'Διαδικτυακά, μέσω Zoom' : 'Διά ζώσης';
     form.querySelector('[data-fee-name]')!.textContent = data.member ? 'Κανονικά Δίδακτρα Μελών' : 'Κανονικά Δίδακτρα';
+    form.querySelector('[data-fee]')!.textContent = eur(data.prices.standard);
+    form.querySelector('[data-saved]')!.textContent = eur(data.saved ?? 0);
+    form.querySelector<HTMLElement>('[data-member]')!.hidden = !data.member || !(data.saved > 0);
+    form.querySelector('[data-plus]')!.textContent = `+${eur(data.prices.love - data.prices.standard)}`;
     form.querySelectorAll<Control>('input[data-missing]').forEach(check);
     update();
     step.hidden = true;
     form.hidden = false;
     form.querySelector<HTMLElement>('[data-details]')!.focus();
-    drawTerms(chosen());
+    drawTerms(data.format);
   }
 
   // the dev preview's stand-in for event-terms
   const demoInvite = (email: string): Invite => {
     const member = params.get('m') === '1';
+    const zoom = params.get('f') === 'zoom';
     // the prices of 18 December 2026 (Maria): in person €60, Members €50; Zoom €50, Members €40; Δίδακτρα Αγάπης +€10
-    const offer = (regular: number): Offer => ({
+    const regular = zoom ? 50 : 60;
+    return {
+      person: { first_name: 'Ελένη', last_name: 'Παπαδοπούλου', email, phone: '6912345678', city: 'Αθήνα' },
+      format: zoom ? 'zoom' : 'live',
+      member,
       prices: { standard: regular - (member ? 10 : 0), love: regular + 10 - (member ? 10 : 0) },
       saved: member ? 10 : 0,
       open: true,
-    });
-    return {
-      person: { first_name: 'Ελένη', last_name: 'Παπαδοπούλου', email, phone: '6912345678', city: 'Αθήνα' },
-      format: 'live',
-      member,
-      formats: { live: offer(60), zoom: offer(50) },
       paid: false,
     };
   };
@@ -480,7 +438,7 @@ const dev = import.meta.env.DEV;
   // Paid: the popup goes, the thank-you takes the sheet's place
   function paid() {
     dialog.close();
-    finish(DONE[chosen()], true);
+    finish(DONE[invite?.format ?? 'live'], true);
     done.focus();
   }
 
@@ -493,10 +451,6 @@ const dev = import.meta.env.DEV;
     const target = event.target as Control;
     if (target.dataset.missing !== undefined) check(target);
     if (target === love) update();
-    if (target.name === 'format') {
-      update();
-      drawTerms(chosen());
-    }
   });
 
   step.addEventListener('submit', async (event) => {
@@ -536,17 +490,9 @@ const dev = import.meta.env.DEV;
         dialog.showModal();
         return;
       }
-      const value = (name: string) => field(name).value.trim();
-      const person: Person = {
-        first_name: value('first_name'),
-        last_name: value('last_name'),
-        email: value('email'),
-        phone: value('phone'),
-        city: value('city'),
-      };
       let reference: string;
       try {
-        ({ reference } = await post<{ reference: string }>({ email: verified, person, format: chosen(), love: love.checked, agree: true }));
+        ({ reference } = await post<{ reference: string }>({ email: verified, love: love.checked, agree: true }));
       } catch (e) {
         say(form, (e as Error).message || NO_CHECKOUT);
         return;
@@ -627,8 +573,25 @@ const dev = import.meta.env.DEV;
   :global(body:has(.sy-bg) [data-theme-toggle]) {
     display: none;
   }
+  /* the logo alone at the top, no menu (Maria, 18 December 2026: "remove the top navigation leave only the logo") */
+  :global(body:has(.sy-bg) .header__nav),
+  :global(body:has(.sy-bg) .header__toggle) {
+    display: none;
+  }
   .sy-bg {
     flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    isolation: isolate;
+  }
+  /* the stars stay put as the page scrolls, behind the sheet */
+  .sy-sky {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
   }
   .sy {
     display: grid;
@@ -690,17 +653,26 @@ const dev = import.meta.env.DEV;
   .sy__title:focus {
     outline: none;
   }
-  .sy__optional {
-    font-weight: 400;
-    color: var(--ink-soft);
-  }
 
-  .sy__fields {
+  /* their details, to read: each label small above its value */
+  .sy__info {
     display: grid;
     gap: 0.9rem 1rem;
+    margin: 0;
+  }
+  .sy__info dt {
+    font-size: var(--step--1);
+    font-weight: 560;
+    color: var(--ink-soft);
+  }
+  .sy__info dd {
+    margin: 0;
+    font-weight: 560;
+    color: var(--ink-strong);
+    overflow-wrap: anywhere;
   }
   @media (min-width: 34rem) {
-    .sy__fields {
+    .sy__info {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
     .sy__wide {
@@ -712,42 +684,6 @@ const dev = import.meta.env.DEV;
   }
   .sy__lead {
     font-weight: 560;
-  }
-  /* in person or Zoom: the Δίδακτρα Αγάπης box's outline, side by side where there is room */
-  .sy__choice {
-    min-width: 0;
-    margin: 0.4rem 0 0;
-    padding: 0;
-    border: 0;
-  }
-  .sy__label {
-    margin-bottom: 0.5rem;
-    padding: 0;
-    font-size: var(--step--1);
-    font-weight: 560;
-  }
-  .sy__choices {
-    display: grid;
-    gap: 0.75rem;
-  }
-  @media (min-width: 34rem) {
-    .sy__choices {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-  .opt--format {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    align-items: center;
-  }
-  .sy .opt--format input {
-    grid-row: auto;
-    translate: none;
-  }
-  .opt__price {
-    font-size: var(--step--1);
-    font-variant-numeric: lining-nums;
-    white-space: nowrap;
-    color: var(--ink-soft);
   }
 
   /* The regular price: a hand-cut outline with the amount at its end */
@@ -823,7 +759,26 @@ const dev = import.meta.env.DEV;
     translate: 0 0.1em;
   }
   .opt__name {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
     font-weight: 560;
+  }
+  /* the sum, under the two lines it adds up: a fine rule above it, the amount where the others stand */
+  .sy__total {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    margin: 0;
+    padding: 0.7rem 1.1rem 0;
+    border-top: 1.5px solid var(--line);
+    font-weight: 600;
+    color: var(--ink-strong);
+  }
+  .sy__total[hidden] {
+    display: none;
   }
   .opt__note {
     grid-column: 2;

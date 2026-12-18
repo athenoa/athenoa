@@ -1,0 +1,31 @@
+---
+// The solstice's landscape at the foot of its pages, the emails' stag scene drawn for the night: the stag facing
+// the rising sun between snowy mountains, the crescent moon and the last stars (Maria, 18 December 2026: "at the
+// bottom of this page and in general the registration flow add our deer footer illustration"). The same drawing
+// as footer-solstice.svg, its navy lines turned crème and its snow and mountains into the night's blues.
+import scene from '../../assets/illustrations/footer-solstice-night.svg?url';
+---
+
+<div class="solstice-scene" aria-hidden="true">
+  <img src={scene} width="1600" height="400" alt="" loading="lazy" decoding="async" />
+</div>
+
+<style>
+  .solstice-scene {
+    margin-top: auto;
+    padding-top: var(--space-l);
+    overflow: hidden;
+    line-height: 0;
+  }
+  /* on a phone, the middle of the scene (moon, stag, star and sun) rather than the whole of it shrunk */
+  .solstice-scene img {
+    display: block;
+    width: max(100%, 56rem);
+    max-width: none;
+    height: auto;
+    margin-inline: auto;
+    position: relative;
+    left: 50%;
+    translate: -50% 0;
+  }
+</style>
