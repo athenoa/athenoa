@@ -131,6 +131,10 @@ Deno.serve(async (req) => {
       // the page thanks them itself, in place of the popup
       delete form.return_url;
       form.redirect_on_completion = 'never';
+      // the simplest checkout: no Link sign-in code and no price in another currency (Maria, 18 December 2026:
+      // "from stripe checkout can we disable this. i want the simplest ui because people that will pay are old")
+      form['wallet_options[link][display]'] = 'never';
+      form['adaptive_pricing[enabled]'] = 'false';
     } else {
       form['line_items[0][price]'] = link!.price;
       form['line_items[0][quantity]'] = String(link!.quantity);

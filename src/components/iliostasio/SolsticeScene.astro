@@ -3,29 +3,40 @@
 // the rising sun between snowy mountains, the crescent moon and the last stars (Maria, 18 December 2026: "at the
 // bottom of this page and in general the registration flow add our deer footer illustration"). The same drawing
 // as footer-solstice.svg, its navy lines turned crème and its snow and mountains into the night's blues.
+//
+// Always in view, in front, held to the bottom of the screen, with the form scrolling behind it (Maria, the same
+// day: "make sure this page is one page and the footer is always visible in the foreground ... the footer should be
+// constantly at the bottom of the screen and the form scrolls behind it"). The page keeps room for it at its end,
+// so the last of the form can always scroll clear of it.
 import scene from '../../assets/illustrations/footer-solstice-night.svg?url';
 ---
 
 <div class="solstice-scene" aria-hidden="true">
-  <img src={scene} width="1600" height="400" alt="" loading="lazy" decoding="async" />
+  <img src={scene} width="1600" height="400" alt="" decoding="async" />
 </div>
 
 <style>
-  .solstice-scene {
-    margin-top: auto;
-    padding-top: var(--space-l);
-    overflow: hidden;
-    line-height: 0;
+  :global(:root) {
+    --solstice-scene: clamp(7.5rem, 4rem + 13vw, 15rem);
   }
-  /* on a phone, the middle of the scene (moon, stag, star and sun) rather than the whole of it shrunk */
+  :global(body:has(.solstice-scene) > main) {
+    padding-bottom: var(--solstice-scene);
+  }
+  .solstice-scene {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 40;
+    height: var(--solstice-scene);
+    pointer-events: none;
+    /* the night closes in behind the drawing's sky, so the form fades as it passes under it */
+    background: linear-gradient(to bottom, transparent, #080d42 38%);
+  }
+  /* the whole scene where it fits; on a phone its middle (moon, stag, star and sun) */
   .solstice-scene img {
     display: block;
-    width: max(100%, 56rem);
-    max-width: none;
-    height: auto;
-    margin-inline: auto;
-    position: relative;
-    left: 50%;
-    translate: -50% 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center bottom;
   }
 </style>
