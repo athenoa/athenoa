@@ -103,6 +103,11 @@ const { ui } = content(getLocale(Astro.url));
     const DEFAULT = audio.getAttribute('src')!;
     const trackOf = () => document.querySelector<HTMLElement>('[data-music-track]')?.dataset.musicTrack ?? DEFAULT;
     if (trackOf() !== DEFAULT) audio.src = trackOf();
+    // A page may ask for silence with data-music-silent (the Academy's film, Maria 19 December 2026: "for the page
+    // with the video mute the website music please"): the music fades out there and comes back on the next page,
+    // without changing the choice kept. The button still plays it if pressed.
+    const silent = () => document.querySelector('[data-music-silent]') !== null;
+    let hushed = false; // the music is off only because the page asked for silence
 
     let wanted = true;
     try {
@@ -237,7 +242,10 @@ const { ui } = content(getLocale(Astro.url));
     // First interaction anywhere on the page starts the music, unless it was the mute button itself.
     const onFirstGesture = (event: Event) => {
       if (event.target instanceof Node && button.contains(event.target)) return;
-      if (wanted && audio.paused) start();
+      if (wanted && audio.paused) {
+        if (silent()) hushed = true;
+        else start();
+      }
     };
     for (const type of ['pointerdown', 'keydown']) {
       window.addEventListener(type, onFirstGesture, { once: true, passive: true, capture: true });
@@ -267,6 +275,29 @@ const { ui } = content(getLocale(Astro.url));
     // a tab in the background still runs, so the swap is never left half done)
     let swap = 0;
     document.addEventListener('astro:page-load', () => {
+      if (silent()) {
+        if (wanted) hushed = true;
+        if (audio.paused) return;
+        cancelAnimationFrame(ramp);
+        const from = audio.volume;
+        const began = performance.now();
+        const fade = window.setInterval(() => {
+          const progress = Math.min(1, (performance.now() - began) / 500);
+          audio.volume = from * (1 - progress);
+          if (progress < 1) return;
+          window.clearInterval(fade);
+          audio.pause();
+        }, 40);
+        return;
+      }
+      if (hushed) {
+        hushed = false;
+        if (wanted && audio.paused) {
+          if (audio.getAttribute('src') !== trackOf()) audio.src = trackOf();
+          start();
+          return;
+        }
+      }
       const want = trackOf();
       if (audio.getAttribute('src') === want) return;
       const playing = !audio.paused;
@@ -284,7 +315,8 @@ const { ui } = content(getLocale(Astro.url));
         if (playing) start();
       }, 40);
     });
-    if (wanted) start();
+    if (wanted && silent()) hushed = true;
+    else if (wanted) start();
     render();
 
     // Day and night. An owl calls when night falls; a soft wave greets the day.
