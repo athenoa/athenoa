@@ -1,0 +1,37 @@
+---
+// The two-minute film of the Academy's platform, at a link to paste into emails and messages (Maria, 19 December
+// 2026: "can we host the video at a given url under the website that we can copy paste in such emails?"; "public
+// is ok"). The film is public/video/akadimia.mp4 (from athenoa-video/portal-intro, re-encoded to 16 MB so it plays
+// at once and stays under Cloudflare's 25 MB a file); its last frame is the poster and the link preview.
+import Base from '../../layouts/Base.astro';
+import TextPage from '../../components/TextPage.astro';
+
+const title = 'Η Ακαδημία σε δύο λεπτά';
+const description = 'Μια σύντομη περιήγηση στην πλατφόρμα της Ακαδημίας ΑΘΕΝΟΑ: τα ζωντανά μαθήματα, οι βιντεοσκοπήσεις και το υλικό κάθε Κύκλου.';
+---
+
+<Base title={`${title} | ΑΘΕΝΟΑ`} description={description} image="/video/akadimia.jpg" imageAlt="ΑΘΕΝΟΑ Ακαδημία">
+  <TextPage kicker="ΑΘΕΝΟΑ Ακαδημία" title={title}>
+    <video class="film" controls playsinline preload="metadata" poster="/video/akadimia.jpg" width="1920" height="1080">
+      <source src="/video/akadimia.mp4" type="video/mp4" />
+    </video>
+    <p class="film__go">
+      <a class="btn btn--l" href="https://learning.athenoa.academy/">Άνοιγμα στην πλατφόρμα της Ακαδημίας</a>
+    </p>
+  </TextPage>
+</Base>
+
+<style>
+  .film {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 1rem;
+    background: var(--blue-deep);
+    box-shadow: 0 1rem 2.5rem -1.2rem color-mix(in srgb, var(--blue-deep) 45%, transparent);
+  }
+  .film__go {
+    margin-top: var(--space-m);
+    text-align: center;
+  }
+</style>
