@@ -79,7 +79,7 @@ State when work stopped: all background agents were stopped. Hero candidates A/B
 - [x] Type decided: PP Editorial New titles, Tekst reading text; type switch removed (alternatives stay on /font-test)
 - [ ] Handwritten voice face not settled: six candidates on /font-test, waiting for Maria's pick
 - [x] Unknown addresses show the site's own 404 in the preview (trailingSlash 'ignore')
-- [ ] Before launch: web licences for PP Editorial New and Tekst (currently loaded from Maria's machine; Greek falls back to EB Garamond)
+- [x] No web licences needed for PP Editorial New and Tekst: EB Garamond in both languages (Maria, 20 December 2026)
 
 ## Added by Maria on 2026-10-10 (fifth round)
 
@@ -202,7 +202,7 @@ State when work stopped: all background agents were stopped. Hero candidates A/B
 - [x] Popups: close buttons are a cross only (course popup and newsletter; the waitlist already was)
 - [x] Wave drawings only animate while on screen (they were costing the browser work constantly, the cause of the machine running hot with the preview open)
 - [x] Title face: she chose Victor Narrow. Toggle and Victor Serif removed. Weights by size: hero and largest titles Light, .t-2 Regular, .t-3 Medium. Applied only where the font is installed (detected in Base.astro), otherwise Editorial New as before.
-- [ ] BEFORE LAUNCH: PP Editorial New needs a web licence and has no Greek (Greek pages stay in EB Garamond)
+- [x] PP Editorial New is out: EB Garamond in both languages (Maria, 20 December 2026)
 - [x] Hero highlight lies behind all the title's words
 - [x] About title: "About" sits close above the name
 - [x] Temple columns: the dark half discs inside the capitals' scrolls are gone (the discs and the block were one path and cancelled where they overlapped)
@@ -240,7 +240,7 @@ State when work stopped: all background agents were stopped. Hero candidates A/B
 - [x] PUBLISHED as a preview on GitHub Pages (repo made public at her choice, 11 October 2026). The preview build is adapted to the /athenoa path and marked noindex by scripts/pages-preview.mjs; the source stays built for the root of its own domain.
 - [x] Title face is PP Editorial New again (Victor Narrow dropped at her word, 11 October 2026). Visitors without Editorial New see a free stand-in for English titles (Noto Serif Display at 75% width, shipped), not Garamond.
 - [x] Footer on tablets and phones: the name sits closer above the two headings
-- [ ] What Athena will NOT see on the preview: PP Editorial New (she sees the stand-in), Tekst and Lolotte (trial fonts on Maria's Mac, not shipped: EB Garamond and Bradley Hand instead), the background music (file kept out of the repo until its licence is confirmed) and with it the fire sound, which follows the music
+- [ ] What Athena will NOT see on the preview: Lolotte (a trial font on Maria's Mac, not shipped: Bradley Hand instead), the background music (file kept out of the repo until its licence is confirmed) and with it the fire sound, which follows the music
 
 ## Added by Maria on 2026-10-12 (eighteenth round)
 

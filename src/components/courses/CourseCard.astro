@@ -320,6 +320,12 @@ const splitFee = (display: string) => {
     padding: 0.42rem 0 0.46rem;
     border-bottom: 1.5px solid var(--line);
   }
+  /* English labels are short: a narrower column for them, so the date stays on one line on a phone */
+  @media (max-width: 30rem) {
+    :global(html[lang='en']) .card__fact {
+      grid-template-columns: 4.3rem minmax(0, 1fr);
+    }
+  }
   .card__fact dt {
     font-size: var(--step--1);
     color: var(--ink-soft);

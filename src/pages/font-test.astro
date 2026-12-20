@@ -1,29 +1,14 @@
 ---
-// Type test: every typeface option on one page, in English and Greek. A working page for choosing
-// fonts, not part of the public site (noindex, left out of the sitemap). Delete it once the choice is made.
+// Type test: the typeface in use (EB Garamond, settled on 20 December 2026) and the handwriting still open,
+// in English and Greek. A working page for choosing fonts, not part of the public site (noindex, left out of
+// the sitemap). Delete it once the choice is made.
 import Base from '../layouts/Base.astro';
 import '@fontsource/alegreya/400-italic.css';
 
 const sets = [
   {
-    id: 'main',
-    name: 'In use: PP Editorial New titles, Tekst reading text',
-    note: 'Both load from this computer for now (trial or separately licensed cuts). Editorial New has no Greek and the Tekst trial has no accented Greek vowels, so Greek falls back to EB Garamond. A web licence for each is needed before launch.',
-  },
-  {
-    id: 'a',
-    name: 'EB Garamond throughout',
+    name: 'In use: EB Garamond throughout',
     note: 'Open licence and shipped with the site, so every visitor sees it. Complete Greek, including ancient polytonic.',
-  },
-  {
-    id: 'b',
-    name: 'Tekst throughout',
-    note: 'Loaded from this computer (trial cut). Greek capitals and plain lowercase only: accented Greek vowels, and & € ( ) % and curly quotes, fall back to EB Garamond.',
-  },
-  {
-    id: 'c',
-    name: 'PP Editorial New throughout',
-    note: 'Loaded from this computer. Latin only: everything in Greek falls back to EB Garamond.',
   },
 ];
 
@@ -161,13 +146,13 @@ const sample = {
   <section class="section wrap intro">
     <h1 class="t-1">Type test</h1>
     <p class="lead">
-      The type in use and its alternatives for titles and reading, then the handwritten voice: six first options and a wider gallery of thirty more.
+      The type in use for titles and reading, then the handwritten voice: six first options and a wider gallery of thirty more.
     </p>
   </section>
 
   {
     sets.map((set) => (
-      <section class="wrap set" data-fonts={set.id}>
+      <section class="wrap set">
         <header class="set__head">
           <h2 class="t-2">{set.name}</h2>
           <p class="set__note">{set.note}</p>

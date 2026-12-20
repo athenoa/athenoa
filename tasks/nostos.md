@@ -102,7 +102,7 @@ Styling: no identical card grid (DESIGN "Avoid"). Vary the box shapes (`--r-pebb
 
 **Sources.** Talks and writings as two lists, each linking to its concepts on the map and out to YouTube or the original page.
 
-**Type and copy.** Titles in the title face, reading text in Tekst, Greek in EB Garamond (check accented Greek renders: lessons, 2026-10-10). The voice face is only for her own short lines (`lines.json`) and annotations. Never use it for body text or controls. Interface labels for Nostos go in a new `src/data/nostos/ui.ts` (en and el), marked as new wording.
+**Type and copy.** Titles and reading text in EB Garamond, in both languages (check accented Greek renders: lessons, 2026-10-10). The voice face is only for her own short lines (`lines.json`) and annotations. Never use it for body text or controls. Interface labels for Nostos go in a new `src/data/nostos/ui.ts` (en and el), marked as new wording.
 
 **Motion and performance.** Use the site's attribute system (`data-reveal`, `data-reveal-group`, `data-draw`) for entrances. Nothing loops inside an SVG. Run `node scripts/perf.mjs` on the map page at rest. The map's SVG must be cheap: precomputed positions, no filters on the moving layer.
 

@@ -30,23 +30,21 @@
   /* Subtitles under large titles: a lighter step of the same blue */
   --sub-ink: color-mix(in srgb, var(--blue) 56%, var(--blue-light));
 
-  /* Type families. Chosen set: PP Editorial New for titles, Tekst for reading, a calligraphic
-     voice face for the personal lines. Editorial New and Tekst load from the visitor's own machine
-     for now (the installed cuts are trial or separately licensed and may not be shipped); anyone
-     without them, and any glyph they lack (Greek in Editorial New, accented Greek and some
-     punctuation in the Tekst trial), falls back to EB Garamond, which is shipped. */
-  --font-title: 'ATH Editorial', 'ATH Display', 'EB Garamond Variable', 'EB Garamond', Garamond, 'Times New Roman', serif;
-  --font-body: 'ATH Tekst', 'EB Garamond Variable', 'EB Garamond', Garamond, 'Times New Roman', serif;
+  /* Type families. EB Garamond for titles and reading, in every language (Maria, 20 December 2026:
+     "for the english site we should still use garamond to remain consistent"), and a calligraphic
+     voice face for the personal lines. It is shipped, and covers Greek, polytonic included. */
+  --font-title: 'EB Garamond Variable', 'EB Garamond', Garamond, 'Times New Roman', serif;
+  --font-body: 'EB Garamond Variable', 'EB Garamond', Garamond, 'Times New Roman', serif;
   /* The personal voice: greetings, asides, maxims. Handwritten: La Belle Aurore for English and
      Bradley Hand for Greek (see fonts.css), with a calligraphic italic behind them. */
   --hand-leading: 1.45;
   --font-hand: 'ATH Hand', 'Noto Serif Display Variable', 'EB Garamond Variable', 'EB Garamond', Garamond, serif;
   --title-weight: 400;
-  --title-weight-xl: 200;
-  --title-tracking: -0.012em;
-  --title-leading: 0.95;
-  --title-scale: 1;
-  --body-scale: 0.93;
+  --title-weight-xl: 400;
+  --title-tracking: -0.022em;
+  --title-leading: 0.96;
+  --title-scale: 0.86;
+  --body-scale: 1;
   --site-scale: 0.96; /* 0.9, then 0.96 the same evening (Athena: all the letters larger, they do not read well); the text only, every step (Maria, 24 November 2026: 0.92, then 0.86 'a little bit smaller'; 25 November: all text slightly larger, images and shapes as they are) */
 
   /* Space */
@@ -176,20 +174,6 @@ html[data-theme='dark'] .on-blue-light:not(.theme-day, .theme-day *) {
   color: var(--ink);
 }
 
-/* Greek pages. PP Editorial New has no Greek and the Tekst trial lacks accented Greek, so Greek text
-   would be pieced together from two typefaces. Until fonts with Greek are licensed, Greek pages are set
-   in EB Garamond throughout, at EB Garamond's own title scale. */
-html:is([lang='el'], [lang='grc']) {
-  --font-title: 'EB Garamond Variable', 'EB Garamond', Garamond, 'Times New Roman', serif;
-  --font-body: 'EB Garamond Variable', 'EB Garamond', Garamond, 'Times New Roman', serif;
-  --title-weight: 400;
-  --title-weight-xl: 400;
-  --title-tracking: -0.022em;
-  --title-leading: 0.96;
-  --title-scale: 0.86;
-  --body-scale: 1;
-}
-
 /* Greek pages: no handwriting (Maria, 22 November 2026: none of the Greek hands felt serious enough). The
    voice lines are set in the site's own classical serif, an italic of Noto Serif Display, finer than
    the reading face, so they read as the personal voice by their formatting alone. */
@@ -211,52 +195,9 @@ html[lang='grc'] {
   --font-hand: 'EB Garamond Variable', 'EB Garamond', Garamond, serif;
 }
 
-/* Alternates, used only by the /font-test page (a data-fonts attribute on a wrapper). */
-[data-fonts='main'] {
-  --font-title: 'ATH Editorial', 'EB Garamond Variable', 'EB Garamond', Garamond, serif;
-  --font-body: 'ATH Tekst', 'EB Garamond Variable', 'EB Garamond', Garamond, serif;
-  --title-weight: 400;
-  --title-weight-xl: 200;
-  --title-tracking: -0.012em;
-  --title-leading: 0.95;
-  --title-scale: 1;
-  --body-scale: 0.93;
-}
-[data-fonts='a'] {
-  --font-title: 'EB Garamond Variable', 'EB Garamond', Garamond, 'Times New Roman', serif;
-  --font-body: 'EB Garamond Variable', 'EB Garamond', Garamond, 'Times New Roman', serif;
-  --title-weight: 400;
-  --title-weight-xl: 400;
-  --title-tracking: -0.022em;
-  --title-leading: 0.96;
-  --title-scale: 0.86;
-  --body-scale: 1;
-}
-[data-fonts='b'] {
-  --font-title: 'ATH Tekst D', 'EB Garamond Variable', 'EB Garamond', Garamond, serif;
-  --font-body: 'ATH Tekst', 'EB Garamond Variable', 'EB Garamond', Garamond, serif;
-  --title-weight: 400;
-  --title-weight-xl: 400;
-  --title-tracking: -0.028em;
-  --title-leading: 0.98;
-  --title-scale: 0.78;
-  --body-scale: 0.93;
-}
-[data-fonts='c'] {
-  --font-title: 'ATH Editorial', 'EB Garamond Variable', 'EB Garamond', Garamond, serif;
-  --font-body: 'ATH Editorial', 'EB Garamond Variable', 'EB Garamond', Garamond, serif;
-  --title-weight: 400;
-  --title-weight-xl: 200;
-  --title-tracking: -0.012em;
-  --title-leading: 0.95;
-  --title-scale: 1;
-  --body-scale: 1.02;
-}
-
-/* Type scale (fluid). Declared wherever a type set is chosen, so the sizes follow that set. --site-scale makes
+/* Type scale (fluid). --site-scale makes
    everything a tad smaller across the site (Maria, 24 November 2026). */
 :root,
-[data-fonts],
 .text-larger {
   /* the reading sizes (small, body, lead) a size up again, headings as they were (Athena via Maria, 25 November
      2026: the body and every smaller line that matters were still too small on a phone). Was 0.94/1.14/1.35rem. */
@@ -267,10 +208,6 @@ html[lang='grc'] {
   --step-3: calc(clamp(2.5rem, 1.8rem + 3.4vw, 4.9rem) * var(--title-scale) * var(--site-scale));
   --step-4: calc(clamp(3.1rem, 1.9rem + 5.8vw, 7.6rem) * var(--title-scale) * var(--site-scale));
   --step-5: calc(clamp(3.4rem, 1.4rem + 9.6vw, 11.5rem) * var(--title-scale) * var(--site-scale));
-}
-[data-fonts]:not(html) {
-  font-family: var(--font-body);
-  font-size: var(--step-0);
 }
 
 /* Coloured surfaces. Add one of these to a container (a .panel, a .box, a section) and the

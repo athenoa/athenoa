@@ -716,8 +716,7 @@ const symbolFor = 'description';
     margin-top: calc(var(--space-m) * -0.6);
     font-size: clamp(1.6rem, 1.05rem + 2.3vw, 3.1rem);
   }
-  /* Greek is set in the fallback face, which runs wider than the title face: a step smaller,
-     so the long compound in the title stays whole on a phone */
+  /* Greek words run longer: sized so the long compound in the title stays whole on a phone */
   .body--page .body__title:lang(el) {
     font-size: calc(clamp(3.1rem, 1.9rem + 5.8vw, 7.6rem) * 0.86);
   }

@@ -53,7 +53,7 @@ html.motion [data-reveal='unveil'] {
   vertical-align: bottom;
   /* Room inside the mask for tails below the line (g, j, y) and marks above it. The titles are set
      tighter than their letters are tall, and Safari has no overflow-clip-margin, so the room has to
-     be real: 0.06em was not enough there, and the g of "Joining" lost its foot in the stand-in title
+     be real: 0.06em was not enough there, and the g of "Joining" lost its foot in an earlier title
      face. The negative margin gives the same space back, so nothing moves. */
   padding-block: 0.1em 0.32em;
   margin-block: -0.1em -0.32em;

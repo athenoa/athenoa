@@ -297,6 +297,15 @@ const cards = [
   .way--monthly .way__sum {
     font-size: min(var(--step-1), 7.5vw);
   }
+  /* "/ month" is longer than «/ μήνα»: a touch smaller on the narrow cards, so it stays beside the price */
+  @media (min-width: 64rem) {
+    :global(html[lang='en']) .way--monthly .way__amount {
+      column-gap: 0.25em;
+    }
+    :global(html[lang='en']) .way--monthly .way__unit {
+      font-size: calc(var(--step-0) * 0.85);
+    }
+  }
   .way__rate {
     font-weight: 560;
   }

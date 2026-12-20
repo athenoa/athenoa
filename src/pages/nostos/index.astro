@@ -359,6 +359,10 @@ const sections = arc
     font-weight: 560;
     color: var(--ink-strong);
   }
+  /* a long English name breaks inside itself, so its star is never left alone on a line */
+  :global(html[lang='en']) .nostos-list__label {
+    max-width: calc(100% - 1.1rem);
+  }
   .nostos-list__greek {
     font-family: 'EB Garamond Variable', 'EB Garamond', Garamond, serif;
     color: var(--ink-soft);

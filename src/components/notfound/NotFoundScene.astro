@@ -270,11 +270,8 @@ const emblems = { en: logo, el: logo, grc: logo };
   :global(html:is([data-nf-lang='en'], [data-nf-lang='grc'])) .nf [data-lang='el'] {
     display: none;
   }
-  /* Editorial New has no Greek and the Tekst trial lacks accented Greek: the Greek words are set
-     in EB Garamond throughout, so that no word is pieced together from two typefaces. */
+  /* The Greek words are set in the reading face, so that no word is pieced together from two typefaces. */
   .nf :is([data-lang='el'], [data-lang='grc']) {
-    --font-title: 'EB Garamond Variable', 'EB Garamond', Garamond, serif;
-    --font-body: 'EB Garamond Variable', 'EB Garamond', Garamond, serif;
     font-family: var(--font-body);
   }
 
@@ -406,7 +403,7 @@ const emblems = { en: logo, el: logo, grc: logo };
     margin: 0;
     padding-inline: var(--gutter);
   }
-  /* The sentence in the sky, in the reading face (Greek falls back to EB Garamond, see above). */
+  /* The sentence in the sky, in the reading face. */
   .nf__line {
     /* in the handwritten voice (client direction, 12 October 2026) */
     position: relative;
@@ -418,7 +415,7 @@ const emblems = { en: logo, el: logo, grc: logo };
     color: var(--ink-strong);
     text-wrap: balance;
   }
-  /* Greek in the handwritten face too (the rule above, which sets Greek in EB Garamond, would win) */
+  /* Greek in the handwritten face too (the rule above, which sets Greek in the reading face, would win) */
   .nf [data-lang='el'] .hand,
   .nf .hand[data-lang='el'] {
     font-family: 'ATH Lolotte', var(--font-hand);

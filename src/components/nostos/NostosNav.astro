@@ -119,4 +119,11 @@ const items: { href: string; label: string; english?: boolean }[] = [
     background: var(--blue-light);
     color: var(--blue-deep);
   }
+  /* English on a phone: a little tighter, so the four names keep to two rows */
+  @media (max-width: 30rem) {
+    :global(html[lang='en']) .nnav a,
+    :global(html[lang='en']) .nnav__here {
+      padding-inline: 0.6rem;
+    }
+  }
 </style>

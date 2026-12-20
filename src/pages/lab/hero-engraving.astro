@@ -377,7 +377,7 @@ const img = (src: { src: string }) => src.src;
   .eng__title {
     position: relative;
     isolation: isolate;
-    width: min(100%, calc(var(--eng-fit) * var(--type-wide, 1) * 1em));
+    width: min(100%, calc(var(--eng-fit) * 1em));
     font-size: var(--eng-fs);
     line-height: calc(var(--title-leading) + 0.05);
     color: var(--blue);
@@ -409,15 +409,11 @@ const img = (src: { src: string }) => src.src;
   }
   .eng__pens :global(.eng__pen) {
     position: absolute;
-    margin-top: var(--pen-top, 0.84em);
+    margin-top: 0.98em;
     height: 0.2em;
     max-width: none;
     overflow: visible;
     fill: var(--blue);
-  }
-  .eng--el .eng__pens,
-  .eng--grc .eng__pens {
-    --pen-top: 0.98em;
   }
   :global(html.motion) .eng__pens :global(.eng__pen) {
     clip-path: inset(-50% 100% -50% 0);

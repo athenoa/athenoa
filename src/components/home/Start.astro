@@ -148,6 +148,12 @@ const t = {
     gap: 0.9rem 1.1rem;
     margin-top: var(--space-m);
   }
+  /* English on a phone: a little less room at the sides, so "Explore the courses" stays on one line */
+  @media (max-width: 30rem) {
+    :global(html[lang='en']) .start__go :global(.btn) {
+      padding-inline: 1.5em;
+    }
+  }
   .start__lines {
     margin-top: var(--space-m);
   }
