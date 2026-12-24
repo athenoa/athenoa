@@ -567,6 +567,20 @@ export const coursesPage = {
       failedBank:
         'Your registration could not be saved just now. Please write to us at philathenea@athenoa.academy with your details; the account for the transfer is below.',
       continue: 'Continue to payment',
+      // a second monthly plan for the same course is stopped here, with the reason (Maria, 24 December 2026:
+      // "block anybody that tries to resubscribe to the same monthly subscription twice with a contextual error")
+      already: {
+        title: 'You are already paying monthly',
+        // the membership page's own title is an invitation («Become a Member»), not a name
+        membership: 'Academy membership',
+        text: 'The email {email} already has monthly instalments running for: {course}. They are taken automatically every month, so there is no need to pay again, and nothing has been charged now.',
+        help: 'Would you like to change your card or your tuition? Write to us at philathenea@athenoa.academy. If you are registering someone else, enter their own email.',
+      },
+      // by bank transfer nothing repeats by itself (Maria, 24 December 2026)
+      bankMonthly: {
+        title: 'If you pay in monthly instalments',
+        text: 'The transfer does not repeat by itself. Every month, please make the transfer for the instalment again and send us the proof of payment at philathenea@athenoa.academy.',
+      },
       doneTitle: 'Thank you: your registration is in',
       doneBank:
         'To complete it, transfer the amount to the account below and send the proof of payment to philathenea@athenoa.academy.',

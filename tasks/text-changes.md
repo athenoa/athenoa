@@ -478,3 +478,9 @@ The four earlier courses (The Hidden Non-Duality, and the three placeholders) ar
 - **FAQ:** 11 questions, answered only with what the site and the form already say. New wording, proposed.
 - **Maria's answers (5 December 2026):** the 14-day right of withdrawal added to section 6 (refund within 14 days; if studies began within them at the student's request, the lessons held are paid for pro rata); the months (Νοέμβριος 2026 – Φεβρουάριος 2027) kept as in the document; «ανά τετράμηνο» removed; section 8 written out in full (controller, data, legal basis, providers, transfers, retention, rights, the Hellenic DPA, changes). New wording, proposed. FAQ: late joining yes (everything is recorded); no prior knowledge needed. The FAQ also under the registration on the course pages and the membership page.
 - **Still open with Athena:** membership cancellations after the 14 days; course-to-membership credit; the certificate's conditions. A lawyer's read of section 6 and 8 is still wise.
+
+## Monthly payments made clear (24 December 2026)
+
+- **After paying by card** (/payment/success/ and /payment/membership/, EN and GRC): «Οι δόσεις χρεώνονται αυτόματα» and that there is no need to pay again; nothing for whoever paid in full; «Αν επιλέξατε μηνιαίες δόσεις…» for whoever came from a plain Stripe link (proposed).
+- **After choosing bank transfer** (the form's thanks) and in the confirmation email of a bank payment: the transfer does not repeat by itself, repeat it every month and send the proof (proposed).
+- **Registration form:** «Πληρώνετε ήδη με μηνιαίες δόσεις», when the email already pays monthly for the same course (proposed).

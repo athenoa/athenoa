@@ -16,6 +16,12 @@ export const paymentWords = {
       title: 'Καλώς ήρθατε στην Ακαδημία',
       text: ['Η πληρωμή σας ολοκληρώθηκε και είστε πλέον Μέλος της Ακαδημίας ΑΘΕΝΟΑ.', 'Θα σας στείλουμε σύντομα email με όλα όσα περιλαμβάνει η συνδρομή σας.'],
     },
+    // under the thanks: a monthly plan charges itself, so nobody comes back to pay again (Maria, 24 December 2026)
+    monthly: {
+      title: 'Οι δόσεις χρεώνονται αυτόματα',
+      sure: 'Κάθε μήνα η δόση χρεώνεται αυτόματα στην κάρτα ή στον λογαριασμό σας. Δεν χρειάζεται να πληρώσετε ξανά.',
+      maybe: 'Αν επιλέξατε μηνιαίες δόσεις, κάθε μήνα χρεώνονται αυτόματα στην κάρτα ή στον λογαριασμό σας. Δεν χρειάζεται να πληρώσετε ξανά.',
+    },
     failed: {
       kicker: 'Κάτι δεν πήγε καλά',
       title: 'Η πληρωμή δεν ολοκληρώθηκε',
@@ -42,6 +48,12 @@ export const paymentWords = {
       title: 'Welcome to the Academy',
       text: ['Your payment went through and you are now a Member of the ATHENOA Academy.', 'We will email you soon with everything your membership includes.'],
     },
+    // under the thanks: a monthly plan charges itself, so nobody comes back to pay again (Maria, 24 December 2026)
+    monthly: {
+      title: 'Your payments are automatic',
+      sure: 'Every month the instalment is taken automatically from your card or account. There is no need to pay again.',
+      maybe: 'If you chose monthly instalments, they are taken automatically from your card or account every month. There is no need to pay again.',
+    },
     failed: {
       kicker: 'Something went wrong',
       title: 'The payment did not go through',
@@ -67,6 +79,12 @@ export const paymentWords = {
       kicker: 'Χάριν ἴσμεν',
       title: 'Καλῶς ἤλθετε εἰς τὴν Ἀκαδημίαν',
       text: ['Ἡ καταβολὴ ἐτελέσθη καὶ νῦν ἑταῖροι τῆς Ἀκαδημίας ἐστέ.', 'Ἐν τάχει ἐπιστελοῦμεν ὑμῖν πάντα ὅσα ἡ ἑταιρεία περιέχει.'],
+    },
+    // under the thanks: a monthly plan charges itself, so nobody comes back to pay again (Maria, 24 December 2026)
+    monthly: {
+      title: 'Αἱ δόσεις αὐτομάτως λαμβάνονται',
+      sure: 'Κατὰ μῆνα ἡ δόσις αὐτομάτως ἀπὸ τῆς ὑμετέρας τραπέζης λαμβάνεται. Οὐ δεῖ ὑμᾶς αὖθις καταβαλεῖν.',
+      maybe: 'Εἰ κατὰ μῆνα καταβάλλειν εἵλεσθε, ἡ δόσις αὐτομάτως ἀπὸ τῆς ὑμετέρας τραπέζης λαμβάνεται. Οὐ δεῖ ὑμᾶς αὖθις καταβαλεῖν.',
     },
     failed: {
       kicker: 'Οὐ κατὰ γνώμην ἐχώρησεν',

@@ -35,6 +35,15 @@ const MONTHLY_NOTE = {
   en: 'Your monthly instalment is charged to your card automatically every month, on the same day of the month as your first payment. There is no need to pay again through the link.',
 };
 
+// Whoever pays by bank transfer in instalments repeats it themselves (Maria, 24 December 2026: "tell them that they need
+// to repeat this payment and send us receipt every month"). `plan` says which: 'monthly' is told plainly, 'full' nothing,
+// and while the team has not noted it, «if you pay in instalments».
+const BANK_NOTE = {
+  el: (sure: boolean) => `${sure ? 'Η μηνιαία κατάθεση' : 'Αν πληρώνετε με μηνιαίες δόσεις, η κατάθεση'} δεν επαναλαμβάνεται αυτόματα: κάθε μήνα κάνετε ξανά την κατάθεση της δόσης και μας στέλνετε το αποδεικτικό στο philathenea@athenoa.academy.`,
+  en: (sure: boolean) => `${sure ? 'Your monthly transfer' : 'If you pay in monthly instalments, the transfer'} does not repeat by itself: every month, please make the transfer for the instalment again and send us the proof of payment at philathenea@athenoa.academy.`,
+};
+const INSTALMENTS = ['odusseia', 'eu-zen', 'membership'];
+
 // The landscape at the foot of the email: each course its own scene from the student portal, so every email
 // about a course ends the same way (Maria, 29 November 2026); membership and anything else keep Delphi.
 // The pictures are public/email/<name>-full.png and <name>-mobile.png on the site.
@@ -88,7 +97,7 @@ Deno.serve(async (req) => {
   const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
   const { data: row } = await db
     .from('registrations')
-    .select('id, email, first_name, course, tier, locale, payment, payment_status, confirmation_sent_at')
+    .select('id, email, first_name, course, tier, locale, payment, plan, payment_status, confirmation_sent_at')
     .eq('id', id)
     .maybeSingle();
   if (!row || row.confirmation_sent_at || !row.email) return new Response('nothing to send', { status: 200 });
@@ -122,12 +131,16 @@ Deno.serve(async (req) => {
   // the subject is the email's own title
   const title = text.match(/<title>([^<]+)<\/title>/)?.[1] ?? (lang === 'en' ? 'Your place is secured' : 'Η θέση σας εξασφαλίστηκε');
   const place = PLACE[row.course] ?? { el: '', en: '' };
+  const note =
+    row.payment === 'monthly' ? MONTHLY_NOTE[lang]
+    : row.payment === 'bank' && row.plan !== 'full' && INSTALMENTS.includes(row.course) ? BANK_NOTE[lang](row.plan === 'monthly')
+    : '';
   const html = text
     .replaceAll('{{SITE}}', SITE)
     .replaceAll('{{ASSETS}}', ASSETS)
     .replaceAll('{{GREETING}}', lang === 'en' ? `Dear ${name.split(/\s+/)[0] || 'friend'},` : greekGreeting(name))
     .replaceAll('{{COURSE}}', place[lang])
-    .replaceAll('{{MONTHLY_NOTE}}', row.payment === 'monthly' ? `<p style="margin:0 0 14px;"><strong style="font-weight:600;color:#0b1c8c;">${MONTHLY_NOTE[lang]}</strong></p>` : '')
+    .replaceAll('{{MONTHLY_NOTE}}', note && `<p style="margin:0 0 14px;"><strong style="font-weight:600;color:#0b1c8c;">${note}</strong></p>`)
     .replaceAll('{{FOOTER}}', FOOTER[row.course] ?? 'delphi');
   const sent = await resend({
     from: FROM,

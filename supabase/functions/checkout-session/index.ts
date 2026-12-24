@@ -13,6 +13,9 @@
 // (public.event_terms; Maria, 18 December 2026: "then we show the terms and make them agree and then click pay and we
 // open stripe popup"): their statement of interest is older than two hours, so for them the agreement stands in for
 // the two hours; and the popup stays on that page when paid (redirect_on_completion never, the page says thank you).
+// POST { check: <course>, email }: is this email already paying monthly for the course? Answers { already }. The form
+// asks before it keeps anything, so nobody starts the same monthly plan twice (Maria, 24 December 2026: "block anybody
+// that tries to resubscribe to the same monthly subscription twice with a contextual error").
 import { createClient } from 'npm:@supabase/supabase-js@2.45.4';
 import { stripe } from '../_shared/installments.ts';
 
@@ -57,16 +60,71 @@ async function linkFor(url: string): Promise<Link | undefined> {
   return link;
 }
 
+// Which course a monthly price is for: Stripe's product «School Tuition» covers both cycles and the renewals, so it
+// cannot tell. A plan started in the site's popup says it itself (metadata.course); this is for the plans started from
+// a Payment Link. A new monthly price in Stripe goes here too.
+const COURSE_OF: Record<string, string> = {
+  price_1UdtV5K3LvruIRhYty0c6jM8: 'odusseia',
+  price_1UdtWLK3LvruIRhYBrjYHC40: 'odusseia',
+  price_1UeMVfK3LvruIRhYOs0lCOHq: 'eu-zen',
+  price_1UeMWKK3LvruIRhYlv1L7OhV: 'eu-zen',
+  price_1UeJXPK3LvruIRhYyKQI6Fbv: 'membership',
+  price_1UeMkkK3LvruIRhYjWv6mxKT: 'membership',
+  // a member's renewal, at the continuing prices
+  price_1UcjuDK3LvruIRhYVa8u8a4a: 'membership',
+  price_1UcjuDK3LvruIRhYNWCCJGis: 'membership',
+  price_1Ug4EgK3LvruIRhYywXM9KWk: 'membership',
+};
+// Asked of Stripe itself, which knows what still runs: a plan cancelled, or on its last month (told to end), does not
+// count, and one whose card failed does. The payer may have given Stripe another email than the form's: both are looked up.
+async function paysMonthly(email: string, course: string): Promise<boolean> {
+  const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
+  const { data } = await db
+    .from('registrations')
+    .select('stripe_customer_email')
+    .ilike('email', email.replace(/[\\%_]/g, '\\$&'))
+    .not('stripe_customer_email', 'is', null);
+  const emails = new Set([email, ...(data ?? []).map((r) => r.stripe_customer_email as string)].map((e) => e.trim().toLowerCase()));
+  // the search ignores capitals but learns of a new customer a minute late; the list knows at once
+  const found = await Promise.all(
+    [...emails].flatMap((e) => [
+      stripe(`/customers/search?limit=100&expand[]=data.subscriptions&query=${encodeURIComponent(`email:"${e}"`)}`),
+      stripe(`/customers?limit=100&expand[]=data.subscriptions&email=${encodeURIComponent(e)}`),
+    ]),
+  );
+  return found
+    .flatMap((page) => page.data)
+    .flatMap((customer) => customer.subscriptions?.data ?? [])
+    .some(
+      (sub) =>
+        ['active', 'trialing', 'past_due', 'unpaid'].includes(sub.status) &&
+        !sub.cancel_at_period_end &&
+        !sub.cancel_at &&
+        (sub.metadata?.course ?? COURSE_OF[sub.items?.data?.[0]?.price?.id]) === course,
+    );
+}
+
 Deno.serve(async (req) => {
   const headers = cors(req.headers.get('origin'));
   if (req.method === 'OPTIONS') return new Response(null, { headers });
   if (req.method !== 'POST') return new Response('method not allowed', { status: 405, headers });
   const fail = (status: number, error: string) => Response.json({ error }, { status, headers });
-  let body: { link?: string; reference?: string } = {};
+  let body: { link?: string; reference?: string; check?: string; email?: string } = {};
   try {
     body = await req.json();
   } catch {
     return fail(400, 'bad request');
+  }
+  if (body.check !== undefined) {
+    const email = String(body.email ?? '').trim();
+    if (!Object.values(COURSE_OF).includes(body.check) || !/^[^@\s"\\]+@[^@\s"\\]+\.[^@\s"\\]+$/.test(email) || email.length > 254)
+      return Response.json({ already: false }, { headers });
+    try {
+      return Response.json({ already: await paysMonthly(email, body.check) }, { headers });
+    } catch (e) {
+      console.error('checkout-session check', String(e));
+      return fail(502, 'stripe');
+    }
   }
   const reference = String(body.reference ?? '');
   if (!/^[0-9a-f-]{36}$/i.test(reference) || (body.link !== undefined && typeof body.link !== 'string'))
@@ -109,7 +167,7 @@ Deno.serve(async (req) => {
       mode: sale.recurring ? 'subscription' : 'payment',
       'line_items[0][quantity]': '1',
       client_reference_id: reference,
-      return_url: `${SITE}${lang === 'en' ? '/en' : ''}/payment/success/?session_id={CHECKOUT_SESSION_ID}`,
+      return_url: `${SITE}${lang === 'en' ? '/en' : ''}/payment/success/?pay=${sale.recurring ? 'monthly' : 'full'}&session_id={CHECKOUT_SESSION_ID}`,
       locale: lang,
       'automatic_tax[enabled]': 'true',
       billing_address_collection: 'auto',
@@ -143,8 +201,10 @@ Deno.serve(async (req) => {
     }
     if (reg.email) form.customer_email = reg.email;
     if (sale.promo) form.allow_promotion_codes = 'true';
-    if (sale.recurring) form['subscription_data[metadata][payment_link]'] = link!.id;
-    else {
+    if (sale.recurring) {
+      form['subscription_data[metadata][payment_link]'] = link!.id;
+      form['subscription_data[metadata][course]'] = reg.course;
+    } else {
       form.customer_creation = 'if_required';
       form.submit_type = 'book';
       if (sale.invoice) form['invoice_creation[enabled]'] = 'true';

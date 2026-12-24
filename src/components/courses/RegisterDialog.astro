@@ -305,6 +305,12 @@ const monthly = (tier: (typeof tiers)[number]) =>
                 {r.submitCard}
               </button>
               <p class="rg__privacy">{r.privacy}</p>
+              {/* already paying monthly for this course: no second plan, and why */}
+              <div class="rg__failed" role="alert" data-already hidden>
+                <strong class="rg__note-title">{r.already.title}</strong>
+                <p data-already-text data-text={fill(r.already.text, { course: course.slug === 'membership' ? r.already.membership : course.title })} />
+                <p>{r.already.help}</p>
+              </div>
               <div class="rg__failed" role="alert" data-failed hidden>
                 <p>{r.failed}</p>
                 <p>
@@ -327,6 +333,10 @@ const monthly = (tier: (typeof tiers)[number]) =>
             <p class="rg__total" data-done-total>
               {r.total}: <strong data-total>{fmt(upfrontPrice(first.price, discount))}</strong>
             </p>
+            <div class="rg__failed" data-done-bank>
+              <strong class="rg__note-title">{r.bankMonthly.title}</strong>
+              <p>{r.bankMonthly.text}</p>
+            </div>
             <dl class="rg__bank" data-done-bank>
               <div>
                 <dt>{bank.bankLabel}</dt>
@@ -398,6 +408,21 @@ const monthly = (tier: (typeof tiers)[number]) =>
   // the payment in the popup for everyone (Maria, 2 December 2026: "i want popup to be the default"); Stripe's
   // Payment Link page only when the popup cannot be had
   const popupOn = () => !!STRIPE_PK;
+  // Is this email already paying monthly for this course? Asked before anything is kept or paid. An error, or no
+  // answer in 6 seconds, leaves the way open: the question never stands in the way of a payment.
+  const alreadyMonthly = async (course: string, email: string) => {
+    try {
+      const res = await fetch(CHECKOUT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ check: course, email }),
+        signal: AbortSignal.timeout(6000),
+      });
+      return res.ok && ((await res.json()) as { already?: boolean }).already === true;
+    } catch {
+      return false;
+    }
+  };
   type EmbeddedCheckout = { mount(el: HTMLElement): void; destroy(): void };
   type StripeJs = { initEmbeddedCheckout(o: { fetchClientSecret: () => Promise<string> }): Promise<EmbeddedCheckout> };
   let stripeJs: Promise<StripeJs> | null = null;
@@ -435,6 +460,7 @@ const monthly = (tier: (typeof tiers)[number]) =>
     const form = dialog.querySelector<HTMLFormElement>('[data-register-form]')!;
     const done = dialog.querySelector<HTMLElement>('[data-done]')!;
     const failed = dialog.querySelector<HTMLElement>('[data-failed]')!;
+    const already = dialog.querySelector<HTMLElement>('[data-already]')!;
     const submit = form.querySelector<HTMLButtonElement>('[data-submit]')!;
     const scroll = dialog.querySelector<HTMLElement>('[data-register-scroll]')!;
     const field = (name: string) => form.elements.namedItem(name) as Control;
@@ -479,6 +505,7 @@ const monthly = (tier: (typeof tiers)[number]) =>
       if (mark) mark.hidden = pay === 'monthly' || !off;
       if (!submit.disabled) submit.textContent = pay === 'bank' ? submit.dataset.bank! : submit.dataset.card!;
     };
+    form.addEventListener('input', () => (already.hidden = true));
     form.addEventListener('change', (event) => {
       if ((event.target as HTMLInputElement).type === 'radio') update();
     });
@@ -546,6 +573,7 @@ const monthly = (tier: (typeof tiers)[number]) =>
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
       failed.hidden = true;
+      already.hidden = true;
       const tier = tierInput();
       const pay = payment();
       const link = pay === 'full' ? tier.dataset.full! : pay === 'monthly' ? tier.dataset.monthly! : '';
@@ -554,6 +582,18 @@ const monthly = (tier: (typeof tiers)[number]) =>
 
       const reference = newId();
       const value = (name: string) => field(name).value.trim();
+      if (pay === 'monthly') {
+        busy(true);
+        if (await alreadyMonthly(dialog.dataset.registerDialog!, value('email'))) {
+          busy(false);
+          const text = already.querySelector<HTMLElement>('[data-already-text]')!;
+          text.textContent = text.dataset.text!.replace('{email}', () => value('email'));
+          already.hidden = false;
+          already.scrollIntoView({ block: 'nearest' });
+          track('register_already', { course: dialog.dataset.registerDialog ?? '' });
+          return;
+        }
+      }
       const row: Record<string, unknown> = {
         id: reference,
         course: dialog.dataset.registerDialog,
@@ -635,6 +675,7 @@ const monthly = (tier: (typeof tiers)[number]) =>
         form.hidden = false;
       }
       failed.hidden = true;
+      already.hidden = true;
       if (opener?.isConnected) opener.focus({ preventScroll: true });
       opener = null;
     });
@@ -1052,6 +1093,11 @@ const monthly = (tier: (typeof tiers)[number]) =>
     border-radius: 1.3rem 1.6rem 1.4rem 1.7rem / 1.6rem 1.3rem 1.7rem 1.4rem;
     background: color-mix(in srgb, var(--blue-light) 55%, transparent);
     font-weight: 560;
+  }
+
+  .rg__note-title {
+    font-size: 1.12em;
+    font-weight: 700;
   }
 
   /* Stripe's checkout draws itself; it only needs room while it loads */

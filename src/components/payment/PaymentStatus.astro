@@ -48,6 +48,14 @@ const w = words[kind];
     <h1 class="t-1 pay__title" id="pay-title">{w.title}</h1>
     {/* both sentences in one paragraph, so the space between them matches the lines' (Maria, 24 November 2026) */}
     <p class="pay__text">{w.text.map((line, i) => <>{i > 0 && <br />}{line}</>)}</p>
+    {/* a monthly plan charges itself (Maria, 24 December 2026: "make it obvious"). The site's own checkout says in the
+        address how they paid (?pay=, checkout-session); from a plain Stripe link nobody knows, so it says «if» */}
+    {(kind === 'success' || kind === 'membership') && (
+      <div class="pay__monthly" data-monthly data-sure={words.monthly.sure}>
+        <strong>{words.monthly.title}</strong>
+        <p>{words.monthly.maybe}</p>
+      </div>
+    )}
     {kind !== 'failed' && <Signature class="pay__sign" />}
     <p class="pay__ask">{words.ask} <a href={`mailto:${email}`}>{email}</a></p>
     {/* no home button on the success page (Maria, 23 November 2026): the header still leads home */}
@@ -393,6 +401,40 @@ const w = words[kind];
     max-width: 34ch;
     font-size: clamp(1.02rem, min(0.9rem + 0.5vw, 2.6svh), 1.3rem);
   }
+  .pay__monthly {
+    max-width: 34rem;
+    margin: clamp(0.5rem, 1.4svh, 1.1rem) auto 0;
+    padding: clamp(0.4rem, 1.1svh, 0.85rem) 1rem;
+    border: 1.5px solid var(--gold);
+    border-radius: 1.3rem 1.6rem 1.4rem 1.7rem / 1.6rem 1.3rem 1.7rem 1.4rem;
+    background: color-mix(in srgb, var(--gold) 14%, transparent);
+    font-size: clamp(0.98rem, min(0.9rem + 0.3vw, 2.3svh), 1.12rem);
+    line-height: 1.35;
+    text-wrap: balance;
+  }
+  /* with the note the card stays one screen tall: a smaller laurel, the thanks in wider lines */
+  .pay__sheet:has(.pay__monthly:not([hidden])) {
+    padding-block: clamp(0.9rem, 2.4svh, 2rem);
+  }
+  .pay__sheet:has(.pay__monthly:not([hidden])) .pay__laurel {
+    width: clamp(2.2rem, 5svh, 4rem);
+  }
+  .pay__sheet:has(.pay__monthly:not([hidden])) .pay__text {
+    max-width: 54ch;
+    line-height: 1.4;
+  }
+  @media (max-height: 800px) {
+    .pay__sheet:has(.pay__monthly:not([hidden])) .pay__laurel {
+      display: none;
+    }
+  }
+  .pay__monthly strong {
+    color: var(--gold);
+    font-size: 1.12em;
+  }
+  .pay__monthly p {
+    margin: 0.15rem 0 0;
+  }
   .pay__sheet :global(.pay__sign) {
     display: block;
     width: clamp(5.2rem, 10svh, 7.5rem);
@@ -448,7 +490,7 @@ const w = words[kind];
       lang = localStorage.getItem('ath-pay-lang') ?? '';
     } catch {}
     if ((lang === 'en' || lang === 'grc') && !location.pathname.startsWith(`/${lang}/`))
-      return location.replace(`/${lang}` + location.pathname.replace(/^\/(en|grc)(?=\/)/, ''));
+      return location.replace(`/${lang}` + location.pathname.replace(/^\/(en|grc)(?=\/)/, '') + location.search);
     // whoever paid from the membership page thanks to the membership page, whichever page Stripe sent them to
     let from = '';
     try {
@@ -456,6 +498,11 @@ const w = words[kind];
     } catch {}
     if (/\/payment\/success\/?$/.test(location.pathname) && /^\/((en|grc)\/)?membership\/$/.test(from))
       return location.replace(location.pathname.replace(/success\/?$/, 'membership/') + location.search);
+    // paid monthly: say it plainly; paid in full: nothing to say
+    const monthly = document.querySelector<HTMLElement>('[data-monthly]');
+    const paid = new URLSearchParams(location.search).get('pay');
+    if (monthly && paid === 'monthly') monthly.querySelector('p')!.textContent = monthly.dataset.sure!;
+    if (monthly && paid === 'full') monthly.hidden = true;
     const thanks = /\/payment\/(success|membership)/.test(location.pathname);
     // "Σας ευχαριστούμε, Μαρία": the first name they gave in the form (the thank-you pages only)
     let name = '';
