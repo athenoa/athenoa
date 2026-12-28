@@ -21,6 +21,13 @@ export default defineConfig({
     '/en/contactus': '/en/about-athena/#contact',
     '/contactus-thank-you': '/',
     '/en/contactus-thank-you': '/en/',
+    // followed by visitors and not found, from the dashboard's list (Maria, 28 December 2026)
+    '/year-2025-2026': '/courses/',
+    '/en/year-2025-2026': '/en/courses/',
+    '/about': '/about-athena/',
+    '/en/about': '/en/about-athena/',
+    '/courses/odyssea': '/courses/odusseia/',
+    '/en/courses/odyssea': '/en/courses/odusseia/',
   },
   integrations: [
     sitemap({
