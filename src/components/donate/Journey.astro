@@ -1,0 +1,222 @@
+---
+// The way to the Academy, drawn as a journey (Maria, 30 December 2026: "instead of just the expected grid, just show an actual
+// journey there"): six scenes along one road, which draws itself as the page is scrolled, with a small sun travelling at its
+// head, up to the Academy. The scenes are the site's own (scripts/illustrations/journey-gen.mjs). Without motion the whole road is
+// simply there. Copy PROPOSED, for Maria and Athena to check.
+import Illustration from '../Illustration.astro';
+
+const stops = [
+  { scene: 'journey-1-departure', title: 'Μαθήματα ανοιχτά σε όλους', text: 'Η ελληνική φιλοσοφία προσιτή στον καθένα, και χρήσιμη στην πράξη, για τη ζωή του σήμερα.' },
+  { scene: 'journey-2-sea', title: 'Νέοι κύκλοι και καλεσμένοι', text: 'Περισσότεροι κύκλοι μαθημάτων, και διαλέξεις από προσκεκλημένους ομιλητές.' },
+  { scene: 'journey-6-cave', title: 'Μάθηση με συμμετοχή', text: 'Διαδραστικές δραστηριότητες, για να γίνεται κάθε μάθημα βίωμα.' },
+  { scene: 'journey-3-olives', title: 'Μια ζωντανή κοινότητα', text: 'Χώροι για να συναντιούνται οι μαθητές μας, και περισσότερα προνόμια για τα Μέλη.' },
+  { scene: 'journey-7-night', title: 'Οι νεότερες γενιές', text: 'Ψηφιακές εμπειρίες που μιλούν στους νέους, στη δική τους γλώσσα.' },
+  { scene: 'journey-5-delphi', title: 'Βιβλία', text: 'Να τυπώσουμε βιβλία που φέρνουν το ελληνικό ήθος σε κάθε σπίτι.' },
+];
+---
+
+<section class="jny section" aria-labelledby="jny-title">
+  <div class="wrap">
+    <header class="jny__head">
+      <h2 class="t-1" id="jny-title" data-split>Ο δρόμος ως εκεί</h2>
+      <p class="lead" data-reveal style="--delay:250ms">Θέλουμε να κάνουμε πολλά. Κάθε βήμα μάς φέρνει πιο κοντά.</p>
+    </header>
+
+    <div class="jny__road" data-journey>
+      <svg class="jny__line" aria-hidden="true" focusable="false" data-line></svg>
+      <ol class="jny__stops" role="list">
+        {stops.map((s) => (
+          <li class="jny__stop" data-stop>
+            <Illustration name={s.scene} class="jny__scene" note={false} draw />
+            <div class="jny__words" data-reveal>
+              <h3 class="t-3">{s.title}</h3>
+              <p>{s.text}</p>
+            </div>
+          </li>
+        ))}
+        <li class="jny__stop jny__stop--end" data-stop>
+          <Illustration name="temple" class="jny__temple" note={false} draw />
+          <h3 class="t-2" data-reveal>Η Ακαδημία μας</h3>
+        </li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<script>
+  // The road, measured from where the stops stand: on wide screens it weaves down between the scenes and the words; on
+  // narrow ones, where everything is centred, it is seen in the gaps between one stop and the next.
+  const NS = 'http://www.w3.org/2000/svg';
+  let leave: AbortController | null = null;
+
+  function setup() {
+    leave?.abort();
+    leave = null;
+    const road = document.querySelector<HTMLElement>('[data-journey]');
+    if (!road) return;
+    leave = new AbortController();
+    const { signal } = leave;
+    const svg = road.querySelector<SVGSVGElement>('[data-line]')!;
+    const stops = Array.from(road.querySelectorAll<HTMLElement>('[data-stop]'));
+    const still =
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches || new URLSearchParams(location.search).has('nomotion');
+    type Part = { path: SVGPathElement; length: number; from: number; to: number };
+    let parts: Part[] = [];
+    let sun: SVGCircleElement;
+
+    const draw = () => {
+      // where the road is drawn to: a little below the middle of the window
+      const reach = still ? Infinity : window.innerHeight * 0.62 - road.getBoundingClientRect().top;
+      let head: DOMPoint | null = null;
+      for (const { path, length, from, to } of parts) {
+        const p = Math.max(0, Math.min(1, (reach - from) / (to - from)));
+        path.style.strokeDashoffset = String(length * (1 - p));
+        path.style.visibility = p > 0 ? 'visible' : 'hidden';
+        if (p > 0) head = path.getPointAtLength(length * p);
+      }
+      sun.style.display = head && !still ? '' : 'none';
+      if (head) {
+        sun.setAttribute('cx', String(head.x));
+        sun.setAttribute('cy', String(head.y));
+      }
+    };
+
+    const build = () => {
+      const box = road.getBoundingClientRect();
+      const mid = box.width / 2;
+      const wide = window.matchMedia('(min-width: 48rem)').matches;
+      svg.setAttribute('viewBox', `0 0 ${box.width} ${box.height}`);
+      svg.replaceChildren();
+      const tops = stops.map((el) => {
+        const r = el.getBoundingClientRect();
+        return { top: r.top - box.top, bottom: r.bottom - box.top };
+      });
+      parts = tops.slice(1).map((next, i) => {
+        const here = tops[i];
+        const last = i === tops.length - 2;
+        const from = wide ? (i ? (here.top + here.bottom) / 2 : here.top) : here.bottom + 10;
+        const to = wide && !last ? (next.top + next.bottom) / 2 : next.top - 12;
+        const swing = wide ? 120 : 60;
+        const third = (to - from) / 3;
+        const path = document.createElementNS(NS, 'path');
+        path.setAttribute('d', `M${mid} ${from}C${mid + swing} ${from + third} ${mid - swing} ${to - third} ${mid} ${to}`);
+        svg.append(path);
+        const length = path.getTotalLength();
+        path.style.strokeDasharray = `${length} ${length}`;
+        return { path, length, from, to };
+      });
+      sun = document.createElementNS(NS, 'circle');
+      sun.setAttribute('r', '7');
+      svg.append(sun);
+      draw();
+    };
+
+    build();
+    const ro = new ResizeObserver(build);
+    ro.observe(road);
+    signal.addEventListener('abort', () => ro.disconnect());
+    let queued = false;
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(() => {
+          queued = false;
+          if (!signal.aborted) draw();
+        });
+      },
+      { passive: true, signal },
+    );
+  }
+
+  document.addEventListener('astro:page-load', setup);
+  setup();
+</script>
+
+<style>
+  .jny__head {
+    display: grid;
+    gap: var(--space-s);
+    justify-items: center;
+    text-align: center;
+  }
+  .jny__head .lead {
+    max-width: 38rem;
+  }
+  .jny__road {
+    position: relative;
+    margin-top: var(--space-l);
+  }
+  .jny__line {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .jny__line :global(path) {
+    fill: none;
+    stroke: var(--gold);
+    stroke-width: 3;
+    stroke-linecap: round;
+  }
+  .jny__line :global(circle) {
+    fill: var(--gold);
+    stroke: var(--paper);
+    stroke-width: 3;
+  }
+  .jny__stops {
+    display: grid;
+    gap: 6.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .jny__stop {
+    display: grid;
+    gap: var(--space-s);
+    justify-items: center;
+    text-align: center;
+  }
+  .jny__stop :global(.jny__scene) {
+    width: min(100%, 26rem);
+    color: var(--ink-strong);
+    /* the scenes run on past their frame: let them fade out at the sides, not stop */
+    mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  }
+  .jny__words {
+    display: grid;
+    gap: 0.6rem;
+    max-width: 21rem;
+  }
+  .jny__stop :global(.jny__temple) {
+    width: min(70%, 15rem);
+  }
+  @media (min-width: 48rem) {
+    .jny__stops {
+      gap: var(--space-l);
+    }
+    .jny__stop:not(.jny__stop--end) {
+      grid-template-columns: minmax(0, 1fr) 7.5rem minmax(0, 1fr);
+      align-items: center;
+      gap: 0;
+    }
+    .jny__stop :global(.jny__scene) {
+      grid-area: 1 / 1;
+    }
+    .jny__words {
+      grid-area: 1 / 3;
+    }
+    .jny__stop:nth-child(even) :global(.jny__scene) {
+      grid-area: 1 / 3;
+    }
+    .jny__stop:nth-child(even) .jny__words {
+      grid-area: 1 / 1;
+    }
+    .jny__stop--end {
+      margin-top: 4rem;
+    }
+  }
+</style>

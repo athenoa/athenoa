@@ -3,10 +3,11 @@
 // select other and fill it up through a text box, and then click donate, and then we generate the Stripe checkout link
 // dynamically and allow them on the same page as a pop-up to do the donation. We will need to add some images and some
 // storytelling in that donation page, but for now, just create it"). checkout-session makes the Stripe checkout for the
-// amount; stripe-webhook keeps it apart from the courses' payments. Its story is
-// Vision.astro. Greek only and not indexed until Maria says it is ready. Copy PROPOSED, for Maria and Athena to check.
+// amount; stripe-webhook keeps it apart from the courses' payments. It opens with
+// the vision (Vision.astro) and the way there (Journey.astro), and ends with the plea and the amounts (Maria, the same day). Greek only and not indexed until Maria says it is ready. Copy PROPOSED, for Maria and Athena to check.
 import Base from '../layouts/Base.astro';
 import Media from '../components/Media.astro';
+import Journey from '../components/donate/Journey.astro';
 import Vision from '../components/donate/Vision.astro';
 import photo from '../assets/media/gathering-pines-acropolis.jpg';
 import { site } from '../data/el/site';
@@ -20,6 +21,9 @@ const max = 5000;
 ---
 
 <Base title={`Στηρίξτε την Ακαδημία | ${site.name}`} description="Στηρίξτε το έργο της Ακαδημίας ΑΘΕΝΟΑ με μια δωρεά." image={photo} noindex>
+  <Vision />
+  <Journey />
+
   <section class="don section" aria-labelledby="don-title">
     <div class="wrap don__column">
       <div class="don__photo">
@@ -29,21 +33,20 @@ const max = 5000;
           shape="arch"
           ratio="4 / 5"
           focus="42% 50%"
-          priority
         />
       </div>
 
-      <div class="don__side" id="dorea" data-donate data-min={min} data-max={max}>
+      <div class="don__side" data-donate data-min={min} data-max={max}>
         <div data-ask>
-          <h1 class="t-1" id="don-title">Στηρίξτε την Ακαδημία</h1>
-          <p class="lead don__lead">
-            Με τη δωρεά σας βοηθάτε την ΑΘΕΝΟΑ να κρατά ζωντανή την Ελληνική Φιλοσοφία, ως τρόπο ζωής, και να ανοίγει τις
-            συναντήσεις της σε όλους. Κάθε προσφορά, μικρή ή μεγάλη, είναι πολύτιμη.
+          <h2 class="t-1" id="don-title" data-split>Βοηθήστε μας να φτάσουμε ως εκεί</h2>
+          <p class="lead don__lead" data-reveal style="--delay:250ms">
+            Αυτόν τον δρόμο δεν μπορούμε να τον κάνουμε μόνοι μας. Αν το όραμά μας σας αγγίζει, στηρίξτε το. Κάθε προσφορά, μικρή ή
+            μεγάλη, είναι ένα βήμα.
           </p>
 
           <noscript><p>Η δωρεά με κάρτα χρειάζεται JavaScript. Γράψτε μας στο philathenea@athenoa.academy.</p></noscript>
 
-          <form class="don__form" data-form novalidate hidden>
+          <form class="don__form" data-form data-reveal style="--delay:400ms" novalidate hidden>
             <fieldset class="don__set">
               <legend class="don__legend">Επιλέξτε ποσό</legend>
               <div class="don__amounts">
@@ -91,8 +94,6 @@ const max = 5000;
       </div>
     </dialog>
   </section>
-
-  <Vision />
 </Base>
 
 <script>
@@ -237,10 +238,6 @@ const max = 5000;
   }
   .don__side {
     width: min(100%, 38rem);
-  }
-  /* the button at the end of the story comes back here, clear of the header */
-  .don__side {
-    scroll-margin-top: calc(var(--header-h) + 2rem);
   }
   .don__lead {
     margin-top: var(--space-s);

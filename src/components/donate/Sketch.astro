@@ -1,0 +1,179 @@
+---
+// One of the architect's sketches, drawn on the page when it is scrolled to: first its pencil lines, one by one and along the
+// lines of the drawing itself, then the shading in hatched strokes (Maria, 30 December 2026: "can we also animate them being
+// sketched now?"). The lines and the empty page come from scripts/academy-sketches/trace.py. The finished picture is an ordinary
+// <Media>: without motion, without JavaScript, or if anything fails to load, it is simply there.
+import { getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import Media from '../Media.astro';
+
+interface Props {
+  n: number;
+  src: ImageMetadata;
+  paper: ImageMetadata;
+  alt: string;
+  caption?: string;
+  sizes?: string;
+}
+const { n, src, paper, ...rest } = Astro.props;
+const [full, empty] = await Promise.all([src, paper].map((image) => getImage({ src: image, format: 'webp', width: image.width })));
+---
+
+<Media class="sketch" src={src} {...rest} data-sketch={`/academy/sketch-${n}.json`} data-full={full.src} data-paper={empty.src} />
+
+<script>
+  type Lines = { w: number; h: number; lines: number[][] };
+  type Stroke = { path: Path2D; length: number; at: number; time: number; width: number; done: number };
+  const SECONDS = 6.5;
+
+  const picture = (src: string) =>
+    new Promise<HTMLImageElement>((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = reject;
+      img.src = src;
+    });
+
+  // the shading: hatched strokes, all leaning one way as a hand's do, from the middle outwards
+  function shading(w: number, h: number) {
+    const cell = w / 11;
+    const strokes: Stroke[] = [];
+    for (let y = -cell / 2; y < h + cell / 2; y += cell * 0.8) {
+      for (let x = -cell / 2; x < w + cell / 2; x += cell * 0.8) {
+        const path = new Path2D();
+        const rows = 7;
+        const step = (cell * 1.25) / rows;
+        let length = 0;
+        let last: [number, number] | null = null;
+        for (let r = 0; r <= rows; r++) {
+          const off = (Math.random() - 0.5) * step * 0.8;
+          const a: [number, number] = [x + r * step + off, y + cell * 1.2 + off];
+          const b: [number, number] = [x + r * step + cell * 0.45 + off, y - cell * 0.2 - off];
+          for (const p of r % 2 ? [b, a] : [a, b]) {
+            if (last) {
+              path.lineTo(...p);
+              length += Math.hypot(p[0] - last[0], p[1] - last[1]);
+            } else path.moveTo(...p);
+            last = p;
+          }
+        }
+        const away = Math.hypot((x + cell / 2) / w - 0.5, (y + cell / 2) / h - 0.5) / 0.71;
+        strokes.push({ path, length, at: 0.4 + Math.min(1, away) * 0.36 + Math.random() * 0.1, time: 0.13, width: step * 1.7, done: 0 });
+      }
+    }
+    return strokes;
+  }
+
+  function pencil({ lines }: Lines) {
+    return lines.map((flat, i): Stroke => {
+      const path = new Path2D();
+      let [x, y] = flat;
+      let length = 0;
+      path.moveTo(x, y);
+      for (let k = 2; k < flat.length; k += 2) {
+        x += flat[k];
+        y += flat[k + 1];
+        length += Math.hypot(flat[k], flat[k + 1]);
+        path.lineTo(x, y);
+      }
+      return { path, length, at: (i / lines.length) * 0.62, time: Math.min(0.12, 0.02 + length / 3000), width: 4.5, done: 0 };
+    });
+  }
+
+  function sketch(figure: HTMLElement, signal: AbortSignal) {
+    const clip = figure.querySelector<HTMLElement>('.media__clip')!;
+    const finish = () => figure.classList.add('is-sketched');
+    const io = new IntersectionObserver(
+      async ([entry]) => {
+        if (!entry.isIntersecting) return;
+        io.disconnect();
+        try {
+          const [data, full, paper] = await Promise.all([
+            fetch(figure.dataset.sketch!).then((r) => (r.ok ? (r.json() as Promise<Lines>) : Promise.reject(new Error('lines')))),
+            picture(figure.dataset.full!),
+            picture(figure.dataset.paper!),
+          ]);
+          if (signal.aborted) return;
+          const canvas = document.createElement('canvas');
+          canvas.className = 'sketch__canvas';
+          canvas.width = data.w;
+          canvas.height = data.h;
+          canvas.setAttribute('aria-hidden', 'true');
+          const ctx = canvas.getContext('2d')!;
+          ctx.drawImage(paper, 0, 0, data.w, data.h);
+          clip.append(canvas);
+          // every stroke lays down the finished drawing itself, along its own path
+          ctx.strokeStyle = ctx.createPattern(full, 'no-repeat')!;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          let waiting = [...pencil(data), ...shading(data.w, data.h)].sort((a, b) => a.at - b.at);
+          let begun = 0;
+          const frame = (now: number) => {
+            if (signal.aborted) return;
+            begun ||= now;
+            const t = (now - begun) / 1000 / SECONDS;
+            let going = 0;
+            for (const s of waiting) {
+              if (s.at > t) break;
+              const p = Math.min(1, (t - s.at) / s.time);
+              const from = Math.max(0, s.done - 2);
+              const to = s.length * p;
+              ctx.lineWidth = s.width;
+              ctx.setLineDash([to - from, s.length + 10]);
+              ctx.lineDashOffset = -from;
+              ctx.stroke(s.path);
+              s.done = to;
+              if (p < 1) going++;
+            }
+            waiting = waiting.filter((s) => s.at > t || s.done < s.length);
+            if (waiting.length || going) return void requestAnimationFrame(frame);
+            finish();
+            canvas.addEventListener('transitionend', () => canvas.remove(), { once: true });
+          };
+          requestAnimationFrame(frame);
+        } catch {
+          finish();
+        }
+      },
+      { threshold: 0.3 },
+    );
+    io.observe(figure);
+    signal.addEventListener('abort', () => io.disconnect());
+  }
+
+  let leave: AbortController | null = null;
+  function setup() {
+    leave?.abort();
+    leave = new AbortController();
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || new URLSearchParams(location.search).has('nomotion')) return;
+    for (const figure of document.querySelectorAll<HTMLElement>('[data-sketch]:not(.is-sketched)')) {
+      figure.classList.add('is-waiting');
+      sketch(figure, leave.signal);
+    }
+  }
+  document.addEventListener('astro:page-load', setup);
+  setup();
+</script>
+
+<style is:global>
+  /* until the pencil starts there is only paper, never a glimpse of the finished drawing */
+  .sketch.is-waiting .media__clip {
+    background: #eeebe3;
+  }
+  .sketch.is-waiting .media__clip picture {
+    opacity: 0;
+  }
+  .sketch.is-waiting.is-sketched .media__clip picture {
+    opacity: 1;
+  }
+  .sketch__canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transition: opacity 0.8s var(--ease-soft);
+  }
+  .is-sketched .sketch__canvas {
+    opacity: 0;
+  }
+</style>
