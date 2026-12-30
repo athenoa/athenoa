@@ -1,29 +1,27 @@
 ---
-// One of the architect's sketches, drawn on the page when it is scrolled to: first its pencil lines, one by one and along the
-// lines of the drawing itself, then the shading in hatched strokes (Maria, 30 December 2026: "can we also animate them being
-// sketched now?"). The lines and the empty page come from scripts/academy-sketches/trace.py. The finished picture is an ordinary
-// <Media>: without motion, without JavaScript, or if anything fails to load, it is simply there.
+// One of the architect's sketches, painted onto the empty page in hatched strokes when it is scrolled to (Maria, 30 December 2026:
+// "can we also animate them being sketched now?", then "instead of the outline and then the paintbrushes do straight the
+// paintbrushes"). The empty page comes from scripts/academy-sketches/paper.py. The finished picture is an ordinary <Media>:
+// without motion, without JavaScript, or if anything fails to load, it is simply there.
 import { getImage } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import Media from '../Media.astro';
 
 interface Props {
-  n: number;
   src: ImageMetadata;
   paper: ImageMetadata;
   alt: string;
   sizes?: string;
 }
-const { n, src, paper, ...rest } = Astro.props;
+const { src, paper, ...rest } = Astro.props;
 const [full, empty] = await Promise.all([src, paper].map((image) => getImage({ src: image, format: 'webp', width: image.width })));
 ---
 
-<Media class="sketch" src={src} {...rest} data-sketch={`/academy/sketch-${n}.json`} data-full={full.src} data-paper={empty.src} />
+<Media class="sketch" src={src} {...rest} data-sketch data-full={full.src} data-paper={empty.src} />
 
 <script>
-  type Lines = { w: number; h: number; lines: number[][] };
   type Stroke = { path: Path2D; length: number; at: number; time: number; width: number; done: number };
-  const SECONDS = 6.5;
+  const SECONDS = 6;
 
   const picture = (src: string) =>
     new Promise<HTMLImageElement>((resolve, reject) => {
@@ -33,8 +31,8 @@ const [full, empty] = await Promise.all([src, paper].map((image) => getImage({ s
       img.src = src;
     });
 
-  // the shading: hatched strokes, all leaning one way as a hand's do, from the middle outwards
-  function shading(w: number, h: number) {
+  // hatched strokes, all leaning one way as a hand's do, from the middle outwards
+  function brushes(w: number, h: number) {
     const cell = w / 11;
     const strokes: Stroke[] = [];
     for (let y = -cell / 2; y < h + cell / 2; y += cell * 0.8) {
@@ -57,26 +55,10 @@ const [full, empty] = await Promise.all([src, paper].map((image) => getImage({ s
           }
         }
         const away = Math.hypot((x + cell / 2) / w - 0.5, (y + cell / 2) / h - 0.5) / 0.71;
-        strokes.push({ path, length, at: 0.4 + Math.min(1, away) * 0.36 + Math.random() * 0.1, time: 0.13, width: step * 1.7, done: 0 });
+        strokes.push({ path, length, at: Math.min(1, away) * 0.68 + Math.random() * 0.12, time: 0.2, width: step * 1.7, done: 0 });
       }
     }
     return strokes;
-  }
-
-  function pencil({ lines }: Lines) {
-    return lines.map((flat, i): Stroke => {
-      const path = new Path2D();
-      let [x, y] = flat;
-      let length = 0;
-      path.moveTo(x, y);
-      for (let k = 2; k < flat.length; k += 2) {
-        x += flat[k];
-        y += flat[k + 1];
-        length += Math.hypot(flat[k], flat[k + 1]);
-        path.lineTo(x, y);
-      }
-      return { path, length, at: (i / lines.length) * 0.62, time: Math.min(0.12, 0.02 + length / 3000), width: 4.5, done: 0 };
-    });
   }
 
   function sketch(figure: HTMLElement, signal: AbortSignal) {
@@ -87,25 +69,21 @@ const [full, empty] = await Promise.all([src, paper].map((image) => getImage({ s
         if (!entry.isIntersecting) return;
         io.disconnect();
         try {
-          const [data, full, paper] = await Promise.all([
-            fetch(figure.dataset.sketch!).then((r) => (r.ok ? (r.json() as Promise<Lines>) : Promise.reject(new Error('lines')))),
-            picture(figure.dataset.full!),
-            picture(figure.dataset.paper!),
-          ]);
+          const [full, paper] = await Promise.all([picture(figure.dataset.full!), picture(figure.dataset.paper!)]);
           if (signal.aborted) return;
           const canvas = document.createElement('canvas');
           canvas.className = 'sketch__canvas';
-          canvas.width = data.w;
-          canvas.height = data.h;
+          const w = (canvas.width = full.naturalWidth);
+          const h = (canvas.height = full.naturalHeight);
           canvas.setAttribute('aria-hidden', 'true');
           const ctx = canvas.getContext('2d')!;
-          ctx.drawImage(paper, 0, 0, data.w, data.h);
+          ctx.drawImage(paper, 0, 0, w, h);
           clip.append(canvas);
           // every stroke lays down the finished drawing itself, along its own path
           ctx.strokeStyle = ctx.createPattern(full, 'no-repeat')!;
           ctx.lineCap = 'round';
           ctx.lineJoin = 'round';
-          let waiting = [...pencil(data), ...shading(data.w, data.h)].sort((a, b) => a.at - b.at);
+          let waiting = brushes(w, h).sort((a, b) => a.at - b.at);
           let begun = 0;
           const frame = (now: number) => {
             if (signal.aborted) return;
@@ -155,7 +133,7 @@ const [full, empty] = await Promise.all([src, paper].map((image) => getImage({ s
 </script>
 
 <style is:global>
-  /* until the pencil starts there is only paper, never a glimpse of the finished drawing */
+  /* until the first stroke there is only paper, never a glimpse of the finished drawing */
   .sketch.is-waiting .media__clip {
     background: #eeebe3;
   }

@@ -14,30 +14,28 @@ import paper3 from '../../assets/academy/paper-3.jpg';
 
 <section class="vis section" aria-labelledby="vis-title">
   <div class="wrap vis__column">
-    <h1 class="t-1" id="vis-title" data-split>Το όραμά μας: μια νέα Ακαδημία</h1>
-    <p class="lead vis__lead" data-reveal style="--delay:300ms">
-      Ονειρευόμαστε έναν τόπο αληθινό. Μια φιλοσοφική Ακαδημία ανάμεσα σε βουνά και δέντρα, όπου η ελληνική σοφία θα διδάσκεται,
-      θα συζητιέται και θα βιώνεται.
-    </p>
+    <h1 class="t-1 vis__title" id="vis-title">
+      <span class="vis__small" data-split>Το όραμά μας: μια νέα</span>{' '}
+      <span class="vis__big" data-split style="--delay:350ms">Πλατωνική Ακαδημία</span>
+    </h1>
     <div class="vis__afar">
       <Sketch
-      n={1}
       src={afar}
       paper={paper1}
       alt="Σκίτσο αρχιτέκτονα με μολύβι: η Ακαδημία από μακριά, στην πλαγιά ενός βουνού, με έναν κλασικό ναό στο κέντρο, σύγχρονα κτίρια γύρω του και ένα υπαίθριο θέατρο"
       sizes="(min-width: 64rem) 60rem, 92vw"
       />
     </div>
-    <p class="vis__words" data-reveal>
-      Την Ακαδημία του Πλάτωνα, ξανά από την αρχή: πιστή στην κληρονομιά της και φτιαγμένη για τον σημερινό άνθρωπο. Στην καρδιά
-      της ένα κτίριο κλασικής αρχιτεκτονικής και, γύρω του, χώροι σύγχρονοι, ανοιχτοί στο φως.
+    <p class="lead vis__words" data-reveal>
+      Ονειρευόμαστε μια μοντέρνα πλατωνική Ακαδημία, πιστή στην κληρονομιά της και φτιαγμένη για το σήμερα. Έναν τόπο ανάμεσα σε
+      βουνά και δέντρα, όπου η ελληνική σοφία θα διδάσκεται, θα συζητιέται και θα βιώνεται.
     </p>
     <div class="vis__inside">
       <div class="vis__room" data-depth="0.12">
-        <Sketch n={2} src={hall} paper={paper2} alt="Σκίτσο αρχιτέκτονα με μολύβι: η αίθουσα ομιλιών, σαν αμφιθέατρο, με το φως να πέφτει στον ομιλητή" sizes="(min-width: 48rem) 29rem, 92vw" />
+        <Sketch src={hall} paper={paper2} alt="Σκίτσο αρχιτέκτονα με μολύβι: η αίθουσα ομιλιών, σαν αμφιθέατρο, με το φως να πέφτει στον ομιλητή" sizes="(min-width: 48rem) 29rem, 92vw" />
       </div>
       <div class="vis__room vis__room--low" data-depth="-0.12">
-        <Sketch n={3} src={library} paper={paper3} alt="Σκίτσο αρχιτέκτονα με μολύβι: η βιβλιοθήκη, με ψηλούς τοίχους από βιβλία και μια αυλή με ελιά" sizes="(min-width: 48rem) 29rem, 92vw" />
+        <Sketch src={library} paper={paper3} alt="Σκίτσο αρχιτέκτονα με μολύβι: η βιβλιοθήκη, με ψηλούς τοίχους από βιβλία και μια αυλή με ελιά" sizes="(min-width: 48rem) 29rem, 92vw" />
       </div>
     </div>
   </div>
@@ -50,7 +48,19 @@ import paper3 from '../../assets/academy/paper-3.jpg';
     justify-items: center;
     text-align: center;
   }
-  .vis__lead,
+  /* «Πλατωνική Ακαδημία» carries the title (Maria, 30 December 2026) */
+  .vis__title > span {
+    display: block;
+  }
+  .vis__small {
+    font-size: 0.56em;
+    line-height: 1.2;
+  }
+  .vis__big {
+    margin-top: 0.12em;
+    font-size: 1.16em;
+    line-height: 1.02;
+  }
   .vis__words {
     max-width: 38rem;
     text-wrap: pretty;

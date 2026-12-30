@@ -1,18 +1,19 @@
 ---
-// The way to the Academy, drawn as a journey (Maria, 30 December 2026: "instead of just the expected grid, just show an actual
-// journey there"): six steps along one road, which draws itself as the page is scrolled, with a small sun travelling at its
-// head, up to the Academy. Each step has a drawing of the thing itself ("actual contextual icons of each of the things we are
-// talking about"): src/assets/illustrations/way-*.svg. Without motion the whole road is simply there.
+// The way to the Academy, as a journey (Maria, 30 December 2026: "instead of just the expected grid, just show an actual journey
+// there"): six steps on one centred line, joined by a road that draws itself as the page is scrolled, up to the Academy:
+// the last stretch passes behind the arch of the photograph below (src/pages/donate.astro). Each step
+// has a symbol of the thing itself, in the site's own style (scripts/illustrations/steps-gen.mjs). Everything keeps to the middle:
+// drawings left and right in turn were "a mess". Without motion the whole road is simply there.
 // Copy PROPOSED, for Maria and Athena to check.
 import Illustration from '../Illustration.astro';
 
 const stops = [
-  { icon: 'way-open-courses', title: 'Μαθήματα ανοιχτά σε όλους', text: 'Η ελληνική φιλοσοφία προσιτή στον καθένα, και χρήσιμη στην πράξη, για τη ζωή του σήμερα.' },
-  { icon: 'way-guest-lectures', title: 'Νέοι κύκλοι και καλεσμένοι', text: 'Περισσότεροι κύκλοι μαθημάτων, και διαλέξεις από προσκεκλημένους ομιλητές.' },
-  { icon: 'way-interactive', title: 'Διαδραστική μάθηση', text: 'Δραστηριότητες, για να γίνεται κάθε μάθημα βίωμα.' },
-  { icon: 'way-community', title: 'Μια ζωντανή κοινότητα', text: 'Χώροι για να συναντιούνται οι μαθητές μας, και περισσότερα προνόμια για τα Μέλη.' },
-  { icon: 'way-young-digital', title: 'Οι νεότερες γενιές', text: 'Ψηφιακές εμπειρίες που μιλούν στους νέους, στη δική τους γλώσσα.' },
-  { icon: 'way-books', title: 'Βιβλία', text: 'Να τυπώσουμε βιβλία που φέρνουν το ελληνικό ήθος σε κάθε σπίτι.' },
+  { icon: 'step-gate', title: 'Μαθήματα ανοιχτά σε όλους', text: 'Η ελληνική φιλοσοφία προσιτή στον καθένα, και χρήσιμη στην πράξη, για τη ζωή του σήμερα.' },
+  { icon: 'step-theatre', title: 'Νέοι κύκλοι και καλεσμένοι', text: 'Περισσότεροι κύκλοι μαθημάτων, και διαλέξεις από προσκεκλημένους ομιλητές.' },
+  { icon: 'step-tablet', title: 'Διαδραστική μάθηση', text: 'Δραστηριότητες, για να γίνεται κάθε μάθημα βίωμα.' },
+  { icon: 'step-circle', title: 'Μια ζωντανή κοινότητα', text: 'Χώροι για να συναντιούνται οι μαθητές μας, και περισσότερα προνόμια για τα Μέλη.' },
+  { icon: 'step-owls', title: 'Οι νεότερες γενιές', text: 'Ψηφιακές εμπειρίες που μιλούν στους νέους, στη δική τους γλώσσα.' },
+  { icon: 'step-book', title: 'Βιβλία', text: 'Να τυπώσουμε βιβλία που φέρνουν το ελληνικό ήθος σε κάθε σπίτι.' },
 ];
 ---
 
@@ -20,111 +21,52 @@ const stops = [
   <div class="wrap">
     <h2 class="t-1 jny__title" id="jny-title" data-split>Το ταξίδι</h2>
 
-    <div class="jny__road" data-journey>
-      <svg class="jny__line" aria-hidden="true" focusable="false" data-line></svg>
-      <ol class="jny__stops" role="list">
-        {stops.map((s) => (
-          <li class="jny__stop" data-stop>
-            <Illustration name={s.icon} class="jny__icon" note={false} draw />
-            <div class="jny__words" data-reveal>
-              <h3 class="t-3">{s.title}</h3>
-              <p>{s.text}</p>
-            </div>
-          </li>
-        ))}
-        <li class="jny__stop jny__stop--end" data-stop>
-          <Illustration name="temple" class="jny__temple" label="Η Ακαδημία μας" note={false} draw />
+    <ol class="jny__stops" role="list">
+      {stops.map((s, i) => (
+        <li class:list={['jny__stop', i === stops.length - 1 && 'jny__stop--last']}>
+          <Illustration name={s.icon} class="jny__icon" note={false} draw />
+          <div class="jny__words" data-reveal>
+            <h3 class="t-3">{s.title}</h3>
+            <p>{s.text}</p>
+          </div>
+          <span class="jny__road" data-road aria-hidden="true"></span>
         </li>
-      </ol>
-    </div>
+      ))}
+    </ol>
   </div>
 </section>
 
 <script>
-  // The road, measured from where the stops stand: on wide screens it weaves down between the scenes and the words; on
-  // narrow ones, where everything is centred, it is seen in the gaps between one stop and the next.
-  const NS = 'http://www.w3.org/2000/svg';
+  // Each stretch of road is drawn as it passes a little below the middle of the window
   let leave: AbortController | null = null;
 
   function setup() {
     leave?.abort();
     leave = null;
-    const road = document.querySelector<HTMLElement>('[data-journey]');
-    if (!road) return;
+    const roads = Array.from(document.querySelectorAll<HTMLElement>('[data-road]'));
+    if (!roads.length) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || new URLSearchParams(location.search).has('nomotion')) return;
     leave = new AbortController();
     const { signal } = leave;
-    const svg = road.querySelector<SVGSVGElement>('[data-line]')!;
-    const stops = Array.from(road.querySelectorAll<HTMLElement>('[data-stop]'));
-    const still =
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches || new URLSearchParams(location.search).has('nomotion');
-    type Part = { path: SVGPathElement; length: number; from: number; to: number };
-    let parts: Part[] = [];
-    let sun: SVGCircleElement;
-
     const draw = () => {
-      // where the road is drawn to: a little below the middle of the window
-      const reach = still ? Infinity : window.innerHeight * 0.62 - road.getBoundingClientRect().top;
-      let head: DOMPoint | null = null;
-      for (const { path, length, from, to } of parts) {
-        const p = Math.max(0, Math.min(1, (reach - from) / (to - from)));
-        path.style.strokeDashoffset = String(length * (1 - p));
-        path.style.visibility = p > 0 ? 'visible' : 'hidden';
-        if (p > 0) head = path.getPointAtLength(length * p);
-      }
-      sun.style.display = head && !still ? '' : 'none';
-      if (head) {
-        sun.setAttribute('cx', String(head.x));
-        sun.setAttribute('cy', String(head.y));
+      for (const road of roads) {
+        const { top, height } = road.getBoundingClientRect();
+        const p = Math.max(0, Math.min(1, (window.innerHeight * 0.68 - top) / height));
+        road.style.setProperty('--drawn', p.toFixed(3));
       }
     };
-
-    const build = () => {
-      const box = road.getBoundingClientRect();
-      const mid = box.width / 2;
-      const wide = window.matchMedia('(min-width: 48rem)').matches;
-      svg.setAttribute('viewBox', `0 0 ${box.width} ${box.height}`);
-      svg.replaceChildren();
-      const tops = stops.map((el) => {
-        const r = el.getBoundingClientRect();
-        return { top: r.top - box.top, bottom: r.bottom - box.top };
-      });
-      parts = tops.slice(1).map((next, i) => {
-        const here = tops[i];
-        const last = i === tops.length - 2;
-        const from = wide ? (i ? (here.top + here.bottom) / 2 : here.top) : here.bottom + 10;
-        const to = wide && !last ? (next.top + next.bottom) / 2 : next.top - 12;
-        const swing = wide ? 120 : 60;
-        const third = (to - from) / 3;
-        const path = document.createElementNS(NS, 'path');
-        path.setAttribute('d', `M${mid} ${from}C${mid + swing} ${from + third} ${mid - swing} ${to - third} ${mid} ${to}`);
-        svg.append(path);
-        const length = path.getTotalLength();
-        path.style.strokeDasharray = `${length} ${length}`;
-        return { path, length, from, to };
-      });
-      sun = document.createElementNS(NS, 'circle');
-      sun.setAttribute('r', '7');
-      svg.append(sun);
-      draw();
-    };
-
-    build();
-    const ro = new ResizeObserver(build);
-    ro.observe(road);
-    signal.addEventListener('abort', () => ro.disconnect());
+    draw();
     let queued = false;
-    window.addEventListener(
-      'scroll',
-      () => {
-        if (queued) return;
-        queued = true;
-        requestAnimationFrame(() => {
-          queued = false;
-          if (!signal.aborted) draw();
-        });
-      },
-      { passive: true, signal },
-    );
+    const ask = () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(() => {
+        queued = false;
+        if (!signal.aborted) draw();
+      });
+    };
+    window.addEventListener('scroll', ask, { passive: true, signal });
+    window.addEventListener('resize', ask, { passive: true, signal });
   }
 
   document.addEventListener('astro:page-load', setup);
@@ -135,89 +77,42 @@ const stops = [
   .jny__title {
     text-align: center;
   }
-  .jny__road {
-    position: relative;
-    margin-top: var(--space-l);
-  }
-  .jny__line {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    overflow: visible;
-    pointer-events: none;
-  }
-  .jny__line :global(path) {
-    fill: none;
-    stroke: var(--gold);
-    stroke-width: 3;
-    stroke-linecap: round;
-  }
-  .jny__line :global(circle) {
-    fill: var(--gold);
-    stroke: var(--paper);
-    stroke-width: 3;
-  }
   .jny__stops {
     display: grid;
-    gap: 6.5rem;
-    margin: 0;
+    margin: var(--space-l) 0 0;
     padding: 0;
     list-style: none;
   }
   .jny__stop {
     display: grid;
-    gap: var(--space-s);
     justify-items: center;
     text-align: center;
   }
   .jny__stop :global(.jny__icon) {
-    --tint: color-mix(in srgb, var(--paper) 88%, var(--gold));
-    width: min(66%, 15rem);
-    color: var(--ink-strong);
-  }
-  /* the shapes fill in softly as their lines are drawn, never before */
-  :global(html.motion) .jny__stop :global(.jny__icon [data-tint]) {
-    fill-opacity: 0;
-    transition:
-      stroke-dashoffset var(--dur-4) var(--ease-in-out),
-      fill-opacity 0.7s var(--ease-out);
-  }
-  :global(html.motion) .jny__stop :global(.jny__icon.is-in [data-tint]) {
-    fill-opacity: 1;
+    width: 13rem;
   }
   .jny__words {
     display: grid;
-    gap: 0.6rem;
-    max-width: 21rem;
+    gap: 0.5rem;
+    max-width: 25rem;
+    margin-top: var(--space-s);
+    text-wrap: balance;
   }
-  .jny__stop :global(.jny__temple) {
-    width: min(70%, 15rem);
+  .jny__road {
+    width: 2px;
+    height: 5rem;
+    margin-block: 1.6rem;
+    border-radius: 1px;
+    background: var(--gold);
+    transform: scaleY(var(--drawn, 1));
+    transform-origin: top;
   }
-  @media (min-width: 48rem) {
-    .jny__stops {
-      gap: var(--space-l);
-    }
-    .jny__stop:not(.jny__stop--end) {
-      grid-template-columns: minmax(0, 1fr) 7.5rem minmax(0, 1fr);
-      align-items: center;
-      gap: 0;
-    }
-    .jny__stop :global(.jny__icon) {
-      grid-area: 1 / 1;
-      justify-self: center;
-    }
-    .jny__words {
-      grid-area: 1 / 3;
-    }
-    .jny__stop:nth-child(even) :global(.jny__icon) {
-      grid-area: 1 / 3;
-    }
-    .jny__stop:nth-child(even) .jny__words {
-      grid-area: 1 / 1;
-    }
-    .jny__stop--end {
-      margin-top: 4rem;
-    }
+  /* the last stretch runs on into the next section, and ends behind its arch */
+  .jny.section {
+    padding-bottom: 0;
+  }
+  .jny__stop--last .jny__road {
+    height: 11rem;
+    margin-bottom: -2rem;
   }
 </style>

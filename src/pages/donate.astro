@@ -4,12 +4,15 @@
 // dynamically and allow them on the same page as a pop-up to do the donation. We will need to add some images and some
 // storytelling in that donation page, but for now, just create it"). checkout-session makes the Stripe checkout for the
 // amount; stripe-webhook keeps it apart from the courses' payments. It opens with
-// the vision (Vision.astro) and the way there (Journey.astro), and ends with the plea and the amounts (Maria, the same day). Greek only and not indexed until Maria says it is ready. Copy PROPOSED, for Maria and Athena to check.
+// the vision (Vision.astro) and the way there (Journey.astro), and ends with the plea and the amounts (Maria, the same day).
+// Greek only and not indexed until Maria says it is ready. Copy PROPOSED, for Maria and Athena to check.
 import Base from '../layouts/Base.astro';
+import { Image } from 'astro:assets';
 import Media from '../components/Media.astro';
 import Journey from '../components/donate/Journey.astro';
 import Vision from '../components/donate/Vision.astro';
 import photo from '../assets/media/gathering-pines-acropolis.jpg';
+import logo from '../assets/media/logo.png';
 import { site } from '../data/el/site';
 
 // Maria, 30 December 2026: "the amounts for donation should start at 5,10, 20, 50", and one's own
@@ -34,14 +37,18 @@ const max = 5000;
           ratio="4 / 5"
           focus="42% 50%"
         />
+        <div class="don__mark" data-reveal style="--delay:350ms">
+          <Image src={logo} alt="" width={150} densities={[1, 2]} class="don__logo" />
+          <p class="don__name">ΑΘΕΝΟΑ<span>Ακαδημία</span></p>
+        </div>
       </div>
 
       <div class="don__side" data-donate data-min={min} data-max={max}>
         <div data-ask>
-          <h2 class="t-1" id="don-title" data-split>Γίνετε μέρος του ταξιδιού μας</h2>
+          <h2 class="t-1" id="don-title" data-split>Γίνετε σύντροφοι στο ταξίδι</h2>
           <p class="lead don__lead" data-reveal style="--delay:250ms">
-            Αυτόν τον δρόμο δεν μπορούμε να τον κάνουμε μόνοι μας. Αν το όραμά μας σας αγγίζει, στηρίξτε το. Κάθε προσφορά, μικρή ή
-            μεγάλη, είναι ένα βήμα.
+            Αυτόν τον δρόμο δεν μπορούμε να τον κάνουμε μόνοι μας. Αν το όραμά μας σας αγγίζει, σας προσκαλούμε να το στηρίξετε.
+            Κάθε προσφορά, μικρή ή μεγάλη, είναι ένα βήμα.
           </p>
 
           <noscript><p>Η δωρεά με κάρτα χρειάζεται JavaScript. Γράψτε μας στο philathenea@athenoa.academy.</p></noscript>
@@ -233,8 +240,47 @@ const max = 5000;
     justify-items: center;
     text-align: center;
   }
+  .don.section {
+    padding-top: 0;
+  }
+  /* the end of the road: it passes behind this arch, which carries the logo and the name */
   .don__photo {
-    width: min(72%, 17rem);
+    position: relative;
+    z-index: 1;
+    width: min(84%, 21rem);
+  }
+  .don__photo :global(.media__clip::after) {
+    background: linear-gradient(rgb(7 18 96 / 0.42), rgb(7 18 96 / 0.62));
+  }
+  .don__mark {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: 0.9rem;
+    color: #f2e9d3;
+    text-align: center;
+  }
+  .don__mark :global(.don__logo) {
+    width: 46%;
+    height: auto;
+  }
+  .don__name {
+    font-family: var(--font-title);
+    font-weight: var(--title-weight);
+    font-size: var(--step-3);
+    letter-spacing: 0.05em;
+    line-height: 1;
+  }
+  .don__name span {
+    display: block;
+    margin-top: 0.5em;
+    font-size: 0.46em;
+    letter-spacing: 0.32em;
+    text-indent: 0.32em;
+    text-transform: uppercase;
   }
   .don__side {
     width: min(100%, 38rem);
