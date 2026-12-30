@@ -24,6 +24,8 @@ const PLACE: Record<string, { el: string; en: string }> = {
   // the Winter Solstice, 20 December 2026, from its own form (/iliostasio/, Maria 16 December 2026)
   'iliostasio-2026-live': { el: 'στον Εορτασμό του Χειμερινού Ηλιοστασίου (διά ζώσης)', en: 'at the Winter Solstice celebration (in person)' },
   'iliostasio-2026-zoom': { el: 'στον Εορτασμό του Χειμερινού Ηλιοστασίου (διαδικτυακά, μέσω Zoom)', en: 'at the Winter Solstice celebration (online, on Zoom)' },
+  // New Year's Eve, 31 December 2026, free, from its own form (/protoxronia/, Maria 30 December 2026)
+  'protoxronia-2027-zoom': { el: 'στη Φιλοσοφική Συνάντηση της Παραμονής Πρωτοχρονιάς', en: 'at the New Year’s Eve philosophical gathering' },
 };
 
 // Whoever pays monthly by card is told it is charged by itself (Maria, 14 December 2026, after a student went through
@@ -44,11 +46,36 @@ const BANK_NOTE = {
 };
 const INSTALMENTS = ['odusseia', 'eu-zen', 'membership'];
 
+// An open event (public.event_calendar.open: whoever signs up has a place, New Year's Eve; Maria, 30 December 2026: "the
+// Zoom link should also be in the email invite we send back"): its day, hours and Zoom details, and a link that adds it to
+// a Google calendar by hand, for whoever the calendar invitation does not reach.
+type OpenEvent = { title: string; starts_at: string; ends_at: string; emails_on: boolean; zoom_url: string | null; zoom_meeting_id: string | null; zoom_passcode: string | null };
+const attr = (v: string) => v.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+function eventWords(ev: OpenEvent, lang: 'el' | 'en'): Record<string, string> {
+  const fmt = (at: string, o: Intl.DateTimeFormatOptions) =>
+    new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : 'el-GR', { timeZone: 'Europe/Athens', ...o }).format(new Date(at));
+  const utc = (at: string) => new Date(at).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+  const url = ev.zoom_url!;
+  const calendar = `https://calendar.google.com/calendar/render?${new URLSearchParams({
+    action: 'TEMPLATE', text: ev.title, dates: `${utc(ev.starts_at)}/${utc(ev.ends_at)}`, ctz: 'Europe/Athens', location: url,
+  })}`;
+  return {
+    '{{DATE}}': fmt(ev.starts_at, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
+    '{{TIME}}': fmt(ev.starts_at, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }),
+    '{{ZOOM_URL}}': attr(url),
+    // «812 3456 7890», as Zoom writes it
+    '{{ZOOM_ID}}': attr((ev.zoom_meeting_id ?? '').replace(/^(\d{3})(\d{3,4})(\d{4})$/, '$1 $2 $3')),
+    '{{ZOOM_PASSCODE}}': attr(ev.zoom_passcode ?? ''),
+    '{{CALENDAR_URL}}': attr(calendar),
+  };
+}
+
 // The landscape at the foot of the email: each course its own scene from the student portal, so every email
 // about a course ends the same way (Maria, 29 November 2026); membership and anything else keep Delphi.
 // The pictures are public/email/<name>-full.png and <name>-mobile.png on the site.
 const FOOTER: Record<string, string> = {
   odusseia: 'odusseia', 'eu-zen': 'eu-zen', 'iliostasio-2026-live': 'solstice', 'iliostasio-2026-zoom': 'solstice',
+  'protoxronia-2027-zoom': 'solstice',
 };
 
 // "Αγαπητή Μαρία," / "Αγαπητέ Γιώργο,", "Αγαπητέ Niko,": the same rule as the dashboard's emails, a copy of its
@@ -107,6 +134,12 @@ Deno.serve(async (req) => {
       : { data: null };
     if (!free) return new Response('nothing to send', { status: 200 });
   }
+  // an open event's confirmation waits for its Zoom link and for Maria's go-ahead (emails_on): event-invites asks again
+  // every 10 minutes; nothing once it is over
+  const { data: found } = await db.from('event_calendar')
+    .select('open, title, starts_at, ends_at, emails_on, zoom_url, zoom_meeting_id, zoom_passcode').eq('course', row.course).maybeSingle();
+  const event = found?.open ? (found as OpenEvent) : null;
+  if (event && (!event.emails_on || !event.zoom_url || Date.parse(event.ends_at) < Date.now())) return new Response('not yet', { status: 200 });
   // claim it first, so two calls can never send it twice
   const { data: claimed } = await db
     .from('registrations')
@@ -135,7 +168,8 @@ Deno.serve(async (req) => {
     row.payment === 'monthly' ? MONTHLY_NOTE[lang]
     : row.payment === 'bank' && row.plan !== 'full' && INSTALMENTS.includes(row.course) ? BANK_NOTE[lang](row.plan === 'monthly')
     : '';
-  const html = text
+  const html = Object.entries(event ? eventWords(event, lang) : {})
+    .reduce((page, [mark, words]) => page.replaceAll(mark, () => words), text)
     .replaceAll('{{SITE}}', SITE)
     .replaceAll('{{ASSETS}}', ASSETS)
     .replaceAll('{{GREETING}}', lang === 'en' ? `Dear ${name.split(/\s+/)[0] || 'friend'},` : greekGreeting(name))

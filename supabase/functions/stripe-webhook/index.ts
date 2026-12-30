@@ -152,6 +152,11 @@ Deno.serve(async (req) => {
     }
   }
 
+  // a donation from /donate/ (checkout-session): never a payment that lost its sign-up (Maria, 30 December 2026)
+  if (s.metadata?.kind === 'donation') {
+    await log('donation');
+    return new Response('donation', { status: 200 });
+  }
   const decide = STATUS[event.type];
   if (!decide) {
     await log('ignored');

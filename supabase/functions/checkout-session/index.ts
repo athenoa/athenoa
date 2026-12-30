@@ -16,6 +16,10 @@
 // POST { check: <course>, email }: is this email already paying monthly for the course? Answers { already }. The form
 // asks before it keeps anything, so nobody starts the same monthly plan twice (Maria, 24 December 2026: "block anybody
 // that tries to resubscribe to the same monthly subscription twice with a contextual error").
+// POST { donate: <euros> }: a donation from /donate/ (Maria, 30 December 2026: "we let them enter the amount or pick from some
+// pre-selected options ... then we generate the Stripe checkout link dynamically and allow them on the same page as a
+// pop-up"): one payment of that amount, no registration. metadata.kind 'donation' tells stripe-webhook what it is, so
+// it is never taken for a course's payment without a sign-up.
 import { createClient } from 'npm:@supabase/supabase-js@2.45.4';
 import { stripe } from '../_shared/installments.ts';
 
@@ -27,6 +31,17 @@ const cors = (origin: string | null) => ({
   'Access-Control-Allow-Headers': 'content-type, apikey, authorization, x-client-info',
   Vary: 'Origin',
 });
+
+// the popup's own colours (Maria, 1 December 2026): the crème paper, ATHENOA's blue button, rounded corners, and the
+// serif among Stripe's fonts that has Greek letters
+const LOOK = {
+  'branding_settings[background_color]': '#f7edd4',
+  'branding_settings[button_color]': '#0b1c8c',
+  'branding_settings[border_style]': 'rounded',
+  'branding_settings[font_family]': 'noto_serif',
+};
+// A donation's limits in euros: under 5 € the page would mostly serve people trying out stolen cards
+const DONATION = { min: 5, max: 5000 };
 
 // The site's Payment Links, read from Stripe once per warm instance (they change only when a price does). Only
 // the link being paid for has its price read, so a first checkout after a quiet spell opens quickly (Maria,
@@ -109,7 +124,7 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers });
   if (req.method !== 'POST') return new Response('method not allowed', { status: 405, headers });
   const fail = (status: number, error: string) => Response.json({ error }, { status, headers });
-  let body: { link?: string; reference?: string; check?: string; email?: string } = {};
+  let body: { link?: string; reference?: string; check?: string; email?: string; donate?: number } = {};
   try {
     body = await req.json();
   } catch {
@@ -123,6 +138,38 @@ Deno.serve(async (req) => {
       return Response.json({ already: await paysMonthly(email, body.check) }, { headers });
     } catch (e) {
       console.error('checkout-session check', String(e));
+      return fail(502, 'stripe');
+    }
+  }
+  if (body.donate !== undefined) {
+    const cents = Math.round(Number(body.donate) * 100);
+    if (!(cents >= DONATION.min * 100 && cents <= DONATION.max * 100)) return fail(400, 'amount');
+    try {
+      const session = await stripe('/checkout/sessions', {
+        method: 'POST',
+        form: {
+          ui_mode: 'embedded',
+          mode: 'payment',
+          submit_type: 'donate',
+          redirect_on_completion: 'never',
+          locale: 'el',
+          'line_items[0][quantity]': '1',
+          'line_items[0][price_data][currency]': 'eur',
+          'line_items[0][price_data][unit_amount]': String(cents),
+          'line_items[0][price_data][product_data][name]': 'Δωρεά στην Ακαδημία ΑΘΕΝΟΑ',
+          'metadata[kind]': 'donation',
+          'payment_intent_data[metadata][kind]': 'donation',
+          'payment_intent_data[description]': 'Δωρεά στην Ακαδημία ΑΘΕΝΟΑ',
+          customer_creation: 'if_required',
+          billing_address_collection: 'auto',
+          'wallet_options[link][display]': 'never',
+          'adaptive_pricing[enabled]': 'false',
+          ...LOOK,
+        },
+      });
+      return Response.json({ clientSecret: session.client_secret }, { headers });
+    } catch (e) {
+      console.error('checkout-session donate', String(e));
       return fail(502, 'stripe');
     }
   }
@@ -171,12 +218,7 @@ Deno.serve(async (req) => {
       locale: lang,
       'automatic_tax[enabled]': 'true',
       billing_address_collection: 'auto',
-      // in the popup's own colours (Maria, 1 December 2026): the crème paper, ATHENOA's blue button, rounded
-      // corners, and the serif among Stripe's fonts that has Greek letters
-      'branding_settings[background_color]': '#f7edd4',
-      'branding_settings[button_color]': '#0b1c8c',
-      'branding_settings[border_style]': 'rounded',
-      'branding_settings[font_family]': 'noto_serif',
+      ...LOOK,
     };
     if (offer) {
       // tax included in the price, as the course links have it (Stripe, 16 December 2026)

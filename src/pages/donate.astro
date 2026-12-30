@@ -1,0 +1,418 @@
+---
+// Donations, at /donate/ (Maria, 30 December 2026: "we let them enter the amount or pick from some pre-selected options, or
+// select other and fill it up through a text box, and then click donate, and then we generate the Stripe checkout link
+// dynamically and allow them on the same page as a pop-up to do the donation. We will need to add some images and some
+// storytelling in that donation page, but for now, just create it"). checkout-session makes the Stripe checkout for the
+// amount; stripe-webhook keeps it apart from the courses' payments. Greek only and not indexed until its story is
+// written. Copy PROPOSED, for Maria and Athena to check.
+import Base from '../layouts/Base.astro';
+import Media from '../components/Media.astro';
+import photo from '../assets/media/gathering-pines-acropolis.jpg';
+import { site } from '../data/el/site';
+
+const amounts = [10, 25, 50, 100];
+const chosen = 25;
+// the same limits as checkout-session's
+const min = 5;
+const max = 5000;
+---
+
+<Base title={`Στηρίξτε την Ακαδημία | ${site.name}`} description="Στηρίξτε το έργο της Ακαδημίας ΑΘΕΝΟΑ με μια δωρεά." image={photo} noindex>
+  <section class="don section" aria-labelledby="don-title">
+    <div class="wrap don__grid">
+      <div class="don__photo">
+        <Media
+          src={photo}
+          alt="Φίλοι της Ακαδημίας καθισμένοι σε κύκλο κάτω από τα πεύκα, με την Ακρόπολη απέναντι"
+          shape="arch"
+          ratio="4 / 5"
+          focus="42% 50%"
+          priority
+        />
+      </div>
+
+      <div class="don__side" data-donate data-min={min} data-max={max}>
+        <div data-ask>
+          <h1 class="t-1" id="don-title">Στηρίξτε την Ακαδημία</h1>
+          <p class="lead don__lead">
+            Με τη δωρεά σας βοηθάτε την ΑΘΕΝΟΑ να κρατά ζωντανή την Ελληνική Φιλοσοφία, ως τρόπο ζωής, και να ανοίγει τις
+            συναντήσεις της σε όλους. Κάθε προσφορά, μικρή ή μεγάλη, είναι πολύτιμη.
+          </p>
+
+          <noscript><p>Η δωρεά με κάρτα χρειάζεται JavaScript. Γράψτε μας στο philathenea@athenoa.academy.</p></noscript>
+
+          <form class="don__form" data-form novalidate hidden>
+            <fieldset class="don__set">
+              <legend class="don__legend">Επιλέξτε ποσό</legend>
+              <div class="don__amounts">
+                {amounts.map((a) => (
+                  <label class="don__amount">
+                    <input type="radio" name="amount" value={a} checked={a === chosen} />
+                    <span>{a}&nbsp;€</span>
+                  </label>
+                ))}
+                <label class="don__amount don__amount--other">
+                  <input type="radio" name="amount" value="other" />
+                  <span>Άλλο ποσό</span>
+                </label>
+              </div>
+            </fieldset>
+
+            <div class="field don__own" data-own hidden>
+              <label for="don-own">Ποσό σε ευρώ</label>
+              <input id="don-own" name="own" type="text" inputmode="decimal" autocomplete="off" maxlength="8" aria-describedby="don-error" />
+            </div>
+
+            <p class="don__error" id="don-error" role="alert" data-error hidden></p>
+            <button class="btn don__btn" type="submit" data-submit>Δωρεά</button>
+            <p class="small don__note">Ασφαλής πληρωμή με κάρτα, μέσω Stripe. Η δωρεά γίνεται μία φορά, χωρίς συνδρομή.</p>
+          </form>
+        </div>
+
+        <div class="don__thanks" data-thanks tabindex="-1" hidden>
+          <h2 class="t-1">Σας ευχαριστούμε από καρδιάς</h2>
+          <p class="lead">Η δωρεά σας ολοκληρώθηκε. Με την προσφορά σας γίνεστε μέρος αυτού του έργου.</p>
+        </div>
+      </div>
+    </div>
+
+    {/* Stripe's own checkout, embedded, in a popup of the site's paper (as the solstice's registration page) */}
+    <dialog class="don-pay" data-dialog aria-label="Πληρωμή δωρεάς">
+      <div class="don-pay__sheet">
+        <button class="don-pay__close" type="button" data-close>
+          <span class="visually-hidden">Κλείσιμο</span>
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+            <path d="M5 5.4c4.6 4.2 9 8.8 14 13.4M19 5c-4.4 4.8-9.2 9-13.8 14"></path>
+          </svg>
+        </button>
+        <div class="don-pay__scroll"><div class="don-pay__stripe" data-stripe></div></div>
+      </div>
+    </dialog>
+  </section>
+</Base>
+
+<script>
+  const CHECKOUT = 'https://czfcjxzngedjjskybvos.supabase.co/functions/v1/checkout-session';
+  // Stripe's embedded checkout, loaded as RegisterDialog.astro loads it. The checkout is made with
+  // redirect_on_completion never, so Stripe stays here and calls onComplete once paid.
+  const STRIPE_PK = 'pk_live_51T4LXVK3LvruIRhYyUgQMFIL9pngNgNsB09wP6OWx1MMgjSZlNoDqWeCMDYqjQgvLJeFM35e6ghAw0ep2MyzeDPX00R5eKPgnK';
+  type EmbeddedCheckout = { mount(el: HTMLElement): void; destroy(): void };
+  type StripeJs = {
+    initEmbeddedCheckout(o: { fetchClientSecret: () => Promise<string>; onComplete: () => void }): Promise<EmbeddedCheckout>;
+  };
+  let stripeJs: Promise<StripeJs> | null = null;
+  // Stripe asks that its script always come from js.stripe.com, never bundled
+  const loadStripe = () =>
+    (stripeJs ??= new Promise<StripeJs>((resolve, reject) => {
+      const make = () => (window as unknown as { Stripe: (key: string) => StripeJs }).Stripe(STRIPE_PK);
+      if ('Stripe' in window) return resolve(make());
+      const script = document.createElement('script');
+      script.src = 'https://js.stripe.com/v3/';
+      script.onload = () => resolve(make());
+      script.onerror = () => {
+        stripeJs = null;
+        reject(new Error('stripe.js'));
+      };
+      document.head.append(script);
+    }));
+
+  function setup() {
+    const box = document.querySelector<HTMLElement>('[data-donate]:not([data-ready])');
+    if (!box) return;
+    box.setAttribute('data-ready', '');
+    const ask = box.querySelector<HTMLElement>('[data-ask]')!;
+    const thanks = box.querySelector<HTMLElement>('[data-thanks]')!;
+    const form = box.querySelector<HTMLFormElement>('[data-form]')!;
+    const ownField = form.querySelector<HTMLElement>('[data-own]')!;
+    const own = form.elements.namedItem('own') as HTMLInputElement;
+    const error = form.querySelector<HTMLElement>('[data-error]')!;
+    const submit = form.querySelector<HTMLButtonElement>('[data-submit]')!;
+    const dialog = document.querySelector<HTMLDialogElement>('dialog[data-dialog]')!;
+    const stripeBox = dialog.querySelector<HTMLElement>('[data-stripe]')!;
+    const min = Number(box.dataset.min), max = Number(box.dataset.max);
+    form.hidden = false;
+
+    const choice = () => String(new FormData(form).get('amount') ?? '');
+    const eur = (n: number) => `${n.toLocaleString('el-GR', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 })} €`;
+    // «25», «12,50» and «12.50»; anything else (letters, «1.000») is no amount
+    const amount = () => {
+      const typed = choice() === 'other' ? own.value.trim().replace(/\s*€$/, '') : choice();
+      return /^\d{1,5}([.,]\d{1,2})?$/.test(typed) ? Number(typed.replace(',', '.')) : NaN;
+    };
+    const valid = (n: number) => n >= min && n <= max;
+    const say = (text: string) => {
+      error.textContent = text;
+      error.hidden = !text;
+      own.toggleAttribute('aria-invalid', !!text && choice() === 'other');
+    };
+    const update = () => {
+      ownField.hidden = choice() !== 'other';
+      const n = amount();
+      submit.textContent = valid(n) ? `Δωρεά ${eur(n)}` : 'Δωρεά';
+    };
+    form.addEventListener('input', () => {
+      say('');
+      update();
+    });
+    form.addEventListener('change', (e) => {
+      if ((e.target as HTMLInputElement).value === 'other') own.focus();
+    });
+    update();
+
+    let checkout: EmbeddedCheckout | null = null;
+    let paid = false;
+    const close = () => {
+      checkout?.destroy();
+      checkout = null;
+      if (!paid) return submit.focus();
+      ask.hidden = true;
+      thanks.hidden = false;
+      thanks.focus();
+    };
+    dialog.addEventListener('close', close);
+    dialog.querySelector('[data-close]')!.addEventListener('click', () => dialog.close());
+
+    let sending = false;
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (sending) return;
+      const n = amount();
+      if (!valid(n)) {
+        say(`Γράψτε ένα ποσό από ${eur(min)} έως ${eur(max)}.`);
+        own.focus();
+        return;
+      }
+      say('');
+      sending = true;
+      submit.setAttribute('aria-busy', 'true');
+      submit.textContent = 'Μια στιγμή…';
+      try {
+        const res = await fetch(CHECKOUT, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ donate: n }),
+        });
+        const { clientSecret } = (await res.json()) as { clientSecret?: string };
+        if (!res.ok || !clientSecret) throw new Error('checkout-session');
+        const stripe = await loadStripe();
+        checkout = await stripe.initEmbeddedCheckout({
+          fetchClientSecret: async () => clientSecret,
+          onComplete: () => {
+            paid = true;
+            dialog.close();
+          },
+        });
+        dialog.showModal();
+        checkout.mount(stripeBox);
+      } catch {
+        if (dialog.open) dialog.close();
+        say('Η πληρωμή δεν άνοιξε αυτή τη στιγμή. Δοκιμάστε ξανά, ή γράψτε μας στο philathenea@athenoa.academy.');
+      } finally {
+        sending = false;
+        submit.removeAttribute('aria-busy');
+        update();
+      }
+    });
+  }
+
+  document.addEventListener('astro:page-load', setup);
+  // the script can first arrive with a page change, after that page's astro:page-load
+  setup();
+</script>
+
+<style>
+  .don__grid {
+    display: grid;
+    gap: var(--space-l);
+    align-items: center;
+  }
+  .don__photo {
+    width: min(100%, 22rem);
+    margin-inline: auto;
+  }
+  @media (min-width: 60rem) {
+    .don__grid {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+      gap: var(--space-xl);
+    }
+    .don__photo {
+      width: 100%;
+      max-width: 30rem;
+    }
+  }
+  .don__lead {
+    margin-top: var(--space-m);
+    max-width: 34rem;
+  }
+  .don__form {
+    display: grid;
+    gap: var(--space-s);
+    justify-items: start;
+    margin-top: var(--space-m);
+  }
+  .don__set {
+    width: min(100%, 34rem);
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .don__legend {
+    margin-bottom: 0.7rem;
+    padding: 0;
+    font-weight: 560;
+    color: var(--ink-strong);
+  }
+  .don__amounts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.7rem;
+  }
+  .don__amount--other {
+    grid-column: 1 / -1;
+  }
+  @media (min-width: 36rem) {
+    .don__amounts {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  .don__amount {
+    position: relative;
+    cursor: pointer;
+  }
+  /* the whole pebble is the radio: the input lies over it, unseen */
+  .don__amount input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .don__amount span {
+    display: grid;
+    place-items: center;
+    min-height: 3.6rem;
+    padding: 0.5rem 1rem;
+    border: 1.5px solid var(--line);
+    border-radius: 1.5rem 1.8rem 1.6rem 1.9rem / 1.8rem 1.5rem 1.9rem 1.6rem;
+    font-size: 1.35rem;
+    line-height: 1.2;
+    color: var(--ink-strong);
+    transition:
+      background-color var(--dur-1) var(--hover-delay),
+      border-color var(--dur-1) var(--hover-delay),
+      color var(--dur-1) var(--hover-delay);
+  }
+  .don__amount--other span {
+    min-height: 3rem;
+    font-size: 1.15rem;
+  }
+  .don__amount:hover span {
+    border-color: var(--ink-strong);
+  }
+  .don__amount input:checked + span {
+    border-color: var(--ink-strong);
+    background: var(--ink-strong);
+    color: var(--paper);
+  }
+  .don__amount input:focus-visible + span {
+    outline: 2.5px solid var(--ink-strong);
+    outline-offset: 3px;
+  }
+  .don__own {
+    width: min(100%, 16rem);
+  }
+  .don__error {
+    font-weight: 560;
+    color: var(--ink-strong);
+  }
+  .don__btn {
+    min-width: 12rem;
+    margin-top: 0.3rem;
+  }
+  .don__note {
+    color: var(--ink-soft);
+  }
+  .don__thanks {
+    display: grid;
+    gap: var(--space-s);
+  }
+  .don__thanks:focus {
+    outline: none;
+  }
+
+  /* The payment popup: as the solstice's registration page's */
+  .don-pay {
+    --don-max: calc(100dvh - 1.5rem);
+    width: min(100% - 1rem, 40rem);
+    max-width: none;
+    max-height: var(--don-max);
+    margin: auto;
+    padding: 0;
+    border: 0;
+    background: none;
+    overflow: visible;
+  }
+  .don-pay::backdrop {
+    background: color-mix(in srgb, #071260 72%, transparent);
+  }
+  :global(html:has(dialog.don-pay[open])) {
+    overflow: hidden;
+  }
+  /* always the crème paper, by night too: Stripe's form inside is drawn on it (checkout-session's colours) */
+  .don-pay__sheet {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    max-height: var(--don-max);
+    border-radius: 2.2rem 2.8rem 2.4rem 3rem / 2.8rem 2.2rem 3rem 2.4rem;
+    background: #f7edd4;
+  }
+  .don-pay__scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 3.75rem clamp(0.6rem, 0.1rem + 2.4vw, 2rem) clamp(0.9rem, 0.6rem + 1.6vw, 2rem);
+    border-radius: inherit;
+  }
+  .don-pay__close {
+    position: absolute;
+    top: 0.8rem;
+    right: 0.9rem;
+    z-index: 3;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 1.5px solid rgb(11 28 140 / 0.28);
+    border-radius: 1.6rem 1.3rem 1.7rem 1.2rem / 1.3rem 1.7rem 1.2rem 1.6rem;
+    background: #f9f3e3;
+    color: #0b1c8c;
+    cursor: pointer;
+    transition:
+      background-color var(--dur-1) var(--hover-delay),
+      color var(--dur-1) var(--hover-delay);
+  }
+  .don-pay__close:hover {
+    background: #0b1c8c;
+    color: #f9f3e3;
+  }
+  .don-pay__close path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.9;
+    stroke-linecap: round;
+  }
+  .don-pay__stripe {
+    min-height: 28rem;
+    border-radius: 1.6rem;
+    overflow: hidden;
+  }
+  [hidden] {
+    display: none !important;
+  }
+</style>

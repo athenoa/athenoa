@@ -1,0 +1,500 @@
+---
+// New Year's Eve on Zoom, free for everyone (Maria, 30 December 2026: "build another temporary registration page like we
+// did for solstice, where people can enter their details and click submit. And once that is done, then we email them
+// back a confirmation email, as well as invite them to a Google Calendar event"). The solstice form's sheet, night sky
+// and deer (iliostasio.astro), with one way of taking part: the row is kept (course protoxronia-2027-zoom, tier free,
+// payment none), the database writes to them with the Zoom link (registration-confirmed) and event-invites adds them to
+// the calendar event. Day, time and title are also in public.event_calendar and on the banner (scripts/new-year-banner/):
+// change all three. Not indexed. Copy PROPOSED, for Maria and Athena to check.
+import SolsticeScene from '../components/iliostasio/SolsticeScene.astro';
+import Base from '../layouts/Base.astro';
+import { site } from '../data/el/site';
+import { coursesPage } from '../data/el/courses';
+
+const r = coursesPage.ui.register;
+const title = 'Φιλοσοφική Συνάντηση Παραμονής Πρωτοχρονιάς';
+const banner = '/email/paramoni-protoxronias.jpg';
+const when = 'Πέμπτη 31 Δεκεμβρίου 2026, 18:00';
+// after this the form gives way to «ολοκληρώθηκε»
+const ends = '2026-12-31T20:00:00+02:00';
+const bannerAlt =
+  'Παραμονή Πρωτοχρονιάς, 31 Δεκεμβρίου 2026. Φιλοσοφική Συνάντηση, ελεύθερη συμμετοχή, διαδικτυακώς. Από το Σκοτάδι στο Φως: η Ηλιακή Πορεία από το Α στο Ω. Ένα ελάφι στο χιόνι, ανάμεσα σε έλατα, κάτω από έναστρο ουρανό.';
+---
+
+<Base
+  title={`${title} | ${site.name}`}
+  description={`${when}: διαδικτυακή συνάντηση μέσω Zoom, με ελεύθερη συμμετοχή.`}
+  image={banner}
+  imageAlt={bannerAlt}
+  noindex
+  footer={false}
+  fixedTheme="dark"
+>
+  {/* the sheet on the popup's deep-blue backdrop, so it reads as the registration popup */}
+  <div class="il-bg" data-music-track="/audio/iliostasio-plegaria.mp3">
+  {/* the night sky behind the sheet (the script at the end) */}
+  <canvas class="il-sky" data-sky aria-hidden="true"></canvas>
+  <section class="il wrap" aria-labelledby="il-title">
+    <div class="il__sheet" data-ilios data-ends={ends}>
+      <header class="il__head">
+        <div class="il__glow">
+          <img class="il__banner" src={banner} width="1120" height="746" alt={bannerAlt} fetchpriority="high" />
+        </div>
+        <h1 class="il__title t-3" id="il-title" data-intro>{title}</h1>
+        <p class="il__when" data-intro>{when} (ώρα Ελλάδας)&nbsp;· Διαδικτυακά, μέσω Zoom</p>
+        <p data-intro>
+          Ας υποδεχτούμε μαζί τον νέο χρόνο, με φιλοσοφικό διάλογο και αναστοχασμό. Η συμμετοχή είναι ελεύθερη για όλους:
+          συμπληρώστε τα στοιχεία σας και θα λάβετε αμέσως στο email σας τον σύνδεσμο Zoom.
+        </p>
+      </header>
+
+      <noscript>
+        <p class="il__box">
+          Η φόρμα εγγραφής χρειάζεται JavaScript. Για οτιδήποτε:{' '}
+          <a href="mailto:philathenea@athenoa.academy">philathenea@athenoa.academy</a> ή <a href="tel:+306906068444">6906068444</a>.
+        </p>
+      </noscript>
+
+      {/* hidden until the script is here: without it the form could not be sent */}
+      <form class="il__form" data-form hidden>
+        <fieldset class="il__set">
+          <legend class="visually-hidden">{r.detailsLegend}</legend>
+          <div class="il__fields">
+            <div class="field">
+              <label for="il-first">{r.firstName} <span aria-hidden="true">*</span></label>
+              <input id="il-first" name="first_name" autocomplete="given-name" required maxlength="100" data-missing={r.errors.firstName} />
+            </div>
+            <div class="field">
+              <label for="il-last">{r.lastName} <span aria-hidden="true">*</span></label>
+              <input id="il-last" name="last_name" autocomplete="family-name" required maxlength="100" data-missing={r.errors.lastName} />
+            </div>
+            <div class="il__email il__wide">
+              <div class="field">
+                <label for="il-email">{r.email} <span aria-hidden="true">*</span></label>
+                <input
+                  id="il-email"
+                  name="email"
+                  type="email"
+                  pattern="[^@\s]+@[^@\s]+\.[^@\s]+"
+                  autocomplete="email"
+                  inputmode="email"
+                  autocapitalize="off"
+                  spellcheck="false"
+                  required
+                  maxlength="254"
+                  data-missing={r.errors.email}
+                  data-mismatch={r.errors.emailInvalid}
+                />
+              </div>
+            </div>
+            <div class="field">
+              <label for="il-phone">{r.phone} <span aria-hidden="true">*</span></label>
+              <input
+                id="il-phone"
+                name="phone"
+                type="tel"
+                autocomplete="tel"
+                inputmode="tel"
+                required
+                minlength="5"
+                maxlength="40"
+                pattern="[0-9+\(\)\s.\-\/]{5,40}"
+                data-missing={r.errors.phone}
+                data-mismatch={r.errors.phoneInvalid}
+              />
+            </div>
+          </div>
+        </fieldset>
+
+        <div class="field">
+          <label class="il__check">
+            <input type="checkbox" name="terms" required data-missing={r.errors.terms} />
+            <span>
+              Διάβασα και δέχομαι τους <a href="/terms/" target="_blank" rel="noopener">Όρους συμμετοχής</a>{' '}
+              <span aria-hidden="true">*</span>
+            </span>
+          </label>
+        </div>
+
+        {/* Robots fill every field; people never see this one */}
+        <div class="il__trap" aria-hidden="true">
+          <label>Website <input name="website" tabindex="-1" autocomplete="off" /></label>
+        </div>
+
+        <div class="il__actions">
+          <button class="btn" type="submit" disabled data-submit data-sending={r.sending}>Δήλωση συμμετοχής</button>
+          {/* the course popup's line, without the certificate (an event has none) */}
+          <p class="il__privacy">
+            Τα στοιχεία σας χρησιμοποιούνται για την εγγραφή σας και δεν κοινοποιούνται ποτέ. Θα λαμβάνετε και το
+            ενημερωτικό μας δελτίο· μπορείτε να διαγραφείτε όποτε θέλετε, με τον σύνδεσμο σε κάθε email.
+          </p>
+          <p
+            class="il__box"
+            role="alert"
+            data-failed
+            data-text="Η εγγραφή σας δεν αποθηκεύτηκε αυτή την στιγμή. Δοκιμάστε ξανά, ή γράψτε μας στο philathenea@athenoa.academy ή καλέστε στο 6906068444."
+            hidden
+          >
+          </p>
+        </div>
+      </form>
+
+      {/* the thank-you, in place of the form */}
+      <div class="il__done" data-thanks tabindex="-1" hidden>
+        <h2 class="t-3">Σας ευχαριστούμε</h2>
+        <p>
+          Η θέση σας στη Φιλοσοφική Συνάντηση της Παραμονής Πρωτοχρονιάς εξασφαλίστηκε. Σε λίγα λεπτά θα λάβετε ένα email με
+          τον σύνδεσμο Zoom, και λίγο αργότερα μια πρόσκληση για το ημερολόγιό σας. Αν δεν τα βρείτε, κοιτάξτε και στα
+          ανεπιθύμητα (spam).
+        </p>
+      </div>
+
+      {/* the robots' thank-you: nothing was kept */}
+      <div class="il__done" data-done tabindex="-1" hidden>
+        <p>Ευχαριστούμε!</p>
+      </div>
+
+      <div class="il__done" data-over hidden>
+        <p>Η συνάντηση ολοκληρώθηκε. Σας ευχαριστούμε και σας ευχόμαστε Καλή Χρονιά!</p>
+      </div>
+
+    </div>
+  </section>
+  <SolsticeScene />
+  </div>
+</Base>
+
+<script>
+  import { addRow } from '../lib/forms';
+  import { track } from '../scripts/track';
+  import { clearError } from '../scripts/fields';
+
+  type Control = HTMLInputElement;
+  const COURSE = 'protoxronia-2027-zoom';
+
+  // An id for the registration, made here so the dashboard's analytics can tie the send to it (as RegisterDialog.astro)
+  const newId = (): string => {
+    if (typeof crypto.randomUUID === 'function') return crypto.randomUUID();
+    const b = crypto.getRandomValues(new Uint8Array(16));
+    b[6] = (b[6] & 0x0f) | 0x40;
+    b[8] = (b[8] & 0x3f) | 0x80;
+    const h = [...b].map((x) => x.toString(16).padStart(2, '0')).join('');
+    return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
+  };
+
+  // The form's own words for each field, given to the site's field messages (scripts/fields.ts)
+  function check(control: Control) {
+    control.setCustomValidity('');
+    const v = control.validity;
+    const text = v.valueMissing
+      ? control.dataset.missing
+      : v.typeMismatch || v.patternMismatch || v.tooShort
+        ? control.dataset.mismatch
+        : '';
+    if (text) control.setCustomValidity(text);
+  }
+
+  function setup() {
+    const box = document.querySelector<HTMLElement>('[data-ilios]:not([data-ready])');
+    if (!box) return;
+    box.setAttribute('data-ready', '');
+    const form = box.querySelector<HTMLFormElement>('[data-form]')!;
+    const done = box.querySelector<HTMLElement>('[data-done]')!;
+    const thanks = box.querySelector<HTMLElement>('[data-thanks]')!;
+    const submit = form.querySelector<HTMLButtonElement>('[data-submit]')!;
+    const failed = form.querySelector<HTMLElement>('[data-failed]')!;
+    const label = submit.textContent;
+    const field = (name: string) => form.elements.namedItem(name) as Control;
+    if (Date.now() > Date.parse(box.dataset.ends!)) {
+      box.querySelector<HTMLElement>('[data-over]')!.hidden = false;
+      return;
+    }
+    form.hidden = false;
+    submit.disabled = false;
+
+    const controls = [...form.querySelectorAll<Control>('input[data-missing]')];
+    controls.forEach(check);
+    form.addEventListener('input', () => controls.forEach(check));
+    // the dashboard's «Άνοιξαν την εγγραφή»: the first answer typed
+    form.addEventListener('input', () => track('register_open', { course: COURSE }), { once: true });
+
+    // After a send the browser stops for missing answers: the first of them takes the focus (the site's field
+    // script would pick the fieldset, which also counts as invalid)
+    submit.addEventListener('click', () =>
+      requestAnimationFrame(() => {
+        const first = form.querySelector<HTMLInputElement>('input:invalid');
+        if (first && document.activeElement !== first) first.focus();
+      }),
+    );
+
+    const busy = (on: boolean) => {
+      submit.disabled = on;
+      submit.setAttribute('aria-busy', String(on));
+      submit.textContent = on ? submit.dataset.sending! : label;
+    };
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      failed.hidden = true;
+      // A robot filled the hidden field: keep nothing, send nowhere, thank it
+      if (field('website').value) {
+        form.hidden = true;
+        done.hidden = false;
+        done.focus();
+        return;
+      }
+      busy(true);
+      const reference = newId();
+      const value = (name: string) => field(name).value.trim();
+      const row: Record<string, unknown> = {
+        id: reference,
+        course: COURSE,
+        tier: 'free',
+        payment: 'none',
+        first_name: value('first_name'),
+        last_name: value('last_name'),
+        email: value('email'),
+        phone: value('phone'),
+        terms_accepted: true,
+        locale: 'el',
+      };
+      try {
+        await addRow('registrations', row);
+      } catch {
+        busy(false);
+        failed.textContent = failed.dataset.text!;
+        failed.hidden = false;
+        failed.scrollIntoView({ block: 'nearest' });
+        return;
+      }
+      // kept, and the database writes to them: only the thanks
+      track('register_submit', { course: COURSE, tier: 'free', payment: 'none', reference });
+      form.hidden = true;
+      // only the banner and the thanks stay (Maria, 16 December 2026: "remove the title and the subtitle under it after we
+      // show this thank you screen"); the title is still there for screen readers
+      box.querySelectorAll<HTMLElement>('[data-intro]').forEach((el) => el.classList.add('visually-hidden'));
+      thanks.hidden = false;
+      thanks.focus();
+    });
+  }
+
+  document.addEventListener('astro:page-load', setup);
+  // the script can first arrive with a page change, after that page's astro:page-load
+  setup();
+</script>
+
+<script>
+  // The solstice's night around the form: the moving starry sky and the owl (src/scripts/solstice-night.ts)
+  import { night } from '../scripts/solstice-night';
+  night();
+</script>
+
+<style>
+  :global(body:has(.il-bg)) {
+    display: flex;
+    flex-direction: column;
+    min-height: 100svh;
+  }
+  :global(body:has(.il-bg) > main) {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+  }
+  /* by day ΑΘΕΝΟΑ's deep blue behind the crème sheet; by night the page's own night blue, the sheet drawn with a
+     fine line (as /stoixeia/) */
+  /* no day and night switch here (Maria, 16 December 2026: "no toggle for night and dark mode") */
+  :global(body:has(.il-bg) [data-theme-toggle]) {
+    display: none;
+  }
+  /* the logo alone at the top, no menu (Maria, 18 December 2026: "remove the top navigation leave only the logo") */
+  :global(body:has(.il-bg) .header__nav),
+  :global(body:has(.il-bg) .header__toggle) {
+    display: none;
+  }
+  .il-bg {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    isolation: isolate;
+    background: #071260;
+  }
+  /* the stars stay put as the page scrolls, behind the sheet */
+  .il-sky {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  :global(html[data-theme='dark']) .il-bg {
+    background: none;
+  }
+  :global(html[data-theme='dark']) .il__sheet::before {
+    box-shadow: 0 0 0 1.5px var(--line);
+  }
+  .il {
+    display: grid;
+    place-items: center;
+    padding-block: var(--space-l);
+  }
+  /* The registration popup's sheet: rough-cut crème paper, its colour and edge on ::before */
+  .il__sheet {
+    position: relative;
+    isolation: isolate;
+    width: min(100%, 44rem);
+    padding: clamp(1.1rem, 0.4rem + 3.4vw, 2.75rem) clamp(1.1rem, 0.4rem + 3.4vw, 2.75rem) clamp(1.5rem, 1rem + 2vw, 2.5rem);
+    border-radius: 2.2rem 2.8rem 2.4rem 3rem / 2.8rem 2.2rem 3rem 2.4rem;
+    color: var(--ink);
+  }
+  .il__sheet::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background-color: var(--creme);
+    background-image: var(--grain);
+    background-size: 400px 400px;
+    filter: url(#rough);
+  }
+  .il__head {
+    display: grid;
+    gap: 0.6rem;
+    margin-bottom: var(--space-m);
+  }
+  /* A very slow, subtle glow of the star's gold behind the banner, breathing over twelve seconds (Maria, 16 December
+     2026: "a very slow and subtle pulsing glow behind the top banner image"). Only its opacity moves; still for
+     reduced motion. */
+  .il__glow {
+    position: relative;
+    isolation: isolate;
+    margin-bottom: 0.6rem;
+  }
+  .il__glow::before {
+    content: '';
+    position: absolute;
+    inset: -0.5rem;
+    z-index: -1;
+    border-radius: 2.2rem;
+    background: radial-gradient(ellipse at 50% 40%, rgb(255 228 165 / 0.9), rgb(255 212 150 / 0.6) 75%);
+    filter: blur(1.4rem);
+    opacity: 0.4;
+    will-change: opacity;
+  }
+  :global(html.motion) .il__glow::before {
+    animation: il-glow 12s ease-in-out infinite;
+  }
+  @keyframes il-glow {
+    0%,
+    100% {
+      opacity: 0.28;
+    }
+    50% {
+      opacity: 0.75;
+    }
+  }
+  .il__banner {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 1.6rem 2rem 1.7rem 2.1rem / 2rem 1.6rem 2.1rem 1.7rem;
+  }
+  .il__title {
+    font-size: calc(clamp(1.9rem, 1.5rem + 1.6vw, 2.8rem) * var(--title-scale));
+    text-wrap: balance;
+  }
+  .il__when {
+    font-weight: 560;
+    color: var(--ink-strong);
+  }
+  .il__form,
+  .il__done {
+    display: grid;
+    gap: var(--space-m);
+  }
+  .il__done:focus {
+    outline: none;
+  }
+
+  /* the course popup's parts (RegisterDialog.astro) */
+  .il__set {
+    display: grid;
+    gap: 0.6rem;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .il__fields {
+    display: grid;
+    gap: 0.9rem 1rem;
+  }
+  @media (min-width: 34rem) {
+    .il__fields {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .il__wide {
+      grid-column: 1 / -1;
+    }
+  }
+  .il__email {
+    display: grid;
+    gap: 0.4rem;
+  }
+
+  /* The box to tick: the global field rule sizes inputs for typing, so this one is set back */
+  .il .il__check {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: baseline;
+    gap: 0.75rem;
+    font-size: var(--step-0);
+    font-weight: 400;
+    cursor: pointer;
+  }
+  .il .il__check input[type='checkbox'] {
+    width: 1.15rem;
+    height: 1.15rem;
+    margin: 0;
+    padding: 0;
+    accent-color: var(--blue);
+    translate: 0 0.15em;
+  }
+
+  /* Out of sight and out of reach for people; robots still find it */
+  .il__trap {
+    position: absolute;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  .il__actions {
+    display: grid;
+    justify-items: start;
+    gap: 0.75rem;
+  }
+  .il__privacy {
+    text-align: justify;
+    font-size: calc(var(--step--1) * 0.82);
+    line-height: 1.45;
+    color: var(--ink-soft);
+  }
+  .il__box {
+    padding: 0.65rem 1rem;
+    font-size: var(--step--1);
+    line-height: 1.45;
+    border-radius: 1.3rem 1.6rem 1.4rem 1.7rem / 1.6rem 1.3rem 1.7rem 1.4rem;
+    background: color-mix(in srgb, var(--blue-light) 55%, transparent);
+    font-weight: 500;
+  }
+  .il__box a {
+    overflow-wrap: anywhere;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+</style>

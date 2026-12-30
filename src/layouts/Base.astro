@@ -64,7 +64,7 @@ const gated = import.meta.env.PUBLIC_PREVIEW_GATE === 'on';
             try {
               if (navigator.webdriver || /bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent)) return;
               // 'en': the 404 page is this same Greek file at every missing address, /en/… too, and would add /en for ever
-              if (/^\/(en|lab|nostos|font-test|iliostasio|stoixeia|video)(\/|$)/.test(location.pathname)) return;
+              if (/^\/(en|lab|nostos|font-test|iliostasio|protoxronia|donate|stoixeia|video)(\/|$)/.test(location.pathname)) return;
               var chosen = '';
               try {
                 chosen = localStorage.getItem('athenoa-lang') || '';
