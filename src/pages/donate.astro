@@ -8,6 +8,7 @@
 // Greek only and not indexed until Maria says it is ready. Copy PROPOSED, for Maria and Athena to check.
 import Base from '../layouts/Base.astro';
 import { Image } from 'astro:assets';
+import Illustration from '../components/Illustration.astro';
 import Media from '../components/Media.astro';
 import Journey from '../components/donate/Journey.astro';
 import Vision from '../components/donate/Vision.astro';
@@ -97,7 +98,18 @@ const max = 5000;
             <path d="M5 5.4c4.6 4.2 9 8.8 14 13.4M19 5c-4.4 4.8-9.2 9-13.8 14"></path>
           </svg>
         </button>
-        <div class="don-pay__scroll"><div class="don-pay__stripe" data-stripe></div></div>
+        <div class="don-pay__scroll" data-paying><div class="don-pay__stripe" data-stripe></div></div>
+        {/* once paid, the same popup says thank you (Maria, 30 December 2026: "some success popup or mini screen with thank you
+            and some nice message") */}
+        <div class="don-pay__scroll don-pay__thanks" data-paid hidden>
+          <Illustration name="step-circle" class="don-pay__icon" note={false} draw />
+          <div class="don-pay__words" data-reveal style="--delay:300ms">
+            <h2 class="t-2" id="don-paid" tabindex="-1">Σας ευχαριστούμε από καρδιάς</h2>
+            <p>Λάβαμε τη δωρεά σας<span data-sum></span>. Είστε πια σύντροφος στο ταξίδι μας, και η νέα Πλατωνική Ακαδημία είναι ένα βήμα πιο κοντά.</p>
+            <p class="don-pay__sign">Με ευγνωμοσύνη,<br />Ακαδημία ΑΘΕΝΟΑ</p>
+          </div>
+          <button class="btn" type="button" data-done>Επιστροφή στη σελίδα</button>
+        </div>
       </div>
     </dialog>
   </section>
@@ -183,6 +195,18 @@ const max = 5000;
     };
     dialog.addEventListener('close', close);
     dialog.querySelector('[data-close]')!.addEventListener('click', () => dialog.close());
+    dialog.querySelector('[data-done]')!.addEventListener('click', () => dialog.close());
+    const thank = (sum: string) => {
+      paid = true;
+      checkout?.destroy();
+      checkout = null;
+      dialog.querySelector('[data-sum]')!.textContent = ` των ${sum}`;
+      dialog.querySelector<HTMLElement>('[data-paying]')!.hidden = true;
+      dialog.querySelector<HTMLElement>('[data-paid]')!.hidden = false;
+      dialog.removeAttribute('aria-label');
+      dialog.setAttribute('aria-labelledby', 'don-paid');
+      dialog.querySelector<HTMLElement>('#don-paid')!.focus();
+    };
 
     let sending = false;
     form.addEventListener('submit', async (event) => {
@@ -209,10 +233,7 @@ const max = 5000;
         const stripe = await loadStripe();
         checkout = await stripe.initEmbeddedCheckout({
           fetchClientSecret: async () => clientSecret,
-          onComplete: () => {
-            paid = true;
-            dialog.close();
-          },
+          onComplete: () => thank(eur(n)),
         });
         dialog.showModal();
         checkout.mount(stripeBox);
@@ -427,6 +448,37 @@ const max = 5000;
     overscroll-behavior: contain;
     padding: 3.75rem clamp(0.6rem, 0.1rem + 2.4vw, 2rem) clamp(0.9rem, 0.6rem + 1.6vw, 2rem);
     border-radius: inherit;
+  }
+  .don-pay__thanks {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-s);
+    padding-bottom: clamp(2rem, 1.4rem + 2vw, 3rem);
+    text-align: center;
+    /* the paper is crème by night too, so the ink stays blue */
+    --paper: #f7edd4;
+    --ink-strong: #0b1c8c;
+    color: #0b1c8c;
+  }
+  .don-pay__thanks :global(.don-pay__icon) {
+    width: 11rem;
+  }
+  .don-pay__words {
+    display: grid;
+    gap: 0.9rem;
+    max-width: 27rem;
+    text-wrap: balance;
+  }
+  .don-pay__words h2:focus {
+    outline: none;
+  }
+  .don-pay__sign {
+    font-style: italic;
+  }
+  .don-pay .don-pay__thanks .btn {
+    --btn-bg: #0b1c8c;
+    --btn-bg-hover: #2038c8;
+    --btn-ink: #f9f3e3;
   }
   .don-pay__close {
     position: absolute;
