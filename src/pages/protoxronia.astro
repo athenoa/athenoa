@@ -14,16 +14,17 @@ import { coursesPage } from '../data/el/courses';
 const r = coursesPage.ui.register;
 const title = 'Φιλοσοφική Συνάντηση Πρωτοχρονιάς';
 const banner = '/email/protoxronia-2027.jpg';
-const when = 'Παρασκευή 1 Ιανουαρίου 2027, 19:00';
+const day = 'Παρασκευή, 1\u00a0Ιανουαρίου\u00a02027';
+const time = '19:00';
 // after this the form gives way to «ολοκληρώθηκε»
 const ends = '2027-01-01T21:00:00+02:00';
 const bannerAlt =
-  'Πρωτοχρονιά 2027, 1 Ιανουαρίου 2027. Φιλοσοφική Συνάντηση, ελεύθερη συμμετοχή, διαδικτυακώς. Από το Σκοτάδι στο Φως: η Ηλιακή Πορεία από το Α στο Ω. Ένα ελάφι στο χιόνι, ανάμεσα σε έλατα, κάτω από έναστρο ουρανό.';
+  'Πρωτοχρονιά 2027, 1 Ιανουαρίου 2027. Φιλοσοφική Συνάντηση, δωρεάν συμμετοχή, διαδικτυακώς. Από το Σκοτάδι στο Φως: η Ηλιακή Πορεία από το Α στο Ω. Ένα ελάφι στο χιόνι, ανάμεσα σε έλατα, κάτω από έναστρο ουρανό.';
 ---
 
 <Base
   title={`${title} | ${site.name}`}
-  description={`${when}: διαδικτυακή συνάντηση μέσω Zoom, με ελεύθερη συμμετοχή.`}
+  description={`${day}, ${time}: διαδικτυακή συνάντηση μέσω Zoom, δωρεάν για τους μαθητές και τα μέλη της Ακαδημίας.`}
   image={banner}
   imageAlt={bannerAlt}
   noindex
@@ -41,10 +42,18 @@ const bannerAlt =
           <img class="il__banner" src={banner} width="1120" height="746" alt={bannerAlt} fetchpriority="high" />
         </div>
         <h1 class="il__title t-3" id="il-title" data-intro>{title}</h1>
-        <p class="il__when" data-intro>{when} (ώρα Ελλάδας)&nbsp;· Διαδικτυακά, μέσω Zoom</p>
-        <p data-intro>
-          Ας υποδεχτούμε μαζί τον νέο χρόνο, με φιλοσοφικό διάλογο και αναστοχασμό. Η συμμετοχή είναι ελεύθερη για όλους:
-          συμπληρώστε τα στοιχεία σας και θα λάβετε αμέσως στο email σας τον σύνδεσμο Zoom.
+        {/* each on its own line, apart from the text (Maria, 30 December 2026: "add in differen lines the date time and
+            then the 'didiktiaka meso zoom' / format it differently than the body"; "make it clear it is a freee event") */}
+        <div class="il__when" data-intro>
+          <p class="il__day">{day}</p>
+          <p class="il__time">{time} <span>(ώρα Ελλάδας)</span></p>
+          <p class="il__place">Διαδικτυακά, μέσω Zoom</p>
+          <p class="il__free">Δωρεάν συμμετοχή</p>
+        </div>
+        <p class="il__intro" data-intro>
+          Ας καλωσορίσουμε μαζί τον νέο χρόνο, με φιλοσοφικό διάλογο και αναστοχασμό. Η συνάντηση είναι δωρεάν για τους
+          μαθητές και τα μέλη της Ακαδημίας, χωρίς καμία πληρωμή. Συμπληρώστε τα στοιχεία σας και θα λάβετε στο email σας
+          τον σύνδεσμο Zoom.
         </p>
       </header>
 
@@ -84,24 +93,10 @@ const bannerAlt =
                   maxlength="254"
                   data-missing={r.errors.email}
                   data-mismatch={r.errors.emailInvalid}
+                  aria-describedby="il-email-note"
                 />
+                <p class="il__note" id="il-email-note">Το email με το οποίο είστε εγγεγραμμένοι στην Ακαδημία.</p>
               </div>
-            </div>
-            <div class="field">
-              <label for="il-phone">{r.phone} <span aria-hidden="true">*</span></label>
-              <input
-                id="il-phone"
-                name="phone"
-                type="tel"
-                autocomplete="tel"
-                inputmode="tel"
-                required
-                minlength="5"
-                maxlength="40"
-                pattern="[0-9+\(\)\s.\-\/]{5,40}"
-                data-missing={r.errors.phone}
-                data-mismatch={r.errors.phoneInvalid}
-              />
             </div>
           </div>
         </fieldset>
@@ -132,6 +127,7 @@ const bannerAlt =
             class="il__box"
             role="alert"
             data-failed
+            data-stranger="Αυτό το email δεν ανήκει σε μαθητή ή μέλος της Ακαδημίας. Χρησιμοποιήστε το email με το οποίο είστε εγγεγραμμένοι, εκείνο όπου λάβατε την πρόσκληση. Αν χρειάζεστε βοήθεια, γράψτε μας στο philathenea@athenoa.academy ή καλέστε στο 6906068444."
             data-text="Η εγγραφή σας δεν αποθηκεύτηκε αυτή την στιγμή. Δοκιμάστε ξανά, ή γράψτε μας στο philathenea@athenoa.academy ή καλέστε στο 6906068444."
             hidden
           >
@@ -254,16 +250,19 @@ const bannerAlt =
         first_name: value('first_name'),
         last_name: value('last_name'),
         email: value('email'),
-        phone: value('phone'),
         terms_accepted: true,
         locale: 'el',
       };
       try {
         await addRow('registrations', row);
-      } catch {
+      } catch (e) {
         busy(false);
-        failed.textContent = failed.dataset.text!;
+        // only students and members sign up (Maria, 30 December 2026: "if somebody uses an email that is not a member of
+        // student throw an error and dont allow them to signup"): the database refuses anyone else (event_offers.learners_only)
+        const stranger = String(e).includes('academy_only');
+        failed.textContent = stranger ? failed.dataset.stranger! : failed.dataset.text!;
         failed.hidden = false;
+        if (stranger) field('email').focus();
         failed.scrollIntoView({ block: 'nearest' });
         return;
       }
@@ -361,7 +360,8 @@ const bannerAlt =
   .il__head {
     display: grid;
     gap: 0.6rem;
-    margin-bottom: var(--space-m);
+    margin-bottom: var(--space-l);
+    text-align: center;
   }
   /* A very slow, subtle glow of the star's gold behind the banner, breathing over twelve seconds (Maria, 16 December
      2026: "a very slow and subtle pulsing glow behind the top banner image"). Only its opacity moves; still for
@@ -369,7 +369,8 @@ const bannerAlt =
   .il__glow {
     position: relative;
     isolation: isolate;
-    margin-bottom: 0.6rem;
+    /* room between the banner and the title (Maria, 30 December 2026: "allow for more space under the banner") */
+    margin-bottom: var(--space-l);
   }
   .il__glow::before {
     content: '';
@@ -405,8 +406,49 @@ const bannerAlt =
     text-wrap: balance;
   }
   .il__when {
-    font-weight: 560;
+    display: grid;
+    justify-items: center;
+    gap: 0.25rem;
+    margin-block: var(--space-s) var(--space-m);
     color: var(--ink-strong);
+    line-height: 1.3;
+  }
+  .il__when p {
+    margin: 0;
+  }
+  .il__day {
+    font-size: 1.55rem;
+    font-weight: 560;
+  }
+  .il__time {
+    font-size: 1.55rem;
+  }
+  .il__time span {
+    font-size: 1.1rem;
+    color: var(--ink-soft);
+  }
+  .il__place {
+    font-size: 1.25rem;
+    font-style: italic;
+  }
+  .il__free {
+    margin-top: 0.9rem !important;
+    padding: 0.4rem 1.3rem 0.5rem;
+    border-radius: 1.5rem 1.8rem 1.6rem 1.9rem / 1.8rem 1.5rem 1.9rem 1.6rem;
+    background: #cfa14e;
+    color: #071260;
+    font-size: 1.2rem;
+    font-weight: 600;
+  }
+  .il__intro {
+    max-width: 34rem;
+    margin-inline: auto;
+    text-wrap: pretty;
+  }
+  .il__note {
+    margin: 0.4rem 0 0;
+    font-size: 1rem;
+    color: var(--ink-soft);
   }
   .il__form,
   .il__done {

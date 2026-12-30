@@ -10,8 +10,9 @@ import Media from '../components/Media.astro';
 import photo from '../assets/media/gathering-pines-acropolis.jpg';
 import { site } from '../data/el/site';
 
-const amounts = [10, 25, 50, 100];
-const chosen = 25;
+// Maria, 30 December 2026: "the amounts for donation should start at 5,10, 20, 50", and one's own
+const amounts = [5, 10, 20, 50];
+const chosen = 20;
 // the same limits as checkout-session's
 const min = 5;
 const max = 5000;
@@ -19,7 +20,7 @@ const max = 5000;
 
 <Base title={`Στηρίξτε την Ακαδημία | ${site.name}`} description="Στηρίξτε το έργο της Ακαδημίας ΑΘΕΝΟΑ με μια δωρεά." image={photo} noindex>
   <section class="don section" aria-labelledby="don-title">
-    <div class="wrap don__grid">
+    <div class="wrap don__column">
       <div class="don__photo">
         <Media
           src={photo}
@@ -221,33 +222,29 @@ const max = 5000;
 </script>
 
 <style>
-  .don__grid {
+  /* one centred column, the photograph too (Maria, 30 December 2026: "make sure the donate page everything is centered") */
+  .don__column {
     display: grid;
-    gap: var(--space-l);
-    align-items: center;
+    gap: var(--space-m);
+    justify-items: center;
+    text-align: center;
   }
   .don__photo {
-    width: min(100%, 22rem);
-    margin-inline: auto;
+    width: min(72%, 17rem);
   }
-  @media (min-width: 60rem) {
-    .don__grid {
-      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-      gap: var(--space-xl);
-    }
-    .don__photo {
-      width: 100%;
-      max-width: 30rem;
-    }
+  .don__side {
+    width: min(100%, 38rem);
   }
   .don__lead {
-    margin-top: var(--space-m);
+    margin-top: var(--space-s);
+    margin-inline: auto;
     max-width: 34rem;
+    text-wrap: pretty;
   }
   .don__form {
     display: grid;
     gap: var(--space-s);
-    justify-items: start;
+    justify-items: center;
     margin-top: var(--space-m);
   }
   .don__set {
@@ -257,6 +254,7 @@ const max = 5000;
     border: 0;
   }
   .don__legend {
+    width: 100%;
     margin-bottom: 0.7rem;
     padding: 0;
     font-weight: 560;
@@ -322,6 +320,9 @@ const max = 5000;
   }
   .don__own {
     width: min(100%, 16rem);
+  }
+  .don__own input {
+    text-align: center;
   }
   .don__error {
     font-weight: 560;
