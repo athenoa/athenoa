@@ -28,10 +28,10 @@ import library from '../../assets/academy/sketch-3-library.jpg';
       βουνά και δέντρα, όπου η ελληνική σοφία θα διδάσκεται, θα συζητιέται και θα βιώνεται.
     </p>
     <div class="vis__inside">
-      <div class="vis__room" data-depth="0.12">
+      <div>
         <Media src={hall} alt="Σκίτσο αρχιτέκτονα με μολύβι: η αίθουσα ομιλιών, σαν αμφιθέατρο, με το φως να πέφτει στον ομιλητή" sizes="(min-width: 48rem) 29rem, 92vw" />
       </div>
-      <div class="vis__room vis__room--low" data-depth="-0.12">
+      <div>
         <Media src={library} alt="Σκίτσο αρχιτέκτονα με μολύβι: η βιβλιοθήκη, με ψηλούς τοίχους από βιβλία και μια αυλή με ελιά" sizes="(min-width: 48rem) 29rem, 92vw" />
       </div>
     </div>
@@ -80,9 +80,6 @@ import library from '../../assets/academy/sketch-3-library.jpg';
     .vis__inside {
       grid-template-columns: 1fr 1fr;
       align-items: start;
-    }
-    .vis__room--low {
-      margin-top: var(--space-l);
     }
   }
 </style>
