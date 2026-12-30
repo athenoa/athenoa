@@ -3,13 +3,10 @@
 // call to help"): the physical Academy, "a new modern Platonic academy of sorts, a reinvention of it, but true to its heritage",
 // in an architect's pencil sketches: from afar, then the speaking hall "that should look like an amphitheater", then the library.
 // Copy PROPOSED, for Maria and Athena to check.
-import Sketch from './Sketch.astro';
+import Media from '../Media.astro';
 import afar from '../../assets/academy/sketch-1-afar.jpg';
 import hall from '../../assets/academy/sketch-2-hall.jpg';
 import library from '../../assets/academy/sketch-3-library.jpg';
-import paper1 from '../../assets/academy/paper-1.jpg';
-import paper2 from '../../assets/academy/paper-2.jpg';
-import paper3 from '../../assets/academy/paper-3.jpg';
 ---
 
 <section class="vis section" aria-labelledby="vis-title">
@@ -19,11 +16,11 @@ import paper3 from '../../assets/academy/paper-3.jpg';
       <span class="vis__big" data-split style="--delay:350ms">Πλατωνική Ακαδημία</span>
     </h1>
     <div class="vis__afar">
-      <Sketch
-      src={afar}
-      paper={paper1}
-      alt="Σκίτσο αρχιτέκτονα με μολύβι: η Ακαδημία από μακριά, στην πλαγιά ενός βουνού, με έναν κλασικό ναό στο κέντρο, σύγχρονα κτίρια γύρω του και ένα υπαίθριο θέατρο"
-      sizes="(min-width: 64rem) 60rem, 92vw"
+      <Media
+        src={afar}
+        alt="Σκίτσο αρχιτέκτονα με μολύβι: η Ακαδημία από μακριά, στην πλαγιά ενός βουνού, με έναν κλασικό ναό στο κέντρο, σύγχρονα κτίρια γύρω του και ένα υπαίθριο θέατρο"
+        sizes="(min-width: 64rem) 60rem, 92vw"
+        priority
       />
     </div>
     <p class="lead vis__words" data-reveal>
@@ -32,10 +29,10 @@ import paper3 from '../../assets/academy/paper-3.jpg';
     </p>
     <div class="vis__inside">
       <div class="vis__room" data-depth="0.12">
-        <Sketch src={hall} paper={paper2} alt="Σκίτσο αρχιτέκτονα με μολύβι: η αίθουσα ομιλιών, σαν αμφιθέατρο, με το φως να πέφτει στον ομιλητή" sizes="(min-width: 48rem) 29rem, 92vw" />
+        <Media src={hall} alt="Σκίτσο αρχιτέκτονα με μολύβι: η αίθουσα ομιλιών, σαν αμφιθέατρο, με το φως να πέφτει στον ομιλητή" sizes="(min-width: 48rem) 29rem, 92vw" />
       </div>
       <div class="vis__room vis__room--low" data-depth="-0.12">
-        <Sketch src={library} paper={paper3} alt="Σκίτσο αρχιτέκτονα με μολύβι: η βιβλιοθήκη, με ψηλούς τοίχους από βιβλία και μια αυλή με ελιά" sizes="(min-width: 48rem) 29rem, 92vw" />
+        <Media src={library} alt="Σκίτσο αρχιτέκτονα με μολύβι: η βιβλιοθήκη, με ψηλούς τοίχους από βιβλία και μια αυλή με ελιά" sizes="(min-width: 48rem) 29rem, 92vw" />
       </div>
     </div>
   </div>
@@ -60,6 +57,10 @@ import paper3 from '../../assets/academy/paper-3.jpg';
     margin-top: 0.12em;
     font-size: 1.16em;
     line-height: 1.02;
+  }
+  /* the sketches fade in slowly (Maria, 30 December 2026), three times as long as the site's other pictures */
+  :global(html.motion) .vis :global(.media[data-reveal='unveil']) {
+    transition-duration: 3s;
   }
   .vis__words {
     max-width: 38rem;
