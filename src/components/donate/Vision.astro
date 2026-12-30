@@ -1,0 +1,166 @@
+---
+// The vision on /donate/ (Maria, 30 December 2026: "the final destination of sorts is to build an actual physical
+// philosophical academy [...] a new modern Platonic academy of sorts, a reinvention of it, but true to its heritage"; "there's a
+// lot we want to do, and paint a big vision"). The three architectural drawings appear by themselves once their files are in
+// src/assets/academy/ as drawing-1, drawing-2 and drawing-3 (jpg, png or webp). Copy PROPOSED, for Maria and Athena to check.
+import type { ImageMetadata } from 'astro';
+import Illustration from '../Illustration.astro';
+import Media from '../Media.astro';
+import plato from '../../assets/academy/plato.jpg';
+import plotinus from '../../assets/academy/plotinus.jpg';
+import pythagoras from '../../assets/academy/pythagoras.jpg';
+
+const files = import.meta.glob<ImageMetadata>('../../assets/academy/drawing-*.{jpg,png,webp}', { eager: true, import: 'default' });
+const drawings = [
+  { caption: 'Η Ακαδημία ανάμεσα στα βουνά και τα δέντρα', alt: 'Αρχιτεκτονικό σχέδιο: η Ακαδημία από ψηλά, με το κλασικό κεντρικό κτίριο, τα νεότερα κτίρια γύρω του, δέντρα και βουνά' },
+  { caption: 'Το κεντρικό κτίριο, με κλασική αρχιτεκτονική', alt: 'Αρχιτεκτονικό σχέδιο: η πρόσοψη του κεντρικού κτιρίου, με κίονες και αέτωμα' },
+  { caption: 'Η βιβλιοθήκη, οι αίθουσες και το υπαίθριο θέατρο', alt: 'Αρχιτεκτονικό σχέδιο: τομή της βιβλιοθήκης και των αιθουσών, δίπλα στο υπαίθριο θέατρο' },
+].flatMap((d, i) => {
+  const src = Object.entries(files).find(([path]) => path.includes(`/drawing-${i + 1}.`))?.[1];
+  return src ? [{ ...d, src }] : [];
+});
+
+const steps = [
+  { emblem: 'mem-books', title: 'Βιβλία', text: 'Να τυπώσουμε βιβλία που φέρνουν το ελληνικό ήθος σε κάθε σπίτι.' },
+  { emblem: 'mem-doors', title: 'Μαθήματα ανοιχτά σε όλους', text: 'Η ελληνική φιλοσοφία προσιτή στον καθένα, και χρήσιμη στην πράξη, για τη ζωή του σήμερα.' },
+  { emblem: 'mem-scroll', title: 'Νέοι κύκλοι και καλεσμένοι', text: 'Περισσότεροι κύκλοι μαθημάτων, και διαλέξεις από προσκεκλημένους ομιλητές.' },
+  { emblem: 'mem-star', title: 'Οι νεότερες γενιές', text: 'Ψηφιακές εμπειρίες που μιλούν στους νέους, στη δική τους γλώσσα.' },
+  { emblem: 'mem-path', title: 'Μάθηση με συμμετοχή', text: 'Διαδραστικές δραστηριότητες, για να γίνεται κάθε μάθημα βίωμα.' },
+  { emblem: 'mem-circle', title: 'Μια ζωντανή κοινότητα', text: 'Χώροι για να συναντιούνται οι μαθητές μας, και περισσότερα προνόμια για τα Μέλη.' },
+];
+
+const thinkers = [
+  { src: plato, name: 'Πλάτων', text: 'Ίδρυσε την πρώτη Ακαδημία, σε ένα άλσος έξω από τα τείχη της Αθήνας.', alt: 'Μαρμάρινη κεφαλή του Πλάτωνα' },
+  { src: plotinus, name: 'Πλωτίνος', text: 'Δίδαξε την επιστροφή της ψυχής στην πηγή της, το Έν.', alt: 'Μαρμάρινη κεφαλή που θεωρείται ότι εικονίζει τον Πλωτίνο' },
+  { src: pythagoras, name: 'Πυθαγόρας', text: 'Έκανε τη φιλοσοφία τρόπο ζωής, μέσα σε μια κοινότητα μαθητών.', alt: 'Ο Πυθαγόρας με το μονόχορδο, σε ξυλογραφία του 1492' },
+];
+---
+
+<section class="vis section" aria-labelledby="vis-title">
+  <div class="wrap vis__column">
+    <Illustration name="temple" class="vis__temple" note={false} draw />
+    <h2 class="t-1" id="vis-title">Το όραμά μας: μια νέα Ακαδημία</h2>
+    <div class="vis__words">
+      <p class="lead">
+        Ονειρευόμαστε έναν τόπο αληθινό. Μια φιλοσοφική Ακαδημία με αυλές, βιβλιοθήκη και κήπους, ανάμεσα σε βουνά και δέντρα,
+        όπου η ελληνική σοφία θα διδάσκεται, θα συζητιέται και θα βιώνεται.
+      </p>
+      <p>
+        Την Ακαδημία του Πλάτωνα, ξανά από την αρχή: πιστή στην κληρονομιά της και φτιαγμένη για τον σημερινό άνθρωπο. Με ένα
+        κεντρικό κτίριο κλασικής αρχιτεκτονικής και, γύρω του, χώρους σύγχρονους, ανοιχτούς στο φως.
+      </p>
+    </div>
+    {drawings.length > 0 && (
+      <div class="vis__drawings">
+        {drawings.map((d) => <Media src={d.src} alt={d.alt} caption={d.caption} shape="soft" sizes="(min-width: 64rem) 58rem, 92vw" />)}
+      </div>
+    )}
+  </div>
+</section>
+
+<section class="vis section" aria-labelledby="vis-steps">
+  <div class="wrap vis__column">
+    <h2 class="t-2" id="vis-steps">Ο δρόμος ως εκεί</h2>
+    <p class="lead vis__lead">Θέλουμε να κάνουμε πολλά, και ξεκινάμε από αυτά.</p>
+    <ul class="vis__steps" role="list">
+      {steps.map((s) => (
+        <li>
+          <Illustration name={s.emblem} class="vis__emblem" note={false} />
+          <h3 class="t-3">{s.title}</h3>
+          <p>{s.text}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<section class="vis section" aria-labelledby="vis-thinkers">
+  <div class="wrap vis__column">
+    <h2 class="t-2" id="vis-thinkers">Εκείνοι που μας εμπνέουν</h2>
+    <ul class="vis__thinkers" role="list">
+      {thinkers.map((t) => (
+        <li>
+          <Media src={t.src} alt={t.alt} shape="arch" ratio="4 / 5" sizes="(min-width: 48rem) 17rem, 60vw" />
+          <h3 class="t-3">{t.name}</h3>
+          <p>{t.text}</p>
+        </li>
+      ))}
+    </ul>
+    <div class="vis__end">
+      <p class="lead">Κάθε δωρεά μάς φέρνει ένα βήμα πιο κοντά.</p>
+      <a class="btn" href="#dorea">Κάντε μια δωρεά</a>
+    </div>
+    <p class="small vis__credits">
+      Φωτογραφίες, με αλλαγή χρωμάτων και κάδρου: Πλάτων, © Marie-Lan Nguyen / <a href="https://commons.wikimedia.org/wiki/File:Plato_Silanion_Musei_Capitolini_MC1377.jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by/2.5/">CC BY 2.5</a>.
+      Πλωτίνος, Sailko / <a href="https://commons.wikimedia.org/wiki/File:Head_of_Plotinus,_Museo_Ostiense_inv.JPG">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>.
+    </p>
+  </div>
+</section>
+
+<style>
+  .vis {
+    padding-block: var(--space-l);
+  }
+  .vis__column {
+    display: grid;
+    gap: var(--space-m);
+    justify-items: center;
+    text-align: center;
+  }
+  .vis__column :global(.vis__temple) {
+    width: 9rem;
+  }
+  .vis__words {
+    display: grid;
+    gap: var(--space-s);
+    max-width: 38rem;
+  }
+  .vis__words .lead,
+  .vis__lead {
+    max-width: none;
+  }
+  .vis__drawings {
+    display: grid;
+    gap: var(--space-l);
+    width: 100%;
+    margin-top: var(--space-s);
+  }
+  .vis__steps,
+  .vis__thinkers {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: var(--space-l) var(--space-m);
+    width: 100%;
+    margin: var(--space-s) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .vis__steps li,
+  .vis__thinkers li {
+    display: grid;
+    gap: 0.6rem;
+    align-content: start;
+    justify-items: center;
+  }
+  .vis__steps p,
+  .vis__thinkers p {
+    max-width: 18rem;
+  }
+  .vis__steps :global(.vis__emblem) {
+    width: 4.2rem;
+  }
+  .vis__thinkers :global(.media) {
+    width: min(100%, 14rem);
+    margin-bottom: 0.4rem;
+  }
+  .vis__end {
+    display: grid;
+    gap: var(--space-s);
+    justify-items: center;
+    margin-top: var(--space-l);
+  }
+  .vis__credits {
+    max-width: 44rem;
+    color: var(--ink-soft);
+  }
+</style>

@@ -3,10 +3,11 @@
 // select other and fill it up through a text box, and then click donate, and then we generate the Stripe checkout link
 // dynamically and allow them on the same page as a pop-up to do the donation. We will need to add some images and some
 // storytelling in that donation page, but for now, just create it"). checkout-session makes the Stripe checkout for the
-// amount; stripe-webhook keeps it apart from the courses' payments. Greek only and not indexed until its story is
-// written. Copy PROPOSED, for Maria and Athena to check.
+// amount; stripe-webhook keeps it apart from the courses' payments. Its story is
+// Vision.astro. Greek only and not indexed until Maria says it is ready. Copy PROPOSED, for Maria and Athena to check.
 import Base from '../layouts/Base.astro';
 import Media from '../components/Media.astro';
+import Vision from '../components/donate/Vision.astro';
 import photo from '../assets/media/gathering-pines-acropolis.jpg';
 import { site } from '../data/el/site';
 
@@ -32,7 +33,7 @@ const max = 5000;
         />
       </div>
 
-      <div class="don__side" data-donate data-min={min} data-max={max}>
+      <div class="don__side" id="dorea" data-donate data-min={min} data-max={max}>
         <div data-ask>
           <h1 class="t-1" id="don-title">Στηρίξτε την Ακαδημία</h1>
           <p class="lead don__lead">
@@ -90,6 +91,8 @@ const max = 5000;
       </div>
     </dialog>
   </section>
+
+  <Vision />
 </Base>
 
 <script>
@@ -234,6 +237,10 @@ const max = 5000;
   }
   .don__side {
     width: min(100%, 38rem);
+  }
+  /* the button at the end of the story comes back here, clear of the header */
+  .don__side {
+    scroll-margin-top: calc(var(--header-h) + 2rem);
   }
   .don__lead {
     margin-top: var(--space-s);
