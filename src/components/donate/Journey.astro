@@ -1,9 +1,10 @@
 ---
 // The way to the Academy, as a journey (Maria, 30 December 2026: "instead of just the expected grid, just show an actual journey
-// there"): six steps on one centred line, joined by a road that draws itself as the page is scrolled, up to the Academy:
-// the last stretch passes behind the arch of the photograph below (src/pages/donate.astro). Each step
-// has a symbol of the thing itself, in the site's own style (scripts/illustrations/steps-gen.mjs). Everything keeps to the middle:
-// drawings left and right in turn were "a mess". Without motion the whole road is simply there.
+// there"): six steps joined by a road that draws itself as the page is scrolled, up to the Academy: the last stretch passes behind
+// the arch of the photograph below (src/pages/donate.astro). On a wide window the steps go across in threes, "horizontal and then
+// turn and be horizontal again" (Maria, the same day): left to right, then back right to left, as the first Greeks wrote
+// (boustrophedon). On a narrow one they stand on one centred line. Each step has a symbol of the thing itself, in the site's own
+// style (scripts/illustrations/steps-gen.mjs). Without motion the whole road is simply there.
 // Copy PROPOSED, for Maria and Athena to check.
 import Illustration from '../Illustration.astro';
 
@@ -17,7 +18,7 @@ const stops = [
 ];
 ---
 
-<section class="jny section" aria-labelledby="jny-title">
+<section class="jny section" data-journey aria-labelledby="jny-title">
   <div class="wrap">
     <h2 class="t-1 jny__title" id="jny-title" data-split>Το ταξίδι</h2>
 
@@ -34,28 +35,92 @@ const stops = [
       ))}
     </ol>
   </div>
+  {/* the road of a wide window: one path for each stretch, laid out from where the drawings stand */}
+  <svg class="jny__way" data-way aria-hidden="true">{stops.map(() => <path pathLength="1" />)}</svg>
 </section>
 
 <script>
-  // Each stretch of road is drawn as it passes a little below the middle of the window
+  // The road is drawn as it passes a little below the middle of the window
+  const LINE = 0.68;
+  const TURN = 56; // radius of the turns, px
   let leave: AbortController | null = null;
 
   function setup() {
     leave?.abort();
     leave = null;
-    const roads = Array.from(document.querySelectorAll<HTMLElement>('[data-road]'));
-    if (!roads.length) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || new URLSearchParams(location.search).has('nomotion')) return;
+    const section = document.querySelector<HTMLElement>('[data-journey]');
+    if (!section) return;
     leave = new AbortController();
     const { signal } = leave;
-    const draw = () => {
-      for (const road of roads) {
-        const { top, height } = road.getBoundingClientRect();
-        const p = Math.max(0, Math.min(1, (window.innerHeight * 0.68 - top) / height));
-        road.style.setProperty('--drawn', p.toFixed(3));
-      }
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches || new URLSearchParams(location.search).has('nomotion');
+    const wide = window.matchMedia('(min-width: 64rem)');
+    const roads = Array.from(section.querySelectorAll<HTMLElement>('[data-road]'));
+    const icons = Array.from(section.querySelectorAll<HTMLElement>('.jny__icon'));
+    const way = section.querySelector<SVGSVGElement>('[data-way]')!;
+    const paths = Array.from(way.querySelectorAll('path'));
+    let top = 0;
+    let bottom = 0;
+    let lengths: number[] = [];
+
+    // From drawing to drawing: across, down the right side and back, then down the left side and over to the arch in the middle
+    const lay = () => {
+      if (!wide.matches) return;
+      const box = section.getBoundingClientRect();
+      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+      const at = icons.map((icon) => {
+        const b = icon.getBoundingClientRect();
+        return { l: b.left - box.left - rem, r: b.right - box.left + rem, y: b.top - box.top + b.height / 2 };
+      });
+      const list = section.querySelector('.jny__stops')!.getBoundingClientRect();
+      const [left, right] = [list.left - box.left, list.right - box.left];
+      const [a, b] = [at[0].y, at[3].y];
+      const middle = box.width / 2;
+      top = a;
+      bottom = box.height + 2 * rem;
+      const over = box.height - 7 * rem;
+      const arc = (x: number, y: number, sweep = 1) => `A${TURN} ${TURN} 0 0 ${sweep} ${x} ${y}`;
+      const d = [
+        `M${at[0].r} ${a}H${at[1].l}`,
+        `M${at[1].r} ${a}H${at[2].l}`,
+        `M${at[2].r} ${a}H${right - TURN}${arc(right, a + TURN)}V${b - TURN}${arc(right - TURN, b)}H${at[3].r}`,
+        `M${at[3].l} ${b}H${at[4].r}`,
+        `M${at[4].l} ${b}H${at[5].r}`,
+        `M${at[5].l} ${b}H${left + TURN}${arc(left, b + TURN, 0)}V${over - TURN}${arc(left + TURN, over, 0)}H${middle - TURN}${arc(middle, over + TURN)}V${bottom}`,
+      ];
+      paths.forEach((path, i) => {
+        path.setAttribute('d', d[i]);
+        path.removeAttribute('pathLength');
+      });
+      lengths = paths.map((path) => path.getTotalLength());
+      paths.forEach((path) => path.setAttribute('pathLength', '1'));
     };
-    draw();
+
+    const draw = () => {
+      if (still) return;
+      const line = window.innerHeight * LINE;
+      if (!wide.matches) {
+        for (const road of roads) {
+          const { top, height } = road.getBoundingClientRect();
+          road.style.setProperty('--drawn', Math.max(0, Math.min(1, (line - top) / height)).toFixed(3));
+        }
+        return;
+      }
+      const gone = (line - section.getBoundingClientRect().top - top) / (bottom - top);
+      let left = gone * lengths.reduce((sum, n) => sum + n, 0);
+      paths.forEach((path, i) => {
+        const p = Math.max(0, Math.min(1, left / lengths[i]));
+        path.style.strokeDasharray = '1 2';
+        path.style.strokeDashoffset = p ? (1 - p).toFixed(4) : '1.02';
+        left -= lengths[i];
+      });
+    };
+
+    const size = new ResizeObserver(() => {
+      lay();
+      draw();
+    });
+    size.observe(section);
+    signal.addEventListener('abort', () => size.disconnect());
     let queued = false;
     const ask = () => {
       if (queued) return;
@@ -114,5 +179,61 @@ const stops = [
   .jny__stop--last .jny__road {
     height: 11rem;
     margin-bottom: -2rem;
+  }
+  .jny__way {
+    display: none;
+  }
+
+  @media (min-width: 64rem) {
+    /* the side margins carry the road where it turns; the room below, where it comes back to the middle */
+    .jny__stops {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-xl) var(--space-m);
+      padding: 0 5rem 14rem;
+    }
+    .jny__stop {
+      align-content: start;
+      --delay: calc(var(--turn) * 300ms);
+    }
+    .jny__stop:nth-child(3n + 1) {
+      --turn: 0;
+    }
+    .jny__stop:nth-child(3n + 2) {
+      --turn: 1;
+    }
+    .jny__stop:nth-child(3n) {
+      --turn: 2;
+    }
+    /* the second row comes back, right to left */
+    .jny__stop:nth-child(4) {
+      grid-area: 2 / 3;
+    }
+    .jny__stop:nth-child(5) {
+      grid-area: 2 / 2;
+    }
+    .jny__stop:nth-child(6) {
+      grid-area: 2 / 1;
+    }
+    .jny__stop :global(.jny__icon) {
+      width: min(13rem, 72%);
+    }
+    .jny__stop .jny__road {
+      display: none;
+    }
+    .jny__way {
+      display: block;
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      pointer-events: none;
+    }
+    .jny__way path {
+      fill: none;
+      stroke: var(--gold);
+      stroke-width: 2;
+      transition: stroke-dashoffset 0.25s linear;
+    }
   }
 </style>
