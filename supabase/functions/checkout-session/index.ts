@@ -156,10 +156,13 @@ Deno.serve(async (req) => {
           'line_items[0][quantity]': '1',
           'line_items[0][price_data][currency]': 'eur',
           'line_items[0][price_data][unit_amount]': String(cents),
+          // said wherever Stripe shows it, to the donor and to the team (Maria, 30 December 2026: "make sure that when we
+          // send these checkout sessions to stripe it is clear it is a donation")
           'line_items[0][price_data][product_data][name]': 'Δωρεά στην Ακαδημία ΑΘΕΝΟΑ',
+          'line_items[0][price_data][product_data][description]': 'Προαιρετική δωρεά, μία φορά. Δεν αφορά εγγραφή ή συνδρομή.',
           'metadata[kind]': 'donation',
           'payment_intent_data[metadata][kind]': 'donation',
-          'payment_intent_data[description]': 'Δωρεά στην Ακαδημία ΑΘΕΝΟΑ',
+          'payment_intent_data[description]': 'ΔΩΡΕΑ (donation) στην Ακαδημία ΑΘΕΝΟΑ',
           customer_creation: 'if_required',
           billing_address_collection: 'auto',
           'wallet_options[link][display]': 'never',

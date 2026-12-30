@@ -24,8 +24,8 @@ const PLACE: Record<string, { el: string; en: string }> = {
   // the Winter Solstice, 20 December 2026, from its own form (/iliostasio/, Maria 16 December 2026)
   'iliostasio-2026-live': { el: 'στον Εορτασμό του Χειμερινού Ηλιοστασίου (διά ζώσης)', en: 'at the Winter Solstice celebration (in person)' },
   'iliostasio-2026-zoom': { el: 'στον Εορτασμό του Χειμερινού Ηλιοστασίου (διαδικτυακά, μέσω Zoom)', en: 'at the Winter Solstice celebration (online, on Zoom)' },
-  // New Year's Eve, 31 December 2026, free, from its own form (/protoxronia/, Maria 30 December 2026)
-  'protoxronia-2027-zoom': { el: 'στη Φιλοσοφική Συνάντηση της Παραμονής Πρωτοχρονιάς', en: 'at the New Year’s Eve philosophical gathering' },
+  // New Year's Day, 1 January 2027, 19:00, free, from its own form (/protoxronia/, Maria 30 December 2026)
+  'protoxronia-2027-zoom': { el: 'στη Φιλοσοφική Συνάντηση της Πρωτοχρονιάς', en: 'at the New Year’s Day philosophical gathering' },
 };
 
 // Whoever pays monthly by card is told it is charged by itself (Maria, 14 December 2026, after a student went through
@@ -46,7 +46,7 @@ const BANK_NOTE = {
 };
 const INSTALMENTS = ['odusseia', 'eu-zen', 'membership'];
 
-// An open event (public.event_calendar.open: whoever signs up has a place, New Year's Eve; Maria, 30 December 2026: "the
+// An open event (public.event_calendar.open: whoever signs up has a place, New Year's Day; Maria, 30 December 2026: "the
 // Zoom link should also be in the email invite we send back"): its day, hours and Zoom details, and a link that adds it to
 // a Google calendar by hand, for whoever the calendar invitation does not reach.
 type OpenEvent = { title: string; starts_at: string; ends_at: string; emails_on: boolean; zoom_url: string | null; zoom_meeting_id: string | null; zoom_passcode: string | null };
