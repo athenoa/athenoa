@@ -17,8 +17,9 @@ import logo from '../assets/media/logo.png';
 import { site } from '../data/el/site';
 
 // Maria, 30 December 2026: "the amounts for donation should start at 5,10, 20, 50", and one's own
-const amounts = [5, 10, 20, 50];
-const chosen = 20;
+const amounts = [1, 5, 10, 20, 50];
+// "preselect the one euro option please" (Maria, 31 December 2026)
+const chosen = 1;
 // the same limits as checkout-session's
 const min = 1;
 const max = 5000;
@@ -326,22 +327,21 @@ const max = 5000;
   }
   .don__legend {
     width: 100%;
-    margin-bottom: 0.7rem;
+    margin-bottom: 1rem;
     padding: 0;
     font-weight: 560;
     color: var(--ink-strong);
   }
+  /* room between them (Maria, 31 December 2026: "add more spacing between the options") */
   .don__amounts {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.7rem;
-  }
-  .don__amount--other {
-    grid-column: 1 / -1;
+    gap: 1.15rem;
   }
   @media (min-width: 36rem) {
     .don__amounts {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.4rem;
     }
   }
   .don__amount {
@@ -374,7 +374,6 @@ const max = 5000;
       color var(--dur-1) var(--hover-delay);
   }
   .don__amount--other span {
-    min-height: 3rem;
     font-size: 1.15rem;
   }
   .don__amount:hover span {
