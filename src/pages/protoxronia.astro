@@ -121,7 +121,8 @@ const bannerAlt =
 
         {/* last, right above the button (Maria, 31 December 2026: "at the bottom they should be picking the amount in this form") */}
         <fieldset class="il__set">
-          <legend class="il__legend">Η δωρεά σας, από {min}&nbsp;€</legend>
+          {/* for screen readers only (Maria, 31 December 2026: "remove this title") */}
+          <legend class="visually-hidden">Η δωρεά σας, από {min}&nbsp;€</legend>
           <div class="il__amounts">
             {amounts.map((a) => (
               <label class="il__amount">
@@ -149,7 +150,7 @@ const bannerAlt =
           <button class="btn" type="submit" disabled data-submit data-sending={r.sending}>Επιλέξτε ποσό δωρεάς</button>
           <p class="il__privacy">
             Ασφαλής πληρωμή με κάρτα, μέσω Stripe. Η δωρεά γίνεται μία φορά και πηγαίνει στην Ακαδημία ΑΘΕΝΟΑ, αστική μη
-            κερδοσκοπική εταιρεία.
+            κερδοσκοπική εταιρεία (<a href="https://publicity.businessportal.gr/company/189386903000" target="_blank" rel="noopener">αριθμός ΓΕΜΗ 189386903000</a>).
           </p>
           {/* the course popup's line, without the certificate (an event has none) */}
           <p class="il__privacy">
@@ -631,12 +632,6 @@ const bannerAlt =
   }
 
   /* the donation's amounts, as /donate/ */
-  .il__legend {
-    margin-bottom: 1rem;
-    padding: 0;
-    font-weight: 560;
-    color: var(--ink-strong);
-  }
   /* room between them (Maria, 31 December 2026: "add more spacing between the options") */
   .il__amounts {
     display: grid;
