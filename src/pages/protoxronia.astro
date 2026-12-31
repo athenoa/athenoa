@@ -11,6 +11,7 @@
 import BankDetails from '../components/donate/BankDetails.astro';
 import PayWays from '../components/donate/PayWays.astro';
 import SolsticeScene from '../components/iliostasio/SolsticeScene.astro';
+import deer from '../assets/illustrations/footer-solstice-night-wide.svg?url';
 import Base from '../layouts/Base.astro';
 import { site } from '../data/el/site';
 import { coursesPage } from '../data/el/courses';
@@ -51,6 +52,9 @@ const bannerAlt =
         <div class="il__glow">
           <img class="il__banner" src={banner} width="1120" height="747" alt={bannerAlt} fetchpriority="high" />
         </div>
+        {/* once they have taken part, the deer of the footer in the banner's place, and no second one at the foot (Maria, 31
+            December 2026: "we remove the banner and isntead add the footer art with the deer") */}
+        <img class="il__deer" src={deer} width="4800" height="400" alt="" decoding="async" />
         <h1 class="il__title t-3" id="il-title" data-intro>{title}</h1>
         {/* each on its own line, apart from the text (Maria, 30 December 2026: "add in differen lines the date time and
             then the 'didiktiaka meso zoom' / format it differently than the body") */}
@@ -138,7 +142,7 @@ const bannerAlt =
             </label>
           </div>
           <div class="field il__own" data-own hidden>
-            <label for="il-own">Ποσό σε ευρώ, από 1&nbsp;€</label>
+            <label class="visually-hidden" for="il-own">Ποσό σε ευρώ, από 1&nbsp;€</label>
             <input id="il-own" name="own" type="text" inputmode="decimal" autocomplete="off" maxlength="8" />
           </div>
         </fieldset>
@@ -175,25 +179,32 @@ const bannerAlt =
 
       {/* the thank-you, in place of the form */}
       <div class="il__done" data-thanks tabindex="-1" hidden>
-        <h2 class="t-3">Σας ευχαριστούμε</h2>
+        <h2 class="t-3">Σας ευχαριστούμε!</h2>
+        <p class="il__got">Λάβαμε την δήλωση συμμετοχής σας!</p>
         <p>
-          Λάβαμε τη δωρεά σας<span data-sum></span>. Η θέση σας στη Φιλοσοφική Συνάντηση της Πρωτοχρονιάς εξασφαλίστηκε. Σε λίγα λεπτά θα λάβετε ένα email με
-          τον σύνδεσμο Zoom, και λίγο αργότερα μια πρόσκληση για το ημερολόγιό σας. Αν δεν τα βρείτε, κοιτάξτε και στα
-          ανεπιθύμητα (spam).
+          Σε λίγα λεπτά θα λάβετε ένα email με τον σύνδεσμο Zoom, μέσω του οποίου μπορείτε να συνδεθείτε στην συνάντησή
+          μας, καθώς και μία πρόσκληση για το ημερολόγιό σας.
+        </p>
+        <p>
+          Εάν δεν τα εντοπίσετε στα εισερχόμενά σας, παρακαλούμε ελέγξτε τον φάκελο ανεπιθύμητης αλληλογραφίας (Spam).
         </p>
       </div>
 
       {/* by bank transfer: the account; the Zoom link and the invitation go at once, as for everyone
           (Maria, 31 December 2026: "we send normally the calender invite and the zoom link like everybody even if there is no confirmation of the bank transfer") */}
       <div class="il__done" data-bank tabindex="-1" hidden>
-        <h2 class="t-3">Σας ευχαριστούμε</h2>
+        <h2 class="t-3">Σας ευχαριστούμε!</h2>
+        <p class="il__got">Λάβαμε την δήλωση συμμετοχής σας!</p>
         <p>
           Στείλτε τη δωρεά σας στον παρακάτω λογαριασμό. Στην αιτιολογία γράψτε οπωσδήποτε ότι είναι <strong>δωρεά</strong>.
         </p>
         <BankDetails />
         <p>
-          Σε λίγα λεπτά θα λάβετε ένα email με τον σύνδεσμο Zoom, και λίγο αργότερα μια πρόσκληση για το ημερολόγιό σας.
-          Αν δεν τα βρείτε, κοιτάξτε και στα ανεπιθύμητα (spam).
+          Σε λίγα λεπτά θα λάβετε ένα email με τον σύνδεσμο Zoom, μέσω του οποίου μπορείτε να συνδεθείτε στην συνάντησή
+          μας, καθώς και μία πρόσκληση για το ημερολόγιό σας.
+        </p>
+        <p>
+          Εάν δεν τα εντοπίσετε στα εισερχόμενά σας, παρακαλούμε ελέγξτε τον φάκελο ανεπιθύμητης αλληλογραφίας (Spam).
         </p>
         <p>
           Η συνάντηση είναι την {day}, στις {time}. Αν το επιθυμείτε, μπορείτε να στείλετε το αποδεικτικό της
@@ -370,17 +381,13 @@ const bannerAlt =
       paid = true;
       dialog.close();
       form.hidden = true;
-      // only the banner and the thanks stay (Maria, 16 December 2026: "remove the title and the subtitle under it after we
+      document.body.classList.add('il-done');
+      // only the picture and the thanks stay (Maria, 16 December 2026: "remove the title and the subtitle under it after we
       // show this thank you screen"); the title is still there for screen readers
       box.querySelectorAll<HTMLElement>('[data-intro]').forEach((el) => el.classList.add('visually-hidden'));
       panel.hidden = false;
       panel.focus({ preventScroll: true });
-      // the account at once, or the banner and the thanks
-      (panel === bank ? bank : box).scrollIntoView({ block: 'start' });
-    };
-    const thank = (sum: string) => {
-      thanks.querySelector('[data-sum]')!.textContent = ` των ${sum}`;
-      finish(thanks);
+      box.scrollIntoView({ block: 'start' });
     };
     // the sign-up already kept, so another try with the same details pays for that one
     let kept = { who: '', reference: '' };
@@ -458,7 +465,7 @@ const bannerAlt =
         const stripe = await loadStripe();
         // closed in the meantime
         if (!dialog.open) return;
-        checkout = await stripe.initEmbeddedCheckout({ fetchClientSecret: async () => clientSecret, onComplete: () => thank(eur(sum)) });
+        checkout = await stripe.initEmbeddedCheckout({ fetchClientSecret: async () => clientSecret, onComplete: () => finish(thanks) });
         ways.hidden = true;
         stripeBox.hidden = false;
         checkout.mount(stripeBox);
@@ -547,6 +554,8 @@ const bannerAlt =
   }
   /* The registration popup's sheet: rough-cut crème paper, its colour and edge on ::before */
   .il__sheet {
+    /* clear of the header, when the thanks come into view */
+    scroll-margin-top: 7rem;
     position: relative;
     isolation: isolate;
     width: min(100%, 44rem);
@@ -609,6 +618,25 @@ const bannerAlt =
     height: auto;
     border-radius: 1.6rem 2rem 1.7rem 2.1rem / 2rem 1.6rem 2.1rem 1.7rem;
   }
+  .il__deer {
+    display: none;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 5 / 2;
+    object-fit: cover;
+    object-position: center bottom;
+    border-radius: 1.6rem 2rem 1.7rem 2.1rem / 2rem 1.6rem 2.1rem 1.7rem;
+  }
+  :global(body.il-done) .il__deer {
+    display: block;
+  }
+  :global(body.il-done) .il__glow,
+  :global(body.il-done .solstice-scene) {
+    display: none;
+  }
+  :global(body.il-done > main) {
+    padding-bottom: 0 !important;
+  }
   .il__title {
     font-size: calc(clamp(1.9rem, 1.5rem + 1.6vw, 2.8rem) * var(--title-scale));
     text-wrap: balance;
@@ -670,9 +698,9 @@ const bannerAlt =
   .il__done p {
     max-width: none;
   }
-  /* clear of the header */
-  [data-bank] {
-    scroll-margin-top: 7rem;
+  .il__got {
+    font-size: 1.35rem;
+    color: var(--ink-strong);
   }
 
   /* the course popup's parts (RegisterDialog.astro) */
