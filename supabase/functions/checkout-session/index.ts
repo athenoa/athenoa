@@ -42,6 +42,27 @@ const LOOK = {
 };
 // A donation's limits in euros: under 5 € the page would mostly serve people trying out stolen cards
 const DONATION = { min: 5, max: 5000 };
+// A donation's checkout, from /donate/ or with an event's sign-up: said wherever Stripe shows it, to the donor and to the
+// team (Maria, 30 December 2026: "make sure that when we send these checkout sessions to stripe it is clear it is a donation")
+const donationForm = (cents: number, detail: string, note: string): Record<string, string> => ({
+  ui_mode: 'embedded',
+  mode: 'payment',
+  submit_type: 'donate',
+  redirect_on_completion: 'never',
+  locale: 'el',
+  'line_items[0][quantity]': '1',
+  'line_items[0][price_data][currency]': 'eur',
+  'line_items[0][price_data][unit_amount]': String(cents),
+  'line_items[0][price_data][product_data][name]': 'Δωρεά στην Ακαδημία ΑΘΕΝΟΑ',
+  'line_items[0][price_data][product_data][description]': detail,
+  'payment_intent_data[metadata][kind]': 'donation',
+  'payment_intent_data[description]': note,
+  customer_creation: 'if_required',
+  billing_address_collection: 'auto',
+  'wallet_options[link][display]': 'never',
+  'adaptive_pricing[enabled]': 'false',
+  ...LOOK,
+});
 
 // The site's Payment Links, read from Stripe once per warm instance (they change only when a price does). Only
 // the link being paid for has its price read, so a first checkout after a quiet spell opens quickly (Maria,
@@ -141,33 +162,15 @@ Deno.serve(async (req) => {
       return fail(502, 'stripe');
     }
   }
-  if (body.donate !== undefined) {
+  if (body.donate !== undefined && body.reference === undefined) {
     const cents = Math.round(Number(body.donate) * 100);
     if (!(cents >= DONATION.min * 100 && cents <= DONATION.max * 100)) return fail(400, 'amount');
     try {
       const session = await stripe('/checkout/sessions', {
         method: 'POST',
         form: {
-          ui_mode: 'embedded',
-          mode: 'payment',
-          submit_type: 'donate',
-          redirect_on_completion: 'never',
-          locale: 'el',
-          'line_items[0][quantity]': '1',
-          'line_items[0][price_data][currency]': 'eur',
-          'line_items[0][price_data][unit_amount]': String(cents),
-          // said wherever Stripe shows it, to the donor and to the team (Maria, 30 December 2026: "make sure that when we
-          // send these checkout sessions to stripe it is clear it is a donation")
-          'line_items[0][price_data][product_data][name]': 'Δωρεά στην Ακαδημία ΑΘΕΝΟΑ',
-          'line_items[0][price_data][product_data][description]': 'Προαιρετική δωρεά, μία φορά. Δεν αφορά εγγραφή ή συνδρομή.',
+          ...donationForm(cents, 'Προαιρετική δωρεά, μία φορά. Δεν αφορά εγγραφή ή συνδρομή.', 'ΔΩΡΕΑ (donation) στην Ακαδημία ΑΘΕΝΟΑ'),
           'metadata[kind]': 'donation',
-          'payment_intent_data[metadata][kind]': 'donation',
-          'payment_intent_data[description]': 'ΔΩΡΕΑ (donation) στην Ακαδημία ΑΘΕΝΟΑ',
-          customer_creation: 'if_required',
-          billing_address_collection: 'auto',
-          'wallet_options[link][display]': 'never',
-          'adaptive_pricing[enabled]': 'false',
-          ...LOOK,
         },
       });
       return Response.json({ clientSecret: session.client_secret }, { headers });
@@ -210,6 +213,26 @@ Deno.serve(async (req) => {
     const sale = offer
       ? { recurring: false, promo: false, invoice: true }
       : { recurring: link!.recurring, promo: link!.promo, invoice: link!.invoice };
+
+    // An event entered with a donation (New Year's Day; Maria, 31 December 2026: "the donation is mandatory after all ... it
+    // only submits once there is a minimum donation of a euro"): the offer's amount is the least, the payer names the sum.
+    // The registration's id goes with it, so stripe-webhook marks the place paid and its confirmation goes out.
+    if (offer && reg.tier === 'donation') {
+      const cents = Math.round(Number(body.donate) * 100);
+      if (!(cents >= Number(offer.amount) * 100 && cents <= DONATION.max * 100)) return fail(400, 'amount');
+      const session = await stripe('/checkout/sessions', {
+        method: 'POST',
+        form: {
+          ...donationForm(cents, `Για τη συμμετοχή σας: ${event}`, `ΔΩΡΕΑ (donation) στην Ακαδημία ΑΘΕΝΟΑ, ${event}`),
+          client_reference_id: reference,
+          'metadata[course]': reg.course,
+          'metadata[tier]': reg.tier,
+          'payment_intent_data[metadata][course]': reg.course,
+          customer_email: reg.email,
+        },
+      });
+      return Response.json({ clientSecret: session.client_secret }, { headers });
+    }
 
     const lang = reg.locale === 'en' ? 'en' : 'el';
     const form: Record<string, string> = {

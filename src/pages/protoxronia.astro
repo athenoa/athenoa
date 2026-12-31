@@ -1,15 +1,21 @@
 ---
-// New Year's Day on Zoom, free (Maria, 30 December 2026: "the event is on 1st of jan 7pm after all"; "build another temporary registration page like we
+// New Year's Day on Zoom, entered with a donation (Maria, 31 December 2026: "the donation is mandatory after all so please ...
+// change the button so that it only submits once there is a minimum donation of a euro"; Maria, 30 December 2026: "the event is on 1st of jan 7pm after all"; "build another temporary registration page like we
 // did for solstice, where people can enter their details and click submit. And once that is done, then we email them
 // back a confirmation email, as well as invite them to a Google Calendar event"). The solstice form's sheet, night sky
-// and deer (iliostasio.astro), with one way of taking part: the row is kept (course protoxronia-2027-zoom, tier free,
-// payment none), the database writes to them with the Zoom link (registration-confirmed) and event-invites adds them to
-// the calendar event. Day, time and title are also in public.event_calendar and on the banner (scripts/new-year-banner/):
+// and deer (iliostasio.astro), with one way of taking part: the row is kept unpaid (course protoxronia-2027-zoom, tier
+// donation), checkout-session opens Stripe for the sum in a popup, and once it is paid (stripe-webhook) the database writes to
+// them with the Zoom link (registration-confirmed) and event-invites adds them to the calendar event. Day, time and title are also in public.event_calendar and on the banner (scripts/new-year-banner/):
 // change all three. Not indexed. Copy PROPOSED, for Maria and Athena to check.
 import SolsticeScene from '../components/iliostasio/SolsticeScene.astro';
 import Base from '../layouts/Base.astro';
 import { site } from '../data/el/site';
 import { coursesPage } from '../data/el/courses';
+
+// Maria, 31 December 2026: "options for 5,10,20,50 and other"; the least as event_offers, the most as checkout-session
+const amounts = [5, 10, 20, 50];
+const min = 1;
+const max = 5000;
 
 const r = coursesPage.ui.register;
 const title = 'Φιλοσοφική Συνάντηση Πρωτοχρονιάς';
@@ -19,13 +25,13 @@ const time = '19:00';
 // after this the form gives way to «ολοκληρώθηκε»
 const ends = '2027-01-01T21:00:00+02:00';
 const bannerAlt =
-  'Πρωτοχρονιά 2027, 1 Ιανουαρίου 2027. Φιλοσοφική Συνάντηση, δωρεάν συμμετοχή, διαδικτυακώς. Από το Σκοτάδι στο Φως: η Ηλιακή Πορεία από το Α στο Ω. Ένα ελάφι στο χιόνι, ανάμεσα σε έλατα, κάτω από έναστρο ουρανό.';
+  'Πρωτοχρονιά 2027, 1 Ιανουαρίου 2027. Φιλοσοφική Συνάντηση, συμμετοχή με δωρεά, διαδικτυακώς. Από το Σκοτάδι στο Φως: η Ηλιακή Πορεία από το Α στο Ω. Ένα ελάφι στο χιόνι, ανάμεσα σε έλατα, κάτω από έναστρο ουρανό.';
 ---
 
 <Base
   title={`${title} | ${site.name}`}
-  description={`${day}, ${time}: διαδικτυακή συνάντηση μέσω Zoom, δωρεάν για τους μαθητές και τα μέλη της Ακαδημίας.`}
-  image="/og-protoxronia-2027.jpg"
+  description={`${day}, ${time}: διαδικτυακή συνάντηση μέσω Zoom, για τους μαθητές και τα μέλη της Ακαδημίας. Συμμετοχή με δωρεά.`}
+  image="/og-protoxronia-dorea.jpg"
   imageAlt={bannerAlt}
   noindex
   footer={false}
@@ -36,24 +42,24 @@ const bannerAlt =
   {/* the night sky behind the sheet (the script at the end) */}
   <canvas class="il-sky" data-sky aria-hidden="true"></canvas>
   <section class="il wrap" aria-labelledby="il-title">
-    <div class="il__sheet" data-ilios data-ends={ends}>
+    <div class="il__sheet" data-ilios data-ends={ends} data-min={min} data-max={max}>
       <header class="il__head">
         <div class="il__glow">
           <img class="il__banner" src={banner} width="1120" height="746" alt={bannerAlt} fetchpriority="high" />
         </div>
         <h1 class="il__title t-3" id="il-title" data-intro>{title}</h1>
         {/* each on its own line, apart from the text (Maria, 30 December 2026: "add in differen lines the date time and
-            then the 'didiktiaka meso zoom' / format it differently than the body"; "make it clear it is a freee event") */}
+            then the 'didiktiaka meso zoom' / format it differently than the body") */}
         <div class="il__when" data-intro>
           <p class="il__day">{day}</p>
           <p class="il__time">{time} <span>(ώρα Ελλάδας)</span></p>
           <p class="il__place">Διαδικτυακά, μέσω Zoom</p>
-          <p class="il__free">Δωρεάν συμμετοχή</p>
+          <p class="il__gift">Συμμετοχή με δωρεά</p>
         </div>
         <p class="il__intro" data-intro>
-          Ας καλωσορίσουμε μαζί τον νέο χρόνο, με φιλοσοφικό διάλογο και αναστοχασμό. Η συνάντηση είναι δωρεάν για τους
-          μαθητές και τα μέλη της Ακαδημίας, χωρίς καμία πληρωμή. Συμπληρώστε τα στοιχεία σας και θα λάβετε στο email σας
-          τον σύνδεσμο Zoom.
+          Ας καλωσορίσουμε μαζί τον νέο χρόνο, με φιλοσοφικό διάλογο και αναστοχασμό. Η συνάντηση είναι για τους
+          μαθητές και τα μέλη της Ακαδημίας, και η συμμετοχή γίνεται με μια δωρεά, όποια επιθυμείτε, από 1&nbsp;€. Μόλις
+          ολοκληρωθεί, θα λάβετε στο email σας τον σύνδεσμο Zoom.
         </p>
       </header>
 
@@ -101,6 +107,26 @@ const bannerAlt =
           </div>
         </fieldset>
 
+        <fieldset class="il__set">
+          <legend class="il__legend">Η δωρεά σας</legend>
+          <div class="il__amounts">
+            {amounts.map((a) => (
+              <label class="il__amount">
+                <input type="radio" name="amount" value={a} />
+                <span>{a}&nbsp;€</span>
+              </label>
+            ))}
+            <label class="il__amount il__amount--other">
+              <input type="radio" name="amount" value="other" />
+              <span>Άλλο ποσό</span>
+            </label>
+          </div>
+          <div class="field il__own" data-own hidden>
+            <label for="il-own">Ποσό σε ευρώ, από 1&nbsp;€</label>
+            <input id="il-own" name="own" type="text" inputmode="decimal" autocomplete="off" maxlength="8" />
+          </div>
+        </fieldset>
+
         <div class="field">
           <label class="il__check">
             <input type="checkbox" name="terms" required data-missing={r.errors.terms} />
@@ -117,7 +143,11 @@ const bannerAlt =
         </div>
 
         <div class="il__actions">
-          <button class="btn" type="submit" disabled data-submit data-sending={r.sending}>Δήλωση συμμετοχής</button>
+          <button class="btn" type="submit" disabled data-submit data-sending={r.sending}>Επιλέξτε ποσό δωρεάς</button>
+          <p class="il__privacy">
+            Ασφαλής πληρωμή με κάρτα, μέσω Stripe. Η δωρεά γίνεται μία φορά και πηγαίνει στην Ακαδημία ΑΘΕΝΟΑ, αστική μη
+            κερδοσκοπική εταιρεία.
+          </p>
           {/* the course popup's line, without the certificate (an event has none) */}
           <p class="il__privacy">
             Τα στοιχεία σας χρησιμοποιούνται για την εγγραφή σας και δεν κοινοποιούνται ποτέ. Θα λαμβάνετε και το
@@ -128,6 +158,8 @@ const bannerAlt =
             role="alert"
             data-failed
             data-stranger="Αυτό το email δεν ανήκει σε μαθητή ή μέλος της Ακαδημίας. Χρησιμοποιήστε το email με το οποίο είστε εγγεγραμμένοι, εκείνο όπου λάβατε την πρόσκληση. Αν χρειάζεστε βοήθεια, γράψτε μας στο philathenea@athenoa.academy ή καλέστε στο 6906068444."
+            data-again="Έχετε ήδη θέση στη συνάντηση με αυτό το email. Ο σύνδεσμος Zoom είναι στο email που σας στείλαμε. Αν δεν το βρίσκετε, γράψτε μας στο philathenea@athenoa.academy ή καλέστε στο 6906068444."
+            data-unpaid="Η πληρωμή δεν άνοιξε αυτή τη στιγμή και δεν χρεωθήκατε. Δοκιμάστε ξανά, ή γράψτε μας στο philathenea@athenoa.academy ή καλέστε στο 6906068444."
             data-text="Η εγγραφή σας δεν αποθηκεύτηκε αυτή την στιγμή. Δοκιμάστε ξανά, ή γράψτε μας στο philathenea@athenoa.academy ή καλέστε στο 6906068444."
             hidden
           >
@@ -139,7 +171,7 @@ const bannerAlt =
       <div class="il__done" data-thanks tabindex="-1" hidden>
         <h2 class="t-3">Σας ευχαριστούμε</h2>
         <p>
-          Η θέση σας στη Φιλοσοφική Συνάντηση της Πρωτοχρονιάς εξασφαλίστηκε. Σε λίγα λεπτά θα λάβετε ένα email με
+          Λάβαμε τη δωρεά σας<span data-sum></span>. Η θέση σας στη Φιλοσοφική Συνάντηση της Πρωτοχρονιάς εξασφαλίστηκε. Σε λίγα λεπτά θα λάβετε ένα email με
           τον σύνδεσμο Zoom, και λίγο αργότερα μια πρόσκληση για το ημερολόγιό σας. Αν δεν τα βρείτε, κοιτάξτε και στα
           ανεπιθύμητα (spam).
         </p>
@@ -155,6 +187,19 @@ const bannerAlt =
       </div>
 
     </div>
+
+    {/* Stripe's own checkout, embedded, in a popup of the site's paper (as /donate/) */}
+    <dialog class="don-pay" data-dialog aria-label="Πληρωμή δωρεάς">
+      <div class="don-pay__sheet">
+        <button class="don-pay__close" type="button" data-close>
+          <span class="visually-hidden">Κλείσιμο</span>
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+            <path d="M5 5.4c4.6 4.2 9 8.8 14 13.4M19 5c-4.4 4.8-9.2 9-13.8 14"></path>
+          </svg>
+        </button>
+        <div class="don-pay__scroll"><div class="don-pay__stripe" data-stripe></div></div>
+      </div>
+    </dialog>
   </section>
   <SolsticeScene />
   </div>
@@ -167,6 +212,29 @@ const bannerAlt =
 
   type Control = HTMLInputElement;
   const COURSE = 'protoxronia-2027-zoom';
+  const CHECKOUT = 'https://czfcjxzngedjjskybvos.supabase.co/functions/v1/checkout-session';
+  // Stripe's embedded checkout, loaded as RegisterDialog.astro loads it. The checkout is made with
+  // redirect_on_completion never, so Stripe stays here and calls onComplete once paid.
+  const STRIPE_PK = 'pk_live_51T4LXVK3LvruIRhYyUgQMFIL9pngNgNsB09wP6OWx1MMgjSZlNoDqWeCMDYqjQgvLJeFM35e6ghAw0ep2MyzeDPX00R5eKPgnK';
+  type EmbeddedCheckout = { mount(el: HTMLElement): void; destroy(): void };
+  type StripeJs = {
+    initEmbeddedCheckout(o: { fetchClientSecret: () => Promise<string>; onComplete: () => void }): Promise<EmbeddedCheckout>;
+  };
+  let stripeJs: Promise<StripeJs> | null = null;
+  // Stripe asks that its script always come from js.stripe.com, never bundled
+  const loadStripe = () =>
+    (stripeJs ??= new Promise<StripeJs>((resolve, reject) => {
+      const make = () => (window as unknown as { Stripe: (key: string) => StripeJs }).Stripe(STRIPE_PK);
+      if ('Stripe' in window) return resolve(make());
+      const script = document.createElement('script');
+      script.src = 'https://js.stripe.com/v3/';
+      script.onload = () => resolve(make());
+      script.onerror = () => {
+        stripeJs = null;
+        reject(new Error('stripe.js'));
+      };
+      document.head.append(script);
+    }));
 
   // An id for the registration, made here so the dashboard's analytics can tie the send to it (as RegisterDialog.astro)
   const newId = (): string => {
@@ -199,14 +267,38 @@ const bannerAlt =
     const thanks = box.querySelector<HTMLElement>('[data-thanks]')!;
     const submit = form.querySelector<HTMLButtonElement>('[data-submit]')!;
     const failed = form.querySelector<HTMLElement>('[data-failed]')!;
-    const label = submit.textContent;
+    const unchosen = submit.textContent!;
+    const own = form.elements.namedItem('own') as Control;
+    const ownField = form.querySelector<HTMLElement>('[data-own]')!;
+    const dialog = document.querySelector<HTMLDialogElement>('dialog[data-dialog]')!;
+    const min = Number(box.dataset.min), max = Number(box.dataset.max);
     const field = (name: string) => form.elements.namedItem(name) as Control;
     if (Date.now() > Date.parse(box.dataset.ends!)) {
       box.querySelector<HTMLElement>('[data-over]')!.hidden = false;
       return;
     }
     form.hidden = false;
-    submit.disabled = false;
+
+    const choice = () => String(new FormData(form).get('amount') ?? '');
+    const eur = (n: number) => `${n.toLocaleString('el-GR', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 })} €`;
+    // «25», «12,50» and «12.50»; anything else (letters, «1.000») is no amount
+    const amount = () => {
+      const typed = choice() === 'other' ? own.value.trim().replace(/\s*€$/, '') : choice();
+      const n = /^\d{1,5}([.,]\d{1,2})?$/.test(typed) ? Number(typed.replace(',', '.')) : NaN;
+      return n >= min && n <= max ? n : NaN;
+    };
+    // the button opens only for a donation of at least 1 €
+    const update = () => {
+      ownField.hidden = choice() !== 'other';
+      const n = amount();
+      submit.disabled = !n;
+      submit.textContent = n ? `Δωρεά ${eur(n)} και συμμετοχή` : unchosen;
+    };
+    form.addEventListener('input', update);
+    form.addEventListener('change', (e) => {
+      if ((e.target as HTMLInputElement).value === 'other') own.focus();
+    });
+    update();
 
     const controls = [...form.querySelectorAll<Control>('input[data-missing]')];
     controls.forEach(check);
@@ -224,10 +316,41 @@ const bannerAlt =
     );
 
     const busy = (on: boolean) => {
-      submit.disabled = on;
       submit.setAttribute('aria-busy', String(on));
-      submit.textContent = on ? submit.dataset.sending! : label;
+      update();
+      if (!on) return;
+      submit.disabled = true;
+      submit.textContent = submit.dataset.sending!;
     };
+    const fail = (text: string) => {
+      failed.textContent = text;
+      failed.hidden = false;
+      failed.scrollIntoView({ block: 'nearest' });
+    };
+
+    let checkout: EmbeddedCheckout | null = null;
+    let paid = false;
+    dialog.querySelector('[data-close]')!.addEventListener('click', () => dialog.close());
+    // closed before paying: the form stays as it was, to try again
+    dialog.addEventListener('close', () => {
+      checkout?.destroy();
+      checkout = null;
+      if (!paid) submit.focus();
+    });
+    const thank = (sum: string) => {
+      paid = true;
+      dialog.close();
+      form.hidden = true;
+      // only the banner and the thanks stay (Maria, 16 December 2026: "remove the title and the subtitle under it after we
+      // show this thank you screen"); the title is still there for screen readers
+      box.querySelectorAll<HTMLElement>('[data-intro]').forEach((el) => el.classList.add('visually-hidden'));
+      thanks.querySelector('[data-sum]')!.textContent = ` των ${sum}`;
+      thanks.hidden = false;
+      thanks.focus();
+      box.scrollIntoView({ block: 'start' });
+    };
+    // the sign-up already kept, so another try with the same details pays for that one
+    let kept = { who: '', reference: '' };
 
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
@@ -239,41 +362,59 @@ const bannerAlt =
         done.focus();
         return;
       }
+      const sum = amount();
+      if (!sum || submit.getAttribute('aria-busy') === 'true') return;
       busy(true);
-      const reference = newId();
       const value = (name: string) => field(name).value.trim();
-      const row: Record<string, unknown> = {
-        id: reference,
-        course: COURSE,
-        tier: 'free',
-        payment: 'none',
-        first_name: value('first_name'),
-        last_name: value('last_name'),
-        email: value('email'),
-        terms_accepted: true,
-        locale: 'el',
-      };
-      try {
-        await addRow('registrations', row);
-      } catch (e) {
-        busy(false);
-        // only students and members sign up (Maria, 30 December 2026: "if somebody uses an email that is not a member of
-        // student throw an error and dont allow them to signup"): the database refuses anyone else (event_offers.learners_only)
-        const stranger = String(e).includes('academy_only');
-        failed.textContent = stranger ? failed.dataset.stranger! : failed.dataset.text!;
-        failed.hidden = false;
-        if (stranger) field('email').focus();
-        failed.scrollIntoView({ block: 'nearest' });
-        return;
+      const details = { first_name: value('first_name'), last_name: value('last_name'), email: value('email') };
+      const who = JSON.stringify(details);
+      const ready = loadStripe();
+      ready.catch(() => {});
+      if (kept.who !== who) {
+        const reference = newId();
+        try {
+          await addRow('registrations', {
+            id: reference,
+            course: COURSE,
+            tier: 'donation',
+            payment: 'full',
+            ...details,
+            terms_accepted: true,
+            locale: 'el',
+          });
+        } catch (e) {
+          busy(false);
+          // only students and members sign up (Maria, 30 December 2026: "if somebody uses an email that is not a member of
+          // student throw an error and dont allow them to signup"), and once: the database refuses the rest (registrations_event_guard)
+          const stranger = String(e).includes('academy_only');
+          const again = String(e).includes('already_paid');
+          fail(stranger ? failed.dataset.stranger! : again ? failed.dataset.again! : failed.dataset.text!);
+          if (stranger) field('email').focus();
+          return;
+        }
+        kept = { who, reference };
+        track('register_submit', { course: COURSE, tier: 'donation', payment: 'full', reference });
       }
-      // kept, and the database writes to them: only the thanks
-      track('register_submit', { course: COURSE, tier: 'free', payment: 'none', reference });
-      form.hidden = true;
-      // only the banner and the thanks stay (Maria, 16 December 2026: "remove the title and the subtitle under it after we
-      // show this thank you screen"); the title is still there for screen readers
-      box.querySelectorAll<HTMLElement>('[data-intro]').forEach((el) => el.classList.add('visually-hidden'));
-      thanks.hidden = false;
-      thanks.focus();
+      try {
+        const res = await fetch(CHECKOUT, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ reference: kept.reference, donate: sum }),
+        });
+        const { clientSecret } = (await res.json()) as { clientSecret?: string };
+        if (!res.ok || !clientSecret) throw new Error('checkout-session');
+        const stripe = await ready;
+        checkout = await stripe.initEmbeddedCheckout({ fetchClientSecret: async () => clientSecret, onComplete: () => thank(eur(sum)) });
+        dialog.showModal();
+        checkout.mount(dialog.querySelector<HTMLElement>('[data-stripe]')!);
+      } catch {
+        if (dialog.open) dialog.close();
+        // a sign-up too old to pay for (checkout-session: two hours) is made anew
+        kept = { who: '', reference: '' };
+        fail(failed.dataset.unpaid!);
+      } finally {
+        busy(false);
+      }
     });
   }
 
@@ -431,7 +572,7 @@ const bannerAlt =
     font-size: 1.25rem;
     font-style: italic;
   }
-  .il__free {
+  .il__gift {
     margin-top: 0.9rem !important;
     padding: 0.4rem 1.3rem 0.5rem;
     border-radius: 1.5rem 1.8rem 1.6rem 1.9rem / 1.8rem 1.5rem 1.9rem 1.6rem;
@@ -485,6 +626,76 @@ const bannerAlt =
     gap: 0.4rem;
   }
 
+  /* the donation's amounts, as /donate/ */
+  .il__legend {
+    margin-bottom: 0.7rem;
+    padding: 0;
+    font-weight: 560;
+    color: var(--ink-strong);
+  }
+  .il__amounts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.7rem;
+  }
+  .il__amount--other {
+    grid-column: 1 / -1;
+  }
+  @media (min-width: 36rem) {
+    .il__amounts {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  .il__amount {
+    position: relative;
+    cursor: pointer;
+  }
+  /* the whole pebble is the radio: the input lies over it, unseen */
+  .il__amount input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .il__amount span {
+    display: grid;
+    place-items: center;
+    min-height: 3.6rem;
+    padding: 0.5rem 1rem;
+    border: 1.5px solid var(--line);
+    border-radius: 1.5rem 1.8rem 1.6rem 1.9rem / 1.8rem 1.5rem 1.9rem 1.6rem;
+    font-size: 1.35rem;
+    line-height: 1.2;
+    color: var(--ink-strong);
+    transition:
+      background-color var(--dur-1) var(--hover-delay),
+      border-color var(--dur-1) var(--hover-delay),
+      color var(--dur-1) var(--hover-delay);
+  }
+  .il__amount--other span {
+    min-height: 3rem;
+    font-size: 1.15rem;
+  }
+  .il__amount:hover span {
+    border-color: var(--ink-strong);
+  }
+  .il__amount input:checked + span {
+    border-color: var(--ink-strong);
+    background: var(--ink-strong);
+    color: var(--paper);
+  }
+  .il__amount input:focus-visible + span {
+    outline: 2.5px solid var(--ink-strong);
+    outline-offset: 3px;
+  }
+  .il__own {
+    width: min(100%, 16rem);
+    margin-top: 0.4rem;
+  }
+
   /* The box to tick: the global field rule sizes inputs for typing, so this one is set back */
   .il .il__check {
     display: grid;
@@ -536,6 +747,76 @@ const bannerAlt =
     overflow-wrap: anywhere;
   }
 
+  /* The payment popup: as the solstice's registration page's */
+  .don-pay {
+    --don-max: calc(100dvh - 1.5rem);
+    width: min(100% - 1rem, 40rem);
+    max-width: none;
+    max-height: var(--don-max);
+    margin: auto;
+    padding: 0;
+    border: 0;
+    background: none;
+    overflow: visible;
+  }
+  .don-pay::backdrop {
+    background: color-mix(in srgb, #071260 72%, transparent);
+  }
+  :global(html:has(dialog.don-pay[open])) {
+    overflow: hidden;
+  }
+  /* always the crème paper, by night too: Stripe's form inside is drawn on it (checkout-session's colours) */
+  .don-pay__sheet {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    max-height: var(--don-max);
+    border-radius: 2.2rem 2.8rem 2.4rem 3rem / 2.8rem 2.2rem 3rem 2.4rem;
+    background: #f7edd4;
+  }
+  .don-pay__scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 3.75rem clamp(0.6rem, 0.1rem + 2.4vw, 2rem) clamp(0.9rem, 0.6rem + 1.6vw, 2rem);
+    border-radius: inherit;
+  }
+  .don-pay__close {
+    position: absolute;
+    top: 0.8rem;
+    right: 0.9rem;
+    z-index: 3;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 1.5px solid rgb(11 28 140 / 0.28);
+    border-radius: 1.6rem 1.3rem 1.7rem 1.2rem / 1.3rem 1.7rem 1.2rem 1.6rem;
+    background: #f9f3e3;
+    color: #0b1c8c;
+    cursor: pointer;
+    transition:
+      background-color var(--dur-1) var(--hover-delay),
+      color var(--dur-1) var(--hover-delay);
+  }
+  .don-pay__close:hover {
+    background: #0b1c8c;
+    color: #f9f3e3;
+  }
+  .don-pay__close path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.9;
+    stroke-linecap: round;
+  }
+  .don-pay__stripe {
+    min-height: 28rem;
+    border-radius: 1.6rem;
+    overflow: hidden;
+  }
   [hidden] {
     display: none !important;
   }

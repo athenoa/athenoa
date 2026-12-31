@@ -24,7 +24,7 @@ const PLACE: Record<string, { el: string; en: string }> = {
   // the Winter Solstice, 20 December 2026, from its own form (/iliostasio/, Maria 16 December 2026)
   'iliostasio-2026-live': { el: 'στον Εορτασμό του Χειμερινού Ηλιοστασίου (διά ζώσης)', en: 'at the Winter Solstice celebration (in person)' },
   'iliostasio-2026-zoom': { el: 'στον Εορτασμό του Χειμερινού Ηλιοστασίου (διαδικτυακά, μέσω Zoom)', en: 'at the Winter Solstice celebration (online, on Zoom)' },
-  // New Year's Day, 1 January 2027, 19:00, free, from its own form (/protoxronia/, Maria 30 December 2026)
+  // New Year's Day, 1 January 2027, 19:00, entered with a donation, from its own form (/protoxronia/, Maria 31 December 2026)
   'protoxronia-2027-zoom': { el: 'στη Φιλοσοφική Συνάντηση της Πρωτοχρονιάς', en: 'at the New Year’s Day philosophical gathering' },
 };
 
@@ -124,7 +124,7 @@ Deno.serve(async (req) => {
   const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
   const { data: row } = await db
     .from('registrations')
-    .select('id, email, first_name, course, tier, locale, payment, plan, payment_status, confirmation_sent_at')
+    .select('id, email, first_name, course, tier, locale, payment, plan, payment_status, amount_paid, confirmation_sent_at')
     .eq('id', id)
     .maybeSingle();
   if (!row || row.confirmation_sent_at || !row.email) return new Response('nothing to send', { status: 200 });
@@ -174,6 +174,8 @@ Deno.serve(async (req) => {
     .replaceAll('{{ASSETS}}', ASSETS)
     .replaceAll('{{GREETING}}', lang === 'en' ? `Dear ${name.split(/\s+/)[0] || 'friend'},` : greekGreeting(name))
     .replaceAll('{{COURSE}}', place[lang])
+    // « των 20 €», after «τη δωρεά σας»; nothing when the sum is not known
+    .replaceAll('{{SUM}}', row.amount_paid ? ` των ${Number(row.amount_paid).toLocaleString('el-GR', { minimumFractionDigits: row.amount_paid % 1 ? 2 : 0, maximumFractionDigits: 2 })} €` : '')
     .replaceAll('{{MONTHLY_NOTE}}', note && `<p style="margin:0 0 14px;"><strong style="font-weight:600;color:#0b1c8c;">${note}</strong></p>`)
     .replaceAll('{{FOOTER}}', FOOTER[row.course] ?? 'delphi');
   const sent = await resend({

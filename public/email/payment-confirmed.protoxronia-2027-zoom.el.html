@@ -1,10 +1,10 @@
 <!doctype html>
 <!--
-  ATHENOA: New Year's Day on Zoom, free: sent to whoever signs up on /protoxronia/ (registration-confirmed, once the event
-  is switched on in event_calendar; Maria, 30 December 2026: "we email them back a confirmation email ... the Zoom link
-  should also be in the email ... we should also have a button that optionally gives them the chance to donate").
+  ATHENOA: New Year's Day on Zoom, entered with a donation (Maria, 31 December 2026: "the donation is mandatory after all so
+  please change the email"): sent once the donation of /protoxronia/ is paid (registration-confirmed; Maria, 30 December 2026: "we email them back a confirmation email ... the Zoom link
+  should also be in the email").
   Wording PROPOSED, for Maria and Athena to check. Placeholders: {{ASSETS}}, {{SITE}}, {{GREETING}}, {{DATE}}, {{TIME}},
-  {{ZOOM_URL}}, {{ZOOM_ID}}, {{ZOOM_PASSCODE}}, {{CALENDAR_URL}}.
+  {{ZOOM_URL}}, {{ZOOM_ID}}, {{ZOOM_PASSCODE}}, {{CALENDAR_URL}}, {{SUM}} (« των 20 €»).
 -->
 <html lang="el">
 <head>
@@ -77,7 +77,7 @@
 
     <!-- the banner, as on the form and in the invitation -->
     <tr><td align="center" style="padding:20px 7% 0;" class="pad">
-      <img src="{{ASSETS}}/protoxronia-2027.jpg" width="488" alt="Πρωτοχρονιά 2027, 1 Ιανουαρίου 2027: Φιλοσοφική Συνάντηση, δωρεάν συμμετοχή, διαδικτυακώς" style="display:block;border:0;width:100%;height:auto;border-radius:12px;">
+      <img src="{{ASSETS}}/protoxronia-2027.jpg" width="488" alt="Πρωτοχρονιά 2027, 1 Ιανουαρίου 2027: Φιλοσοφική Συνάντηση, συμμετοχή με δωρεά, διαδικτυακώς" style="display:block;border:0;width:100%;height:auto;border-radius:12px;">
     </td></tr>
 
     <!-- the welcome (the laurel above it removed, to keep the email short: Maria, 24 November 2026) -->
@@ -87,6 +87,7 @@
 
     <tr><td style="padding:26px 56px 0;font-family:'EB Garamond',Garamond,Georgia,serif;font-size:19px;line-height:1.62;color:#071260;text-align:justify;" class="pad body">
       <p style="margin:0 0 14px;">{{GREETING}}</p>
+      <p style="margin:0 0 14px;">Λάβαμε τη δωρεά σας{{SUM}} και σας ευχαριστούμε από καρδιάς. Στηρίζετε το έργο της Ακαδημίας.</p>
       <p style="margin:0 0 14px;">Με χαρά σας περιμένουμε στη <strong>Φιλοσοφική Συνάντηση της Πρωτοχρονιάς</strong>, για να καλωσορίσουμε μαζί τον νέο χρόνο.</p>
     </td></tr>
 
@@ -106,17 +107,6 @@
 
     <tr><td style="padding:20px 56px 0;font-family:'EB Garamond',Garamond,Georgia,serif;font-size:19px;line-height:1.62;color:#071260;" class="pad body">
       <p style="margin:0;">Λίγο αργότερα θα λάβετε και μια πρόσκληση για το ημερολόγιό σας. Αν δεν τη βρείτε, <a href="{{CALENDAR_URL}}" target="_blank" style="color:#0b1c8c;">προσθέστε τη συνάντηση στο Google Calendar</a>.</p>
-    </td></tr>
-
-    <!-- the donation: optional, and said so -->
-    <tr><td style="padding:24px 56px 0;" class="pad"><div style="border-top:1px solid #d9c48f;font-size:0;line-height:0;">&nbsp;</div></td></tr>
-    <tr><td align="center" style="padding:18px 56px 0;font-family:'EB Garamond',Garamond,Georgia,serif;font-size:19px;line-height:1.62;color:#071260;text-align:center;" class="pad body">
-      <p style="margin:0;">Η συμμετοχή είναι δωρεάν. Αν το επιθυμείτε, μπορείτε να στηρίξετε το έργο της Ακαδημίας με μια προαιρετική δωρεά.</p>
-    </td></tr>
-    <tr><td align="center" style="padding:14px 56px 0;" class="pad">
-      <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 auto;"><tr><td align="center" style="border:1.5px solid #0b1c8c;border-radius:22px 26px 23px 27px;">
-        <a href="{{SITE}}/donate/" target="_blank" style="display:inline-block;padding:10px 26px;font-family:'EB Garamond',Garamond,Georgia,serif;font-size:18px;line-height:1.3;color:#0b1c8c;text-decoration:none;">Προαιρετική δωρεά</a>
-      </td></tr></table>
     </td></tr>
 
     <tr><td style="padding:22px 56px 0;font-family:'EB Garamond',Garamond,Georgia,serif;font-size:19px;line-height:1.62;color:#071260;" class="pad body">
