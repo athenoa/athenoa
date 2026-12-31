@@ -24,19 +24,19 @@ const max = 5000;
 
 const r = coursesPage.ui.register;
 const title = 'Φιλοσοφική Συνάντηση Πρωτοχρονιάς';
-const banner = '/email/protoxronia-1jan.jpg';
+const banner = '/email/protoxronia-2130.jpg';
 const day = 'Παρασκευή, 1\u00a0Ιανουαρίου\u00a02027';
-const time = '19:00';
+const time = '21:30';
 // after this the form gives way to «ολοκληρώθηκε»
-const ends = '2027-01-01T21:00:00+02:00';
+const ends = '2027-01-01T23:30:00+02:00';
 const bannerAlt =
-  'Πρωτοχρονιά 2027, 1 Ιανουαρίου 2027. Φιλοσοφική Συνάντηση, διαδικτυακώς. Από το Σκοτάδι στο Φως: η Ηλιακή Πορεία από το Α στο Ω. Ένα ελάφι στο χιόνι, ανάμεσα σε έλατα, κάτω από έναστρο ουρανό.';
+  'Πρωτοχρονιά 2027, 1 Ιανουαρίου 2027. Φιλοσοφικός Εορτασμός, ώρα 21:30, διαδικτυακώς. Ένα ελάφι στο χιόνι, ανάμεσα σε έλατα, κάτω από έναστρο ουρανό.';
 ---
 
 <Base
   title={`${title} | ${site.name}`}
   description={`${day}, ${time}: διαδικτυακή συνάντηση μέσω Zoom, για τους μαθητές και τα μέλη της Ακαδημίας. Συμμετοχή με δωρεά.`}
-  image="/og-protoxronia-1jan.jpg"
+  image="/og-protoxronia-2130.jpg"
   imageAlt={bannerAlt}
   noindex
   footer={false}
@@ -50,7 +50,7 @@ const bannerAlt =
     <div class="il__sheet" data-ilios data-ends={ends} data-min={min} data-max={max}>
       <header class="il__head">
         <div class="il__glow">
-          <img class="il__banner" src={banner} width="1120" height="746" alt={bannerAlt} fetchpriority="high" />
+          <img class="il__banner" src={banner} width="1120" height="747" alt={bannerAlt} fetchpriority="high" />
         </div>
         <h1 class="il__title t-3" id="il-title" data-intro>{title}</h1>
         {/* each on its own line, apart from the text (Maria, 30 December 2026: "add in differen lines the date time and

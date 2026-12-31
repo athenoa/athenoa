@@ -24,7 +24,7 @@ const PLACE: Record<string, { el: string; en: string }> = {
   // the Winter Solstice, 20 December 2026, from its own form (/iliostasio/, Maria 16 December 2026)
   'iliostasio-2026-live': { el: 'στον Εορτασμό του Χειμερινού Ηλιοστασίου (διά ζώσης)', en: 'at the Winter Solstice celebration (in person)' },
   'iliostasio-2026-zoom': { el: 'στον Εορτασμό του Χειμερινού Ηλιοστασίου (διαδικτυακά, μέσω Zoom)', en: 'at the Winter Solstice celebration (online, on Zoom)' },
-  // New Year's Day, 1 January 2027, 19:00, entered with a donation, from its own form (/protoxronia/, Maria 31 December 2026)
+  // New Year's Day, 1 January 2027, 21:30, entered with a donation, from its own form (/protoxronia/, Maria 31 December 2026)
   'protoxronia-2027-zoom': { el: 'στη Φιλοσοφική Συνάντηση της Πρωτοχρονιάς', en: 'at the New Year’s Day philosophical gathering' },
 };
 
