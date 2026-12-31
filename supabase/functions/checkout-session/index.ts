@@ -40,8 +40,8 @@ const LOOK = {
   'branding_settings[border_style]': 'rounded',
   'branding_settings[font_family]': 'noto_serif',
 };
-// A donation's limits in euros: under 5 € the page would mostly serve people trying out stolen cards
-const DONATION = { min: 5, max: 5000 };
+// A donation's limits in euros (Maria, 31 December 2026: "the minimum we said is one euro")
+const DONATION = { min: 1, max: 5000 };
 // A donation's checkout, from /donate/ or with an event's sign-up: said wherever Stripe shows it, to the donor and to the
 // team (Maria, 30 December 2026: "make sure that when we send these checkout sessions to stripe it is clear it is a donation")
 const donationForm = (cents: number, detail: string, note: string): Record<string, string> => ({

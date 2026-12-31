@@ -20,7 +20,7 @@ import { site } from '../data/el/site';
 const amounts = [5, 10, 20, 50];
 const chosen = 20;
 // the same limits as checkout-session's
-const min = 5;
+const min = 1;
 const max = 5000;
 ---
 
@@ -56,7 +56,7 @@ const max = 5000;
 
           <form class="don__form" data-form data-reveal style="--delay:400ms" novalidate hidden>
             <fieldset class="don__set">
-              <legend class="don__legend">Επιλέξτε ποσό</legend>
+              <legend class="don__legend">Επιλέξτε ποσό, από {min}&nbsp;€</legend>
               <div class="don__amounts">
                 {amounts.map((a) => (
                   <label class="don__amount">
@@ -72,7 +72,7 @@ const max = 5000;
             </fieldset>
 
             <div class="field don__own" data-own hidden>
-              <label for="don-own">Ποσό σε ευρώ</label>
+              <label for="don-own">Ποσό σε ευρώ, από {min}&nbsp;€</label>
               <input id="don-own" name="own" type="text" inputmode="decimal" autocomplete="off" maxlength="8" aria-describedby="don-error" />
             </div>
 
