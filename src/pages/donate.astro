@@ -10,7 +10,9 @@ import Base from '../layouts/Base.astro';
 import { Image } from 'astro:assets';
 import Illustration from '../components/Illustration.astro';
 import Media from '../components/Media.astro';
+import BankDetails from '../components/donate/BankDetails.astro';
 import Journey from '../components/donate/Journey.astro';
+import PayWays from '../components/donate/PayWays.astro';
 import Vision from '../components/donate/Vision.astro';
 import photo from '../assets/media/gathering-pines-acropolis.jpg';
 import logo from '../assets/media/logo.png';
@@ -79,7 +81,7 @@ const max = 5000;
 
             <p class="don__error" id="don-error" role="alert" data-error hidden></p>
             <button class="btn don__btn" type="submit" data-submit>Δωρεά</button>
-            <p class="small don__note">Ασφαλής πληρωμή με κάρτα, μέσω Stripe. Η δωρεά γίνεται μία φορά, χωρίς συνδρομή.<br />Οι δωρεές πηγαίνουν στην Ακαδημία ΑΘΕΝΟΑ, αστική μη κερδοσκοπική εταιρεία (<a href="https://publicity.businessportal.gr/company/189386903000" target="_blank" rel="noopener">αριθμός ΓΕΜΗ 189386903000</a>).</p>
+            <p class="small don__note">Με κάρτα, μέσω Stripe, ή με τραπεζική μεταφορά. Η δωρεά γίνεται μία φορά, χωρίς συνδρομή.<br />Οι δωρεές πηγαίνουν στην Ακαδημία ΑΘΕΝΟΑ, αστική μη κερδοσκοπική εταιρεία (<a href="https://publicity.businessportal.gr/company/189386903000" target="_blank" rel="noopener">αριθμός ΓΕΜΗ 189386903000</a>).</p>
           </form>
         </div>
 
@@ -99,7 +101,16 @@ const max = 5000;
             <path d="M5 5.4c4.6 4.2 9 8.8 14 13.4M19 5c-4.4 4.8-9.2 9-13.8 14"></path>
           </svg>
         </button>
-        <div class="don-pay__scroll" data-paying><div class="don-pay__stripe" data-stripe></div></div>
+        <div class="don-pay__scroll" data-paying><PayWays /><div class="don-pay__stripe" data-stripe hidden></div></div>
+        {/* by bank transfer: the account; nothing is kept, the team sees it in the bank (Maria, 31 December 2026) */}
+        <div class="don-pay__scroll don-pay__thanks" data-bank hidden>
+          <div class="don-pay__words">
+            <h2 class="t-3" id="don-bank" tabindex="-1">Σας ευχαριστούμε από καρδιάς</h2>
+            <p>Στείλτε τη δωρεά σας στον παρακάτω λογαριασμό. Στην αιτιολογία γράψτε οπωσδήποτε ότι είναι <strong>δωρεά</strong>.</p>
+          </div>
+          <BankDetails />
+          <button class="btn" type="button" data-done>Επιστροφή στη σελίδα</button>
+        </div>
         {/* once paid, the same popup says thank you (Maria, 30 December 2026: "some success popup or mini screen with thank you
             and some nice message") */}
         <div class="don-pay__scroll don-pay__thanks" data-paid hidden>
@@ -196,7 +207,7 @@ const max = 5000;
     };
     dialog.addEventListener('close', close);
     dialog.querySelector('[data-close]')!.addEventListener('click', () => dialog.close());
-    dialog.querySelector('[data-done]')!.addEventListener('click', () => dialog.close());
+    dialog.querySelectorAll('[data-done]').forEach((b) => b.addEventListener('click', () => dialog.close()));
     const thank = (sum: string) => {
       paid = true;
       checkout?.destroy();
@@ -209,10 +220,14 @@ const max = 5000;
       dialog.querySelector<HTMLElement>('#don-paid')!.focus();
     };
 
-    let sending = false;
-    form.addEventListener('submit', async (event) => {
+    // «Δωρεά»: the popup opens on the two ways of paying
+    const ways = dialog.querySelector<HTMLElement>('[data-ways]')!;
+    const paying = dialog.querySelector<HTMLElement>('[data-paying]')!;
+    const bank = dialog.querySelector<HTMLElement>('[data-bank]')!;
+    const wayButtons = [...ways.querySelectorAll<HTMLButtonElement>('[data-way]')];
+    form.addEventListener('submit', (event) => {
       event.preventDefault();
-      if (sending) return;
+      if (dialog.open) return;
       const n = amount();
       if (!valid(n)) {
         say(`Γράψτε ένα ποσό από ${eur(min)} έως ${eur(max)}.`);
@@ -220,9 +235,30 @@ const max = 5000;
         return;
       }
       say('');
-      sending = true;
-      submit.setAttribute('aria-busy', 'true');
-      submit.textContent = 'Μια στιγμή…';
+      loadStripe().catch(() => {});
+      ways.querySelector('[data-ways-sum]')!.textContent = eur(n);
+      paying.hidden = false;
+      ways.hidden = false;
+      stripeBox.hidden = true;
+      bank.hidden = true;
+      dialog.showModal();
+      ways.querySelector<HTMLElement>('#ways-title')!.focus();
+    });
+    ways.querySelector('[data-way="bank"]')!.addEventListener('click', () => {
+      bank.querySelector('[data-bank-sum]')!.textContent = eur(amount());
+      paying.hidden = true;
+      bank.hidden = false;
+      bank.querySelector<HTMLElement>('#don-bank')!.focus();
+    });
+    ways.querySelector('[data-way="card"]')!.addEventListener('click', async (event) => {
+      const n = amount();
+      const card = event.currentTarget as HTMLButtonElement;
+      // while Stripe opens, neither can be pressed again
+      const busy = (on: boolean) => {
+        wayButtons.forEach((b) => (b.disabled = on));
+        card.setAttribute('aria-busy', String(on));
+      };
+      busy(true);
       try {
         const res = await fetch(CHECKOUT, {
           method: 'POST',
@@ -232,19 +268,20 @@ const max = 5000;
         const { clientSecret } = (await res.json()) as { clientSecret?: string };
         if (!res.ok || !clientSecret) throw new Error('checkout-session');
         const stripe = await loadStripe();
+        // closed in the meantime
+        if (!dialog.open) return;
         checkout = await stripe.initEmbeddedCheckout({
           fetchClientSecret: async () => clientSecret,
           onComplete: () => thank(eur(n)),
         });
-        dialog.showModal();
+        ways.hidden = true;
+        stripeBox.hidden = false;
         checkout.mount(stripeBox);
       } catch {
         if (dialog.open) dialog.close();
         say('Η πληρωμή δεν άνοιξε αυτή τη στιγμή. Δοκιμάστε ξανά, ή γράψτε μας στο philathenea@athenoa.academy.');
       } finally {
-        sending = false;
-        submit.removeAttribute('aria-busy');
-        update();
+        busy(false);
       }
     });
   }

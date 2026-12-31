@@ -5,8 +5,11 @@
 // back a confirmation email, as well as invite them to a Google Calendar event"). The solstice form's sheet, night sky
 // and deer (iliostasio.astro), with one way of taking part: the row is kept unpaid (course protoxronia-2027-zoom, tier
 // donation), checkout-session opens Stripe for the sum in a popup, and once it is paid (stripe-webhook) the database writes to
-// them with the Zoom link (registration-confirmed) and event-invites adds them to the calendar event. Day, time and title are also in public.event_calendar and on the banner (scripts/new-year-banner/):
+// them with the Zoom link (registration-confirmed) and event-invites adds them to the calendar event. By bank transfer (payment
+// bank, the sum in pledged) they see the account, and both go once the team marks the transfer arrived in the dashboard. Day, time and title are also in public.event_calendar and on the banner (scripts/new-year-banner/):
 // change all three. Not indexed. Copy PROPOSED, for Maria and Athena to check.
+import BankDetails from '../components/donate/BankDetails.astro';
+import PayWays from '../components/donate/PayWays.astro';
 import SolsticeScene from '../components/iliostasio/SolsticeScene.astro';
 import Base from '../layouts/Base.astro';
 import { site } from '../data/el/site';
@@ -147,9 +150,9 @@ const bannerAlt =
         </div>
 
         <div class="il__actions">
-          <button class="btn" type="submit" disabled data-submit data-sending={r.sending}>Επιλέξτε ποσό δωρεάς</button>
+          <button class="btn" type="submit" disabled data-submit>Επιλέξτε ποσό δωρεάς</button>
           <p class="il__privacy">
-            Ασφαλής πληρωμή με κάρτα, μέσω Stripe. Η δωρεά γίνεται μία φορά και πηγαίνει στην Ακαδημία ΑΘΕΝΟΑ, αστική μη
+            Πληρωμή με κάρτα, μέσω Stripe, ή με τραπεζική μεταφορά. Η δωρεά γίνεται μία φορά και πηγαίνει στην Ακαδημία ΑΘΕΝΟΑ, αστική μη
             κερδοσκοπική εταιρεία (<a href="https://publicity.businessportal.gr/company/189386903000" target="_blank" rel="noopener">αριθμός ΓΕΜΗ 189386903000</a>).
           </p>
           {/* the course popup's line, without the certificate (an event has none) */}
@@ -181,6 +184,26 @@ const bannerAlt =
         </p>
       </div>
 
+      {/* by bank transfer: the account, and nothing sent until the money is here (Maria, 31 December 2026: "do NOT send the
+          calendar invite and the zoom link. say we will send them once we receive the payment") */}
+      <div class="il__done" data-bank tabindex="-1" hidden>
+        <h2 class="t-3">Σας ευχαριστούμε</h2>
+        <p>
+          Για να ολοκληρωθεί η συμμετοχή σας, στείλτε τη δωρεά σας στον παρακάτω λογαριασμό. Στην αιτιολογία γράψτε
+          οπωσδήποτε ότι είναι <strong>δωρεά</strong>.
+        </p>
+        <BankDetails />
+        <p>
+          <strong>Μόλις λάβουμε την πληρωμή</strong>, θα σας στείλουμε με email τον σύνδεσμο Zoom και την πρόσκληση για το
+          ημερολόγιό σας.
+        </p>
+        <p>
+          Η συνάντηση είναι την {day}, στις {time}. Για να λάβετε εγκαίρως τον σύνδεσμο, επιλέξτε άμεση μεταφορά, αν το
+          επιτρέπει η τράπεζά σας, και στείλτε το αποδεικτικό στο{' '}
+          <a href="mailto:philathenea@athenoa.academy">philathenea@athenoa.academy</a>.
+        </p>
+      </div>
+
       {/* the robots' thank-you: nothing was kept */}
       <div class="il__done" data-done tabindex="-1" hidden>
         <p>Ευχαριστούμε!</p>
@@ -201,7 +224,7 @@ const bannerAlt =
             <path d="M5 5.4c4.6 4.2 9 8.8 14 13.4M19 5c-4.4 4.8-9.2 9-13.8 14"></path>
           </svg>
         </button>
-        <div class="don-pay__scroll"><div class="don-pay__stripe" data-stripe></div></div>
+        <div class="don-pay__scroll"><PayWays /><div class="don-pay__stripe" data-stripe hidden></div></div>
       </div>
     </dialog>
   </section>
@@ -269,6 +292,7 @@ const bannerAlt =
     const form = box.querySelector<HTMLFormElement>('[data-form]')!;
     const done = box.querySelector<HTMLElement>('[data-done]')!;
     const thanks = box.querySelector<HTMLElement>('[data-thanks]')!;
+    const bank = box.querySelector<HTMLElement>('[data-bank]')!;
     const submit = form.querySelector<HTMLButtonElement>('[data-submit]')!;
     const failed = form.querySelector<HTMLElement>('[data-failed]')!;
     const unchosen = submit.textContent!;
@@ -319,13 +343,15 @@ const bannerAlt =
       }),
     );
 
-    const busy = (on: boolean) => {
-      submit.setAttribute('aria-busy', String(on));
-      update();
-      if (!on) return;
-      submit.disabled = true;
-      submit.textContent = submit.dataset.sending!;
-    };
+    const ways = dialog.querySelector<HTMLElement>('[data-ways]')!;
+    const stripeBox = dialog.querySelector<HTMLElement>('[data-stripe]')!;
+    const wayButtons = [...ways.querySelectorAll<HTMLButtonElement>('[data-way]')];
+    // while one way is being opened, neither can be pressed again
+    const busy = (way?: HTMLButtonElement) =>
+      wayButtons.forEach((b) => {
+        b.disabled = !!way;
+        b.setAttribute('aria-busy', String(b === way));
+      });
     const fail = (text: string) => {
       failed.textContent = text;
       failed.hidden = false;
@@ -341,22 +367,67 @@ const bannerAlt =
       checkout = null;
       if (!paid) submit.focus();
     });
-    const thank = (sum: string) => {
+    // the thanks, or the account for a bank transfer, in place of the form
+    const finish = (panel: HTMLElement) => {
       paid = true;
       dialog.close();
       form.hidden = true;
       // only the banner and the thanks stay (Maria, 16 December 2026: "remove the title and the subtitle under it after we
       // show this thank you screen"); the title is still there for screen readers
       box.querySelectorAll<HTMLElement>('[data-intro]').forEach((el) => el.classList.add('visually-hidden'));
+      panel.hidden = false;
+      panel.focus({ preventScroll: true });
+      // the account at once, or the banner and the thanks
+      (panel === bank ? bank : box).scrollIntoView({ block: 'start' });
+    };
+    const thank = (sum: string) => {
       thanks.querySelector('[data-sum]')!.textContent = ` των ${sum}`;
-      thanks.hidden = false;
-      thanks.focus();
-      box.scrollIntoView({ block: 'start' });
+      finish(thanks);
     };
     // the sign-up already kept, so another try with the same details pays for that one
     let kept = { who: '', reference: '' };
 
-    form.addEventListener('submit', async (event) => {
+    const details = () => {
+      const value = (name: string) => field(name).value.trim();
+      return { first_name: value('first_name'), last_name: value('last_name'), email: value('email') };
+    };
+    /** Keeps the sign-up; false when it was refused, with the reason said under the form. */
+    const keep = async (way: 'card' | 'bank', sum: number): Promise<boolean> => {
+      const person = details();
+      const payment = way === 'bank' ? 'bank' : 'full';
+      const who = JSON.stringify({ ...person, payment });
+      if (kept.who === who) return true;
+      const reference = newId();
+      try {
+        await addRow('registrations', {
+          id: reference,
+          course: COURSE,
+          tier: 'donation',
+          payment,
+          ...(way === 'bank' ? { pledged: sum } : {}),
+          ...person,
+          terms_accepted: true,
+          locale: 'el',
+        });
+      } catch (e) {
+        // only students and members sign up (Maria, 30 December 2026: "if somebody uses an email that is not a member of
+        // student throw an error and dont allow them to signup"), and once: the database refuses the rest (registrations_event_guard)
+        const stranger = String(e).includes('academy_only');
+        const again = String(e).includes('already_paid');
+        // (after the popup's own closing, which gives the focus back to the button)
+        if (stranger && dialog.open) dialog.addEventListener('close', () => field('email').focus(), { once: true });
+        if (dialog.open) dialog.close();
+        else if (stranger) field('email').focus();
+        fail(stranger ? failed.dataset.stranger! : again ? failed.dataset.again! : failed.dataset.text!);
+        return false;
+      }
+      kept = { who, reference };
+      track('register_submit', { course: COURSE, tier: 'donation', payment, reference });
+      return true;
+    };
+
+    // «Δωρεά»: the popup opens on the two ways of paying
+    form.addEventListener('submit', (event) => {
       event.preventDefault();
       failed.hidden = true;
       // A robot filled the hidden field: keep nothing, send nowhere, thank it
@@ -367,38 +438,17 @@ const bannerAlt =
         return;
       }
       const sum = amount();
-      if (!sum || submit.getAttribute('aria-busy') === 'true') return;
-      busy(true);
-      const value = (name: string) => field(name).value.trim();
-      const details = { first_name: value('first_name'), last_name: value('last_name'), email: value('email') };
-      const who = JSON.stringify(details);
-      const ready = loadStripe();
-      ready.catch(() => {});
-      if (kept.who !== who) {
-        const reference = newId();
-        try {
-          await addRow('registrations', {
-            id: reference,
-            course: COURSE,
-            tier: 'donation',
-            payment: 'full',
-            ...details,
-            terms_accepted: true,
-            locale: 'el',
-          });
-        } catch (e) {
-          busy(false);
-          // only students and members sign up (Maria, 30 December 2026: "if somebody uses an email that is not a member of
-          // student throw an error and dont allow them to signup"), and once: the database refuses the rest (registrations_event_guard)
-          const stranger = String(e).includes('academy_only');
-          const again = String(e).includes('already_paid');
-          fail(stranger ? failed.dataset.stranger! : again ? failed.dataset.again! : failed.dataset.text!);
-          if (stranger) field('email').focus();
-          return;
-        }
-        kept = { who, reference };
-        track('register_submit', { course: COURSE, tier: 'donation', payment: 'full', reference });
-      }
+      if (!sum || dialog.open) return;
+      loadStripe().catch(() => {});
+      ways.querySelector('[data-ways-sum]')!.textContent = eur(sum);
+      ways.hidden = false;
+      stripeBox.hidden = true;
+      dialog.showModal();
+      ways.querySelector<HTMLElement>('#ways-title')!.focus();
+    });
+
+    const byCard = async (sum: number) => {
+      if (!(await keep('card', sum))) return;
       try {
         const res = await fetch(CHECKOUT, {
           method: 'POST',
@@ -407,19 +457,34 @@ const bannerAlt =
         });
         const { clientSecret } = (await res.json()) as { clientSecret?: string };
         if (!res.ok || !clientSecret) throw new Error('checkout-session');
-        const stripe = await ready;
+        const stripe = await loadStripe();
+        // closed in the meantime
+        if (!dialog.open) return;
         checkout = await stripe.initEmbeddedCheckout({ fetchClientSecret: async () => clientSecret, onComplete: () => thank(eur(sum)) });
-        dialog.showModal();
-        checkout.mount(dialog.querySelector<HTMLElement>('[data-stripe]')!);
+        ways.hidden = true;
+        stripeBox.hidden = false;
+        checkout.mount(stripeBox);
       } catch {
         if (dialog.open) dialog.close();
         // a sign-up too old to pay for (checkout-session: two hours) is made anew
         kept = { who: '', reference: '' };
         fail(failed.dataset.unpaid!);
-      } finally {
-        busy(false);
       }
-    });
+    };
+    const byBank = async (sum: number) => {
+      if (!(await keep('bank', sum))) return;
+      const { first_name, last_name } = details();
+      bank.querySelector('[data-bank-sum]')!.textContent = eur(sum);
+      bank.querySelector('[data-bank-reason]')!.textContent = `ΔΩΡΕΑ, ${first_name} ${last_name}`;
+      finish(bank);
+    };
+    wayButtons.forEach((b) =>
+      b.addEventListener('click', async () => {
+        busy(b);
+        await (b.dataset.way === 'bank' ? byBank : byCard)(amount());
+        busy();
+      }),
+    );
   }
 
   document.addEventListener('astro:page-load', setup);
@@ -603,6 +668,13 @@ const bannerAlt =
   }
   .il__done:focus {
     outline: none;
+  }
+  .il__done p {
+    max-width: none;
+  }
+  /* clear of the header */
+  [data-bank] {
+    scroll-margin-top: 7rem;
   }
 
   /* the course popup's parts (RegisterDialog.astro) */

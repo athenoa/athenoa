@@ -1,0 +1,54 @@
+---
+// The Academy's account, as the course registration shows it (data/el/courses.ts), for a donation: the sum and what to write
+// as the reason (Maria, 31 December 2026: "make sure they say it is a donation in the description of the payment").
+import { coursesPage } from '../../data/el/courses';
+const { bank } = coursesPage.ui.registration;
+---
+
+<dl class="account">
+  <div><dt>Ποσό</dt><dd data-bank-sum></dd></div>
+  <div><dt>{bank.bankLabel}</dt><dd>{bank.bank}</dd></div>
+  <div><dt>{bank.holderLabel}</dt><dd>{bank.holder}</dd></div>
+  {/* one click selects the whole number, to copy it exactly */}
+  <div><dt>IBAN</dt><dd class="account__iban" translate="no">{bank.iban}</dd></div>
+  <div class="account__reason"><dt>Αιτιολογία</dt><dd><strong data-bank-reason>ΔΩΡΕΑ και το ονοματεπώνυμό σας</strong></dd></div>
+</dl>
+
+<style>
+  .account {
+    display: grid;
+    gap: 0.7rem;
+    width: 100%;
+    margin: 0;
+    padding: 1.1rem 1.3rem;
+    border: 1.5px solid color-mix(in srgb, currentColor 35%, transparent);
+    border-radius: 1.3rem 1.6rem 1.4rem 1.7rem / 1.6rem 1.3rem 1.7rem 1.4rem;
+    text-align: left;
+    line-height: 1.35;
+  }
+  .account dt {
+    font-size: var(--step--1);
+    color: inherit;
+    opacity: 0.75;
+  }
+  .account dd {
+    margin: 0;
+    color: inherit;
+    overflow-wrap: anywhere;
+  }
+  .account__iban {
+    font-variant-numeric: lining-nums tabular-nums;
+    letter-spacing: 0.03em;
+    hyphens: none;
+    -webkit-user-select: all;
+    user-select: all;
+  }
+  /* the one thing not to forget */
+  .account__reason {
+    margin: 0.2rem -0.5rem 0;
+    padding: 0.6rem 0.8rem 0.7rem;
+    border-radius: 1rem 1.2rem 1.1rem 1.3rem / 1.2rem 1rem 1.3rem 1.1rem;
+    background: #ecd59a;
+    color: #071260;
+  }
+</style>

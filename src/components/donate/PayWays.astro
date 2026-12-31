@@ -1,0 +1,91 @@
+---
+// After «Δωρεά»: by card or by bank transfer (Maria, 31 December 2026: "after clickin 'dorea' then give option for card vs
+// bank transfer. for card open stripe and for bank transfer show our usuall payment details"). The first thing in the
+// payment popup of /donate/ and /protoxronia/; the page's script listens to the two buttons. Always on the popup's crème paper.
+---
+
+<div class="ways" data-ways hidden>
+  <h2 class="ways__title t-3" id="ways-title" tabindex="-1">Δωρεά <span data-ways-sum></span></h2>
+  <p>Πώς θέλετε να πληρώσετε;</p>
+  <div class="ways__row">
+    <button class="ways__way" type="button" data-way="card">
+      <strong>Κάρτα</strong>
+      <span>Τώρα, μέσω Stripe</span>
+    </button>
+    <button class="ways__way" type="button" data-way="bank">
+      <strong>Τραπεζική μεταφορά</strong>
+      <span>Στον λογαριασμό μας</span>
+    </button>
+  </div>
+</div>
+
+<style>
+  .ways {
+    display: grid;
+    gap: 0.6rem;
+    justify-items: center;
+    padding: 0 clamp(0.5rem, 2vw, 1.5rem) 1rem;
+    color: #0b1c8c;
+    text-align: center;
+  }
+  .ways__title {
+    color: inherit;
+  }
+  .ways__title:focus {
+    outline: none;
+  }
+  .ways__row {
+    display: grid;
+    gap: 1rem;
+    width: 100%;
+    margin-top: 1rem;
+  }
+  @media (min-width: 34rem) {
+    .ways__row {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .ways__way {
+    display: grid;
+    align-content: center;
+    gap: 0.25rem;
+    min-height: 6.5rem;
+    padding: 1rem;
+    border: 1.5px solid rgb(11 28 140 / 0.35);
+    border-radius: 1.5rem 1.8rem 1.6rem 1.9rem / 1.8rem 1.5rem 1.9rem 1.6rem;
+    background: #f9f3e3;
+    color: #0b1c8c;
+    font: inherit;
+    line-height: 1.25;
+    cursor: pointer;
+    transition:
+      background-color var(--dur-1) var(--hover-delay),
+      color var(--dur-1) var(--hover-delay);
+  }
+  .ways__way strong {
+    font-size: 1.3rem;
+    font-weight: 560;
+  }
+  .ways__way span {
+    font-size: 1.05rem;
+    opacity: 0.85;
+  }
+  .ways__way:hover:not(:disabled),
+  .ways__way[aria-busy='true'] {
+    background: #0b1c8c;
+    color: #f9f3e3;
+  }
+  .ways__way:focus-visible {
+    outline: 2.5px solid #0b1c8c;
+    outline-offset: 3px;
+  }
+  .ways__way:disabled {
+    cursor: default;
+  }
+  .ways__way:disabled:not([aria-busy='true']) {
+    opacity: 0.45;
+  }
+  [hidden] {
+    display: none !important;
+  }
+</style>
