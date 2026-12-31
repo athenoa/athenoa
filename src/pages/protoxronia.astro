@@ -107,6 +107,17 @@ const bannerAlt =
           </div>
         </fieldset>
 
+        <div class="field">
+          <label class="il__check">
+            <input type="checkbox" name="terms" required data-missing={r.errors.terms} />
+            <span>
+              Διάβασα και δέχομαι τους <a href="/terms/" target="_blank" rel="noopener">Όρους συμμετοχής</a>{' '}
+              <span aria-hidden="true">*</span>
+            </span>
+          </label>
+        </div>
+
+        {/* last, right above the button (Maria, 31 December 2026: "at the bottom they should be picking the amount in this form") */}
         <fieldset class="il__set">
           <legend class="il__legend">Η δωρεά σας</legend>
           <div class="il__amounts">
@@ -126,16 +137,6 @@ const bannerAlt =
             <input id="il-own" name="own" type="text" inputmode="decimal" autocomplete="off" maxlength="8" />
           </div>
         </fieldset>
-
-        <div class="field">
-          <label class="il__check">
-            <input type="checkbox" name="terms" required data-missing={r.errors.terms} />
-            <span>
-              Διάβασα και δέχομαι τους <a href="/terms/" target="_blank" rel="noopener">Όρους συμμετοχής</a>{' '}
-              <span aria-hidden="true">*</span>
-            </span>
-          </label>
-        </div>
 
         {/* Robots fill every field; people never see this one */}
         <div class="il__trap" aria-hidden="true">
