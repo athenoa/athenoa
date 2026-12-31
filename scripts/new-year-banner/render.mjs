@@ -1,7 +1,7 @@
 // The New Year's banner (Maria, 30 December 2026: the solstice's banner "with new date and time"; "the event is on 1st of jan 7pm after all"): the solstice's
 // picture with its words cleared (background.jpg) and the new ones over it. To change the day or the hour, edit the words
 // below and run: node scripts/new-year-banner/render.mjs   (needs Chrome and EB Garamond in ~/Library/Fonts)
-// It writes public/email/protoxronia-2027.jpg, shown by /protoxronia/, the confirmation and the invitation.
+// It writes public/email/protoxronia-1jan.jpg, shown by /protoxronia/, the confirmation and the invitation.
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -10,7 +10,7 @@ import { chromium } from 'playwright-core';
 
 const time = '19:00';
 const here = fileURLToPath(new URL('.', import.meta.url));
-const out = fileURLToPath(new URL('../../public/email/protoxronia-2027.jpg', import.meta.url));
+const out = fileURLToPath(new URL('../../public/email/protoxronia-1jan.jpg', import.meta.url));
 const b64 = (path) => fs.readFileSync(path).toString('base64');
 const font = (name) => b64(os.homedir() + '/Library/Fonts/' + name);
 const bg = 'data:image/jpeg;base64,' + b64(here + 'background.jpg');
@@ -26,7 +26,7 @@ b{font-weight:inherit}
 </style><body>
 <div class="c g" style="top:8px;font-size:62px;letter-spacing:.115em;text-indent:.115em"><b class=w style="font-size:82px">Π</b>ΡΩΤΟΧΡΟΝΙΑ <b class=w style="font-size:82px">2027</b></div>
 <div class="c g" style="top:92px;font-size:50px;letter-spacing:.09em;font-style:italic"><b class=w style="font-size:64px;font-style:normal">1</b> Ιανουαρίου 2027</div>
-<div class="c w" style="top:168px;font-size:41px;letter-spacing:.05em;font-style:italic">Φιλοσοφική Συνάντηση ~ Συμμετοχή με Δωρεά</div>
+<div class="c w" style="top:168px;font-size:41px;letter-spacing:.05em;font-style:italic">Φιλοσοφική Συνάντηση</div>
 <div class="g" style="left:752px;top:322px;width:270px;text-align:center;font-size:40px;line-height:1.25;letter-spacing:.04em;font-style:italic">Ώρα ${time}<br>Διαδικτυακώς</div>
 </body>`;
 const browser = await chromium.launch({ channel: 'chrome' });
