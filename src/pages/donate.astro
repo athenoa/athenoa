@@ -19,9 +19,8 @@ import logo from '../assets/media/logo.png';
 import { site } from '../data/el/site';
 
 // Maria, 30 December 2026: "the amounts for donation should start at 5,10, 20, 50", and one's own
+// none chosen beforehand (Maria, 31 December 2026: "remove the detault amount and let them pick")
 const amounts = [1, 5, 10, 20, 50];
-// "preselect the one euro option please" (Maria, 31 December 2026)
-const chosen = 1;
 // the same limits as checkout-session's
 const min = 1;
 const max = 5000;
@@ -63,7 +62,7 @@ const max = 5000;
               <div class="don__amounts">
                 {amounts.map((a) => (
                   <label class="don__amount">
-                    <input type="radio" name="amount" value={a} checked={a === chosen} />
+                    <input type="radio" name="amount" value={a} />
                     <span>{a}&nbsp;€</span>
                   </label>
                 ))}
@@ -230,8 +229,9 @@ const max = 5000;
       if (dialog.open) return;
       const n = amount();
       if (!valid(n)) {
-        say(`Γράψτε ένα ποσό από ${eur(min)} έως ${eur(max)}.`);
-        own.focus();
+        const none = !choice();
+        say(none ? 'Επιλέξτε πρώτα ένα ποσό.' : `Γράψτε ένα ποσό από ${eur(min)} έως ${eur(max)}.`);
+        (none ? form.querySelector<HTMLInputElement>('input[name="amount"]')! : own).focus();
         return;
       }
       say('');

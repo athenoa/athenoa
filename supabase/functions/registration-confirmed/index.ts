@@ -4,7 +4,8 @@
 // an event's statement of interest, which pays nothing (payment 'none', the Winter Solstice in person; trigger
 // registrations_confirm_interest on insert; Maria, 16 December 2026: "for in person we should say thank you and we
 // will be in touch within two days"): only for an event offer that costs nothing (public.event_offers, amount 0). It sends
-// only to the registrant's own address, only for a paid registration (or that statement of interest), and only once
+// only to the registrant's own address, only for a paid registration (or that statement of interest, or a place in an open
+// event with a donation by bank transfer, whether it has arrived or not: Maria, 31 December 2026), and only once
 // (confirmation_sent_at).
 // The email: payment-confirmed.<course>.<lang> if the course has its own, else payment-confirmed.<lang>; the
 // version edited in the dashboard's Email tab (public.email_templates) wins over the file on the site.
@@ -124,11 +125,12 @@ Deno.serve(async (req) => {
   const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
   const { data: row } = await db
     .from('registrations')
-    .select('id, email, first_name, course, tier, locale, payment, plan, payment_status, amount_paid, confirmation_sent_at')
+    .select('id, email, first_name, course, tier, locale, payment, plan, payment_status, amount_paid, pledged, confirmation_sent_at')
     .eq('id', id)
     .maybeSingle();
   if (!row || row.confirmation_sent_at || !row.email) return new Response('nothing to send', { status: 200 });
-  if (row.payment_status !== 'paid') {
+  const gift = row.tier === 'donation' && row.payment === 'bank' && row.payment_status === 'pending';
+  if (row.payment_status !== 'paid' && !gift) {
     const { data: free } = row.payment === 'none'
       ? await db.from('event_offers').select('amount').eq('course', row.course).eq('tier', row.tier).eq('amount', 0).maybeSingle()
       : { data: null };
@@ -139,6 +141,7 @@ Deno.serve(async (req) => {
   const { data: found } = await db.from('event_calendar')
     .select('open, title, starts_at, ends_at, emails_on, zoom_url, zoom_meeting_id, zoom_passcode').eq('course', row.course).maybeSingle();
   const event = found?.open ? (found as OpenEvent) : null;
+  if (gift && !event) return new Response('nothing to send', { status: 200 });
   if (event && (!event.emails_on || !event.zoom_url || Date.parse(event.ends_at) < Date.now())) return new Response('not yet', { status: 200 });
   // claim it first, so two calls can never send it twice
   const { data: claimed } = await db
@@ -150,6 +153,7 @@ Deno.serve(async (req) => {
   if (!claimed?.length) return new Response('nothing to send', { status: 200 });
 
   const lang = row.locale === 'en' ? 'en' : 'el';
+  const sum = row.amount_paid ?? row.pledged;
   const text = (await template(db, `payment-confirmed.${row.course}.${lang}`)) ?? (await template(db, `payment-confirmed.${lang}`));
   const release = () => db.from('registrations').update({ confirmation_sent_at: null }).eq('id', id);
   if (!text) {
@@ -175,7 +179,7 @@ Deno.serve(async (req) => {
     .replaceAll('{{GREETING}}', lang === 'en' ? `Dear ${name.split(/\s+/)[0] || 'friend'},` : greekGreeting(name))
     .replaceAll('{{COURSE}}', place[lang])
     // « των 20 €», after «τη δωρεά σας»; nothing when the sum is not known
-    .replaceAll('{{SUM}}', row.amount_paid ? ` των ${Number(row.amount_paid).toLocaleString('el-GR', { minimumFractionDigits: row.amount_paid % 1 ? 2 : 0, maximumFractionDigits: 2 })} €` : '')
+    .replaceAll('{{SUM}}', sum ? ` των ${Number(sum).toLocaleString('el-GR', { minimumFractionDigits: sum % 1 ? 2 : 0, maximumFractionDigits: 2 })} €` : '')
     .replaceAll('{{MONTHLY_NOTE}}', note && `<p style="margin:0 0 14px;"><strong style="font-weight:600;color:#0b1c8c;">${note}</strong></p>`)
     .replaceAll('{{FOOTER}}', FOOTER[row.course] ?? 'delphi');
   const sent = await resend({

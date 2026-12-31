@@ -16,9 +16,8 @@ import { site } from '../data/el/site';
 import { coursesPage } from '../data/el/courses';
 
 // Maria, 31 December 2026: "options for 5,10,20,50 and other"; the least as event_offers, the most as checkout-session
+// none chosen beforehand (Maria, 31 December 2026: "remove the detault amount and let them pick")
 const amounts = [1, 5, 10, 20, 50];
-// "preselect the one euro option please" (Maria, 31 December 2026)
-const chosen = 1;
 const min = 1;
 const max = 5000;
 
@@ -63,8 +62,8 @@ const bannerAlt =
         </div>
         <p class="il__intro" data-intro>
           Ας καλωσορίσουμε μαζί τον νέο χρόνο, με φιλοσοφικό διάλογο και αναστοχασμό. Η συνάντηση είναι για τους
-          μαθητές και τα μέλη της Ακαδημίας, και η συμμετοχή γίνεται με μια δωρεά, όποια επιθυμείτε, από 1&nbsp;€. Μόλις
-          ολοκληρωθεί, θα λάβετε στο email σας τον σύνδεσμο Zoom.
+          μαθητές και τα μέλη της Ακαδημίας, και η συμμετοχή γίνεται με μια δωρεά, όποια επιθυμείτε, από 1&nbsp;€. Αμέσως
+          μετά, θα λάβετε στο email σας τον σύνδεσμο Zoom.
         </p>
       </header>
 
@@ -129,7 +128,7 @@ const bannerAlt =
           <div class="il__amounts">
             {amounts.map((a) => (
               <label class="il__amount">
-                <input type="radio" name="amount" value={a} checked={a === chosen} />
+                <input type="radio" name="amount" value={a} />
                 <span>{a}&nbsp;€</span>
               </label>
             ))}
@@ -184,22 +183,21 @@ const bannerAlt =
         </p>
       </div>
 
-      {/* by bank transfer: the account, and nothing sent until the money is here (Maria, 31 December 2026: "do NOT send the
-          calendar invite and the zoom link. say we will send them once we receive the payment") */}
+      {/* by bank transfer: the account; the Zoom link and the invitation go at once, as for everyone
+          (Maria, 31 December 2026: "we send normally the calender invite and the zoom link like everybody even if there is no confirmation of the bank transfer") */}
       <div class="il__done" data-bank tabindex="-1" hidden>
         <h2 class="t-3">Σας ευχαριστούμε</h2>
         <p>
-          Για να ολοκληρωθεί η συμμετοχή σας, στείλτε τη δωρεά σας στον παρακάτω λογαριασμό. Στην αιτιολογία γράψτε
-          οπωσδήποτε ότι είναι <strong>δωρεά</strong>.
+          Στείλτε τη δωρεά σας στον παρακάτω λογαριασμό. Στην αιτιολογία γράψτε οπωσδήποτε ότι είναι <strong>δωρεά</strong>.
         </p>
         <BankDetails />
         <p>
-          <strong>Μόλις λάβουμε την πληρωμή</strong>, θα σας στείλουμε με email τον σύνδεσμο Zoom και την πρόσκληση για το
-          ημερολόγιό σας.
+          Σε λίγα λεπτά θα λάβετε ένα email με τον σύνδεσμο Zoom, και λίγο αργότερα μια πρόσκληση για το ημερολόγιό σας.
+          Αν δεν τα βρείτε, κοιτάξτε και στα ανεπιθύμητα (spam).
         </p>
         <p>
-          Η συνάντηση είναι την {day}, στις {time}. Για να λάβετε εγκαίρως τον σύνδεσμο, επιλέξτε άμεση μεταφορά, αν το
-          επιτρέπει η τράπεζά σας, και στείλτε το αποδεικτικό στο{' '}
+          Η συνάντηση είναι την {day}, στις {time}. Αν το επιθυμείτε, μπορείτε να στείλετε το αποδεικτικό της
+          κατάθεσης στο{' '}
           <a href="mailto:philathenea@athenoa.academy">philathenea@athenoa.academy</a>.
         </p>
       </div>
